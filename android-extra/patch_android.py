@@ -29,3 +29,15 @@ if 'text-recognition' not in g:
     assert n == 1, 'dependencies-blok niet gevonden'
 open(G, 'w', encoding='utf-8').write(g)
 print('android gepatcht')
+
+# vaste handtekening: altijd dezelfde sleutel, zodat elke nieuwe apk over de vorige heen installeert
+shutil.copy('android-extra/debug.keystore', 'android/app/maatkaart.keystore')
+g = open(G, encoding='utf-8').read()
+if 'signingConfigs.maatkaart' not in g:
+    g, n = re.subn(r'(?m)^android \{', 'android {\n    signingConfigs {\n        maatkaart {\n            storeFile file("maatkaart.keystore")\n'
+                   '            storePassword "android"\n            keyAlias "androiddebugkey"\n            keyPassword "android"\n        }\n    }', g, count=1)
+    assert n == 1, 'android-blok niet gevonden'
+    g, n = re.subn(r'(?m)^(\s*)buildTypes \{', r'\1buildTypes {\n\1    debug { signingConfig signingConfigs.maatkaart }', g, count=1)
+    assert n == 1, 'buildTypes niet gevonden'
+open(G, 'w', encoding='utf-8').write(g)
+print('vaste sleutel ingesteld')

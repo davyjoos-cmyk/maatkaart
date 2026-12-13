@@ -83,7 +83,14 @@ jobs:
 
       - name: Apk bouwen
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: |
+          ./gradlew assembleDebug --no-daemon
+          # controle: de apk moet met de vaste sleutel ondertekend zijn
+          WANT=$(keytool -list -v -keystore ../android-extra/debug.keystore -storepass android | grep -m1 'SHA256:' | awk '{print $2}')
+          unzip -p app/build/outputs/apk/debug/app-debug.apk 'META-INF/*.RSA' > /tmp/cert.rsa
+          GOT=$(keytool -printcert -file /tmp/cert.rsa | grep -m1 'SHA256:' | awk '{print $2}')
+          echo "sleutel: $GOT"
+          [ "$WANT" = "$GOT" ] || { echo "Apk is niet met de vaste sleutel ondertekend"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
