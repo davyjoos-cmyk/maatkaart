@@ -161,6 +161,11 @@ const FIELDS=[
  ['mouwnek','Mouwlengte vanaf nek','cm','Vanaf het midden achteraan je nek, over de schouder en de licht gebogen elleboog tot aan je pols. Zo meten hemdenmerken de mouw.','hdm'],
  ['kuit','Kuitomtrek','cm','Rond het breedste deel van de kuit, staand. Voor laarzen: de schacht moet minstens even wijd zijn.','hdm'],
  ['hand','Handomtrek','cm','Rond de handpalm net onder de knokkels, zonder duim, aan je schrijfhand. Voor handschoenen.','hdm'],
+ ['lagetaille','Lage taille / heupband','cm','Rond de plek waar je broek echt zit, meestal 5 à 8 cm onder de navel. Lint horizontaal, niet intrekken. Handig voor jeans met een lage of normale stand.','hdm'],
+ ['ruglengte','Ruglengte','cm','Buig je hoofd voorover en voel de uitstekende nekwervel. Meet van daar recht naar beneden over de rug tot de taille. Laat iemand anders meten.','hdm'],
+ ['bovenarm','Bovenarmomtrek','cm','Rond het dikste deel van de bovenarm, arm ontspannen langs het lichaam. Belangrijk bij slim-fit hemden en T-shirts.','hdm'],
+ ['pols','Polsomtrek','cm','Rond de pols, net boven het polsbeentje aan de kant van de hand. Voor manchetten, horlogebanden en armbanden.','hdm'],
+ ['torso','Torso-omtrek','cm','Van het midden van de schouder schuin over de borst, door het kruis en over de rug terug naar dezelfde schouder. Voor badpakken en bodysuits.','dm'],
  ['vinger','Vingeromtrek','mm','Rond de basis van de vinger waar de ring komt, met een strookje papier; meet het strookje in millimeter. Liefst \'s avonds.','hdm']
 ];
 const FL=Object.fromEntries(FIELDS.map(f=>[f[0],f[1]]));
@@ -477,6 +482,7 @@ function keySizes(p){
   if(p.type!=='h'){const eu=womenEU(m);if(eu)out.push([p.type==='m'?'Damesmaat (volwassen)':'Damesmaat',`${LET_W[eu]||''} · EU ${eu}`]);}
   if(p.type==='h'){const eu=menEU(m);if(eu)out.push(['Herenmaat',`${LET_M[eu]||''} · EU ${eu}`]);if(eu&&m.lengte>=188)out.push(['Lange maat',`${eu*2+2}`]);if(m.nek)out.push(['Hemd (boord)',`${Math.round(m.nek)}${m.mouwnek?' · mouw '+fc(m.mouwnek)+' cm':''}`]);}
   if(m.taille&&m.binnenbeen)out.push(['Jeans',`W${evenW(m.taille/IN)} / L${nearL(m.binnenbeen/IN)}`]);
+  if(m.lagetaille)out.push(['Jeans lage stand',`W${evenW(m.lagetaille/IN)}${m.binnenbeen?' / L'+nearL(m.binnenbeen/IN):''}`]);
   else if(m.binnenbeen)out.push(['Jeanslengte',`L${nearL(m.binnenbeen/IN)}`]);
   if(m.voet){const s=shoeFromFoot(m.voet+(p.type==='m'?GROW:0));out.push(['Schoenen',`EU ${String(NIKE_EU[s.nike]).replace('.',',')}${p.type==='m'?' (met groeiruimte)':''}`]);}
   const b=bra(m);if(b&&p.type!=='h')out.push(['Bh',`${b.band}${b.cup}`]);
@@ -678,17 +684,22 @@ function silSpots(t,B){const {T,L,C,hy,head,sh,aw,legX}=B;const w=y=>pt(T,y);con
    ['lengte','R',40,`M${C+70},${hy-head} L${C+70},${B.foot+7}`,[C+70,hy-head+30]],
    ['voet','L',B.foot+28,`M${C-legX-20},${B.foot+18} L${C-legX+12},${B.foot+18}`,[C-legX-20,B.foot+18]],
    ['voetbreed','R',B.foot+28,`M${C+legX-6},${B.foot+18} L${C+legX+20},${B.foot+18}`,[C+legX+20,B.foot+18]],
-   ['gewicht','R',B.foot-50,'',null]];}
+   ['gewicht','R',B.foot-50,'',null],
+   ['lagetaille','L',(ys.taille+ys.heup)/2+40,ring((ys.taille+ys.heup)/2,w((ys.taille+ys.heup)/2)),[C-w((ys.taille+ys.heup)/2),(ys.taille+ys.heup)/2]],
+   ['ruglengte','R',sh+20,`M${C},${T[0][0]+2} L${C},${ys.taille}`,[C,ys.taille-40]],
+   ['bovenarm','R',sh+75,`M${C+aw-8},${sh+52} Q${C+aw+2},${sh+59} ${C+aw+12},${sh+52}`,[C+aw+12,sh+52]],
+   ['pols','R',sh+168,`M${C+aw+7},${sh+172} Q${C+aw+16},${sh+178} ${C+aw+25},${sh+172}`,[C+aw+25,sh+172]],
+   ['torso','L',ys.onder+60,`M${C+w(sh)-12},${sh} Q${C-8},${ys.taille} ${C},${crotch}`,[C-4,ys.taille+10]]];}
 const dblChip=()=>`<div class="chips"><button type="button" class="chip" data-dbl="1" aria-pressed="${!!ui.dbl}">Twee keer meten (gemiddelde)</button></div>`;
 function vSil(p,m,d){const B=silBody(p.type);const sp=silSpots(p.type,B).filter(([k])=>{const f=FIELDS.find(x=>x[0]===k);return f&&f[4].includes(p.type);});
   /* vakjes niet laten overlappen per kolom */
   const col={L:[],R:[]};for(const s0 of [...sp].sort((a,b)=>a[2]-b[2])){const c=col[s0[1]];let y=s0[2];const last=c[c.length-1];if(last&&y-last[2]<60)y=last[2]+60;c.push([...s0.slice(0,2),y,...s0.slice(3)]);}
-  const all=[...col.L,...col.R];const H=660;
+  const all=[...col.L,...col.R];const H=Math.max(660,...all.map(a=>a[2]+40));
   const lines=all.map(([k,side,y,path])=>path?`<path class="ml" data-ml="${k}" id="ml-${k}" pathLength="100" d="${path}"/>`:'').join('');
   const leads=all.map(([k,side,y,path,anc])=>anc?`<line class="ld" data-ld="${k}" x1="${side==='L'?96:264}" y1="${y}" x2="${anc[0]}" y2="${anc[1]}"/>`:'').join('');
-  const boxes=all.map(([k,side,y])=>{const f=FIELDS.find(x=>x[0]===k);return `<div class="sb" data-sb="${k}" style="${side==='L'?'left:0':'right:0'};top:${(y/H*100).toFixed(2)}%"><label for="sv-${k}">${esc(f[1].replace('Mouwlengte vanaf nek','Mouw (nek)').replace('Binnenbeenlengte','Binnenbeen').replace('Lichaamslengte','Lengte').replace('Onderborstomtrek','Onderborst').replace('Borstomtrek','Borst').replace('Halsomtrek','Hals').replace('Hoofdomtrek','Hoofd').replace('Schouderbreedte','Schouder').replace('Heup / zitvlak','Heup').replace('Dijomtrek','Dij').replace('Kuitomtrek','Kuit').replace('Handomtrek','Hand').replace('Vingeromtrek','Vinger').replace('Voetbreedte','Voetbreedte').replace('Armlengte','Arm'))}</label>${ui.dbl?`<div class="two"><input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 1" placeholder="${m[k]!=null?fc(m[k]):'1'}"><input id="sv2-${k}" data-sv2="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 2" placeholder="2"></div>`:`<input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" value="${m[k]??''}"><span class="u">${f[2]}</span>`}</div>`;}).join('');
+  const boxes=all.map(([k,side,y])=>{const f=FIELDS.find(x=>x[0]===k);return `<div class="sb" data-sb="${k}" style="${side==='L'?'left:0':'right:0'};top:${(y/H*100).toFixed(2)}%"><label for="sv-${k}">${esc(f[1].replace('Mouwlengte vanaf nek','Mouw (nek)').replace('Binnenbeenlengte','Binnenbeen').replace('Lichaamslengte','Lengte').replace('Onderborstomtrek','Onderborst').replace('Borstomtrek','Borst').replace('Halsomtrek','Hals').replace('Hoofdomtrek','Hoofd').replace('Schouderbreedte','Schouder').replace('Heup / zitvlak','Heup').replace('Dijomtrek','Dij').replace('Kuitomtrek','Kuit').replace('Handomtrek','Hand').replace('Vingeromtrek','Vinger').replace('Voetbreedte','Voetbreedte').replace('Armlengte','Arm').replace('Lage taille / heupband','Lage taille').replace('Bovenarmomtrek','Bovenarm').replace('Polsomtrek','Pols').replace('Torso-omtrek','Torso'))}</label>${ui.dbl?`<div class="two"><input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 1" placeholder="${m[k]!=null?fc(m[k]):'1'}"><input id="sv2-${k}" data-sv2="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 2" placeholder="2"></div>`:`<input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" value="${m[k]??''}"><span class="u">${f[2]}</span>`}</div>`;}).join('');
   return `<div class="inline" style="margin-bottom:8px"><div><label for="sdate">Datum van meting</label><input type="date" id="sdate" value="${today()}"></div></div>
-  ${dblChip()}<div class="sil${ui.dbl?' dbl':''}" id="sil"><svg viewBox="0 0 360 ${H}" role="img" aria-label="Silhouet met meetpunten">${B.svg}${lines}${leads}</svg>${boxes}</div>
+  ${dblChip()}<div class="sil${ui.dbl?' dbl':''}" id="sil" style="aspect-ratio:360/${Math.round(H)}"><svg viewBox="0 0 360 ${Math.round(H)}" role="img" aria-label="Silhouet met meetpunten">${B.svg}${lines}${leads}</svg>${boxes}</div>
   <div class="card silinfo" id="silinfo" aria-live="polite"><p class="muted small" style="margin:0">Tik op een vakje om te zien hoe je die maat meet. Meet op de blote huid of over dun ondergoed, met een soepel lint dat niet knelt.</p></div>
   <p><button type="button" id="silsave">Meting opslaan</button> <span id="silok" class="small muted" aria-live="polite"></span></p>`;}
 function silFocus(k){document.querySelectorAll('.sil .on').forEach(e=>e.classList.remove('on'));document.querySelectorAll('.sil .tapedot').forEach(e=>e.remove());
@@ -719,7 +730,8 @@ function jeansGeneric(m){
   if(m.taille==null&&m.binnenbeen==null)return `<div class="brand"><div><h3>Jeans algemeen (W/L)</h3><div class="small muted">Vul taille en binnenbeenlengte in.</div></div><div class="size">–</div></div>`;
   const W0=m.taille!=null?m.taille/IN:null,L0=m.binnenbeen!=null?m.binnenbeen/IN:null;
   const Ls=[28,30,32,34,36,38];const L=L0!=null?Ls.reduce((a,b)=>Math.abs(b-L0)<Math.abs(a-L0)?b:a):null;
-  return `<div class="brand"><div><h3>Jeans algemeen (W/L)</h3><div class="small muted">W = taille in inch (${m.taille??'?'} cm ÷ 2,54 = ${W0!=null?r1(W0):'?'}), L = binnenbeen in inch (${m.binnenbeen??'?'} cm ÷ 2,54 = ${L0!=null?r1(L0):'?'}). Stretchjeans: eerder de kleinere W.</div></div><div class="size">${W0!=null?'W'+evenW(W0):''}${W0!=null&&L!=null?' / ':''}${L!=null?'L'+L:''}</div></div>`;
+  const lw=m.lagetaille?`<div class="brand"><div><h3>Jeans met lage of normale stand</h3><div class="small muted">Op je lage taille (${fc(m.lagetaille)} cm ÷ 2,54 = ${r1(m.lagetaille/IN)}). Veel jeans zitten onder de taille; dan past deze W beter dan die op je gewone taille.</div></div><div class="size">W${evenW(m.lagetaille/IN)}${L!=null?' / L'+L:''}</div></div>`:'';
+  return lw+`<div class="brand"><div><h3>Jeans algemeen (W/L)</h3><div class="small muted">W = taille in inch (${m.taille??'?'} cm ÷ 2,54 = ${W0!=null?r1(W0):'?'}), L = binnenbeen in inch (${m.binnenbeen??'?'} cm ÷ 2,54 = ${L0!=null?r1(L0):'?'}). Stretchjeans: eerder de kleinere W.</div></div><div class="size">${W0!=null?'W'+evenW(W0):''}${W0!=null&&L!=null?' / ':''}${L!=null?'L'+L:''}</div></div>`;
 }
 function vShoes(p,m){
   const known=(p.known||[]).map(k=>String(k.f?kfmt(k):k.v).match(/EU\s*(\d{2}(?:[.,]5)?)/i)).find(Boolean);
@@ -741,6 +753,8 @@ function vAcc(p,m){
   if(m.hand){const tb=p.type==='h'?GLOVE_H:GLOVE_D;const g=tb.reduce((a,b)=>Math.abs(b[0]-m.hand)<Math.abs(a[0]-m.hand)?b:a);const hm=GLOVE_HM.reduce((a,b)=>Math.abs(b[1]-m.hand)<Math.abs(a[1]-m.hand)?b:a);
     o+=`<div class="brand"><div><h3>Handschoenen</h3><span class="tag">H&M: ${hm[0]}</span><div class="small muted">Handschoenmaat (${p.type==='h'?'heren':'dames'}) op basis van de handomtrek van ${String(m.hand).replace('.',',')} cm. Ligt je hand tussen twee maten, neem dan de grotere.</div></div><div class="size">${String(g[1]).replace('.',',')}</div></div>`;}
   else o+=`<div class="brand"><div><h3>Handschoenen</h3><div class="small muted">Nog nodig: handomtrek.</div></div><div class="size muted">–</div></div>`;
+  if(m.pols)o+=`<div class="brand"><div><h3>Pols: horloge en armband</h3><span class="tag">horlogeband ±${fc(r1(m.pols+1.5))} cm</span><span class="tag">armband ${fc(r1(m.pols+1.5))}-${fc(r1(m.pols+2.5))} cm</span><div class="small muted">Vuistregel: horlogeband = polsomtrek + 1 à 2 cm, armband = pols + 1,5 à 2,5 cm (losser: meer). Hemdmanchetten zitten goed met ±3 cm speling.</div></div><div class="size">${fc(m.pols)} cm</div></div>`;
+  else o+=`<div class="brand"><div><h3>Pols: horloge en armband</h3><div class="small muted">Nog nodig: polsomtrek.</div></div><div class="size muted">–</div></div>`;
   if(m.vinger){const r=ringSize(m.vinger);o+=`<div class="brand"><div><h3>Ring</h3><span class="tag">UK ${r[2]}</span><span class="tag">US ${String(r[3]).replace('.',',')}</span><span class="tag">Ø ${(r[1]/Math.PI).toFixed(1).replace('.',',')} mm</span><div class="small muted">EU-ringmaat = binnenomtrek in mm. Brede ring? Neem een maat groter.</div></div><div class="size">EU ${r[0]}</div></div>`;}
   else o+=`<div class="brand"><div><h3>Ring</h3><div class="small muted">Nog nodig: vingeromtrek in mm. Of meet de binnendiameter van een ring die past en vermenigvuldig met 3,14.</div></div><div class="size muted">–</div></div>`;
   return o;
@@ -752,6 +766,8 @@ function vExtra(p,m){
   let o='';
   if(m.nek||m.mouwnek){const mn=m.mouwnek;const sl=mn?(mn>=67?'extra lange mouw (vaak "mouwlengte 7")':mn<=61?'kortere mouw':'normale mouw'):'';
     o+=row('Hemd',m.nek?`${Math.round(m.nek)}`:'–',`<div class="small muted">Boordmaat = halsomtrek in cm.${mn?` Mouw vanaf de nek: ${fc(mn)} cm → ${sl}.`:' Meet ook de mouwlengte vanaf de nek voor de juiste mouw.'}</div>`);}
+  if(m.bovenarm){const ok=p.type==='h'?m.bovenarm<=34:m.bovenarm<=29;o+=row('Slim fit (mouwen)',`${fc(m.bovenarm)} cm`,`<div class="small muted">Je bovenarmomtrek. Een mouw heeft minstens 4 à 6 cm speling nodig. Bij slim fit kijk je in de tabel van het kledingstuk naar "biceps" of "upper arm" (plat gemeten × 2). ${ok?'Gewone slim fit past meestal.':'Gespierde of brede armen: kies regular fit of een "athletic fit", of controleer de bicepsmaat.'} De app gebruikt deze maat ook bij Maattabel plakken.</div>`);}
+  if(m.ruglengte&&m.lengte){const ref=r1(m.lengte*(p.type==='h'?0.255:0.25));const df=r1(m.ruglengte-ref);o+=row('Romplengte',df>=2?'lange romp':df<=-2?'korte romp':'gemiddeld',`<div class="small muted">Ruglengte ${fc(m.ruglengte)} cm; gemiddeld bij jouw lengte is ±${fc(ref)} cm (vuistregel). ${df>=2?'Een tall- of lange maat in jassen, kostuums en hemden valt waarschijnlijk beter.':df<=-2?'Gewone of gezette maten passen meestal; tall is te lang in de rug.':'Gewone maten passen in de romp.'}</div>`);}
   if(m.kuit)o+=row('Laarzen',`schacht ≥ ${Math.ceil(m.kuit+1)} cm`,`<div class="small muted">Kies laarzen met een schachtwijdte van minstens je kuitomtrek (${fc(m.kuit)} cm) plus 1 à 2 cm; met dikke sokken of een broek erin nog wat meer.</div>`);
   if(m.taille){const b=BELT.find(x=>m.taille>=x[0]-1.3&&m.taille<=x[1]+1.3)||near(BELT,m.taille,0);
     o+=row('Riem',`${b[2]} cm`,`<div class="small muted">Volgens de Carhartt-tabel: riemmaat ≈ taille + 5 cm (gemeten tot het middelste gaatje). Riemen worden meestal per 5 cm verkocht.</div>`);}
@@ -762,7 +778,7 @@ function vExtra(p,m){
     else{o+=need('Boxershorts','taille');o+=need('Zwembroek','taille');}
   }else{
     const b=bra(m);const eu=womenEU(m);
-    o+=row('Badpak & bikinibroekje',eu?`EU ${eu}`:'–',`<div class="small muted">Badmode volgt meestal de gewone kledingmaat${eu?' (op basis van borst, taille en heup)':'; vul borst, taille en heup in'}.</div>`);
+    o+=row('Badpak & bikinibroekje',eu?`EU ${eu}`:'–',`<div class="small muted">Badmode volgt meestal de gewone kledingmaat${eu?' (op basis van borst, taille en heup)':'; vul borst, taille en heup in'}.${m.torso?` Torso-omtrek ${fc(m.torso)} cm: staat die in de tabel van het badpak, kies dan daarop; ligt ze hoger dan bij jouw maat, neem de grotere (anders trekt het badpak in de schouders). Gebruik "Maattabel plakken" om te vergelijken.`:' Meet ook de torso-omtrek: daarmee kies je de juiste lengte van een badpak.'}</div>`);
     o+=row('Bikinitop',b?`${b.band}${b.cup}`:'–',`<div class="small muted">${b?'Bikinitops met cup volgen je bh-maat.':'Vul borst en onderborst in voor je bh-maat.'}</div>`);
     if(p.type==='m'&&m.lengte)o+=row('Badmode kinderen',kidsSize(m.lengte),`<div class="small muted">Kinderbadmode gaat op lengte, net als gewone kinderkleren.</div>`);
   }
@@ -932,8 +948,8 @@ async function doScan(file){const tg=scanTarget;const msg=$(tg==='k'?'#kscanmsg'
   catch(e){if(msg)msg.textContent='Scannen lukte niet: '+(e.message||e);}}
 
 /* ---------- maattabel plakken ---------- */
-W.paste={borst:1,taille:.8,heup:.8,nek:.3,lengte:.7,binnenbeen:.6,schouder:.3};
-const PK=[['lengte',/height|lichaamslengte|lengte lichaam|k[öo]rpergr|stature|hauteur|body ?length|leeftijd.*cm/i],
+W.paste={borst:1,taille:.8,heup:.8,nek:.3,lengte:.7,binnenbeen:.6,schouder:.3,lagetaille:.8,torso:.8,bovenarm:.4,pols:.2,ruglengte:.3};
+const PK=[['lagetaille',/low ?waist|lage taille|heupband|hip ?band|taille basse/i],['torso',/torso/i],['bovenarm',/bicep|upper ?arm|bovenarm|arm ?width|tour de bras|oberarm/i],['pols',/wrist|\bpols|poignet|cuff|manchet/i],['ruglengte',/back ?length|ruglengte|nape/i],['lengte',/height|lichaamslengte|lengte lichaam|k[öo]rpergr|stature|hauteur|body ?length|leeftijd.*cm/i],
  ['binnenbeen',/inseam|binnenbeen|binnennaad|inner ?leg|entrejambe|innenbein/i],
  ['borst',/bust|chest|borst|poitrine|brust|pit ?to ?pit/i],
  ['taille',/waist|taille|bund|cintura|tour de taille/i],
@@ -969,18 +985,18 @@ function pMode(T,sel,m){if(sel==='body'||sel==='garment')return sel;const raw=T.
   if(T.anyRange)return 'body';const ch=T.rows.map(o=>o.v.borst&&o.v.borst[0]).filter(Boolean).sort((a,b)=>a-b);
   if(ch.length&&m.borst){const md=ch[ch.length>>1];if(md<m.borst*0.75||md>m.borst+6)return 'garment';}
   if(T.keys.some(k=>k==='glen'||k==='mouw')&&!T.keys.includes('heup'))return 'garment';return 'body';}
-const EASE={borst:{strak:[4,10],normaal:[8,18],ruim:[16,28],w:1,b:'borst'},taille:{all:[-1,4],w:1,b:'taille'},heup:{all:[2,10],w:.8,b:'heup'},binnenbeen:{all:[-1,3],w:.6,b:'binnenbeen'},mouw:{all:[-1,4],w:.4,b:'arm'},schouder:{all:[-1,3],w:.5,b:'schouder'},nek:{all:[0,3],w:.5,b:'nek'}};
+const EASE={borst:{strak:[4,10],normaal:[8,18],ruim:[16,28],w:1,b:'borst'},taille:{all:[-1,4],w:1,b:'taille'},heup:{all:[2,10],w:.8,b:'heup'},binnenbeen:{all:[-1,3],w:.6,b:'binnenbeen'},mouw:{all:[-1,4],w:.4,b:'arm'},schouder:{all:[-1,3],w:.5,b:'schouder'},nek:{all:[0,3],w:.5,b:'nek'},bovenarm:{all:[4,10],w:.5,b:'bovenarm'},pols:{all:[2,6],w:.2,b:'pols'},lagetaille:{all:[-1,4],w:1,b:'lagetaille'},ruglengte:{all:[0,4],w:.3,b:'ruglengte'}};
 function evalGarment(T,p,m){const pr=p.pref||'normaal';const flat=new Set();
   const res=T.rows.map(o=>{let pen=0,n=0;const cells={};
     for(const k of T.keys){if(!o.v[k])continue;let g=(o.v[k][0]+o.v[k][1])/2;const E=EASE[k];
       if(!E){cells[k]={t:fc(r1(g)),c:''};continue;}
-      if(['borst','taille','heup'].includes(k)){const ref=m[E.b]||({borst:90,taille:80,heup:95})[k];if(g<ref*0.75){g*=2;flat.add(k);}}
+      if(['borst','taille','heup','bovenarm','lagetaille','pols'].includes(k)){const ref=m[E.b]||({borst:90,taille:80,heup:95,bovenarm:30,lagetaille:85,pols:17})[k];if(g<ref*0.75){g*=2;flat.add(k);}}
       const body=m[E.b];if(body==null){cells[k]={t:fc(r1(g)),c:''};continue;}
       const win=E[pr]||E.normaal||E.all;const e=r1(g-body);const off=e<win[0]?win[0]-e:e>win[1]?e-win[1]:0;pen+=E.w*off;n++;
       cells[k]={t:`${e>=0?'+':''}${fc(e)}`,c:off===0?'ok':off<=3?'warn':'bad'};}
     return{l:o.l,pen,n,cells};});
   const ok=res.filter(r=>r.n);return{res,best:ok.length?ok.reduce((a,b)=>b.pen<a.pen?b:a):null,flat};}
-const PKL={lengte:'Lengte',binnenbeen:'Binnenbeen',borst:'Borst',taille:'Taille',heup:'Heup',schouder:'Schouder',mouw:'Mouw',nek:'Hals',glen:'Lengte stuk'};
+const PKL={lagetaille:'Lage taille',torso:'Torso',bovenarm:'Bovenarm',pols:'Pols',ruglengte:'Ruglengte',lengte:'Lengte',binnenbeen:'Binnenbeen',borst:'Borst',taille:'Taille',heup:'Heup',schouder:'Schouder',mouw:'Mouw',nek:'Hals',glen:'Lengte stuk'};
 function runPaste(){const p=P();const {m:m0}=latest(p);const {m}=withKnown(p,m0);const box=$('#pres');if(!box)return;
   const T=parseTable($('#ptab').value,ui.ptu||'auto');if(T.err){box.innerHTML=`<p class="small" style="color:var(--bad)">${esc(T.err)}</p>`;return;}
   const mode=pMode(T,ui.ptm||'auto',m);let h=`<p class="small muted">Gelezen: ${T.rows.length} maten met ${T.keys.map(k=>PKL[k].toLowerCase()).join(', ')}${T.inch?' (inch omgerekend naar cm)':''}. Herkend als <b>${mode==='body'?'lichaamsmaten':'maten van het kledingstuk'}</b>; klopt dat niet, kies het hierboven.</p>`;
@@ -1032,8 +1048,8 @@ function vBnotes(){const ks=[...new Set([...Object.keys(S.bnotes),...S.notes.map
   <form id="bnform" class="inline" style="margin-top:10px"><div><label for="bnb" class="small">Merk toevoegen</label><input id="bnb" list="brandlist" required placeholder="bv. Zara"></div><div style="flex:0 0 auto"><button type="submit">Toevoegen</button></div></form></div>`;}
 
 /* ---------- controle, verschil en dubbel meten ---------- */
-const PLAUS={lengte:[45,230],gewicht:[3,250],borst:[40,170],onderborst:[40,160],taille:[35,180],heup:[40,180],nek:[20,60],schouder:[20,65],arm:[25,95],mouwnek:[40,105],binnenbeen:[25,110],dij:[25,100],kuit:[18,65],hoofd:[40,66],hand:[10,32],vinger:[35,85],voet:[9,36],voetbreed:[4,14]};
-const PLAUS_A={lengte:[120,230],gewicht:[30,250],borst:[65,170],onderborst:[55,160],taille:[45,180],heup:[65,180],nek:[26,60],schouder:[28,65],arm:[45,95],mouwnek:[65,105],binnenbeen:[55,110],dij:[35,100],kuit:[25,65],hoofd:[50,66],hand:[15,32],vinger:[40,85],voet:[18,36],voetbreed:[6,14]};
+const PLAUS={lagetaille:[35,185],ruglengte:[18,62],bovenarm:[12,60],pols:[9,26],torso:[80,205],lengte:[45,230],gewicht:[3,250],borst:[40,170],onderborst:[40,160],taille:[35,180],heup:[40,180],nek:[20,60],schouder:[20,65],arm:[25,95],mouwnek:[40,105],binnenbeen:[25,110],dij:[25,100],kuit:[18,65],hoofd:[40,66],hand:[10,32],vinger:[35,85],voet:[9,36],voetbreed:[4,14]};
+const PLAUS_A={lagetaille:[50,185],ruglengte:[33,62],bovenarm:[20,60],pols:[12,26],torso:[120,205],lengte:[120,230],gewicht:[30,250],borst:[65,170],onderborst:[55,160],taille:[45,180],heup:[65,180],nek:[26,60],schouder:[28,65],arm:[45,95],mouwnek:[65,105],binnenbeen:[55,110],dij:[35,100],kuit:[25,65],hoofd:[50,66],hand:[15,32],vinger:[40,85],voet:[18,36],voetbreed:[6,14]};
 const TOL=k=>k==='vinger'?3:['voet','voetbreed','hand'].includes(k)?0.5:k==='gewicht'?0.5:1;
 function prevVals(p,date){const o={},d={};for(const h of [...p.hist].filter(h=>h.d<date).sort((a,b)=>a.d<b.d?-1:1))for(const[k,v]of Object.entries(h.m))if(v!=null&&v!==''){o[k]=+v;d[k]=h.d;}return{m:o,d};}
 function checkVals(p,date,vals,pairs){const W0=[];const L=k=>FL[k]||k;const u=k=>(FIELDS.find(f=>f[0]===k)||[])[2]||'cm';
@@ -1045,11 +1061,13 @@ function checkVals(p,date,vals,pairs){const W0=[];const L=k=>FL[k]||k;const u=k=
   rel('onderborst','borst',(a,b)=>a>=b,'Onderborst is groter dan of gelijk aan je borstomtrek. Zijn ze omgewisseld?');
   rel('voetbreed','voet',(a,b)=>a>b*0.6,'Voetbreedte is erg groot tegenover je voetlengte. Omgewisseld?');
   rel('binnenbeen','lengte',(a,b)=>a>b*0.56,'Binnenbeen is meer dan 56% van je lengte. Gemeten vanaf de taille in plaats van het kruis?');
+  rel('ruglengte','lengte',(a,b)=>a>b*0.33,'Ruglengte is erg lang tegenover je lengte. Tot aan de taille gemeten, niet tot aan de heup?');
+  rel('pols','bovenarm',(a,b)=>a>=b,'Pols is dikker dan je bovenarm. Omgewisseld?');
   rel('arm','lengte',(a,b)=>a>b*0.45,'Armlengte is erg lang tegenover je lengte. Misschien vanaf de nek gemeten? Dat is de mouwlengte vanaf de nek.');
   const {m:pv,d:pd}=prevVals(p,date);const kid=p.type==='m';
   for(const[k,v]of Object.entries(vals)){const o=pv[k];if(o==null||!PLAUS[k])continue;const df=v-o;const mo=Math.max(0,(new Date(date)-new Date(pd[k]))/2.63e9);
     let bad=false;if(k==='lengte')bad=kid?(df<-1.5||df>3+mo*1.5):Math.abs(df)>2.5;
-    else if(['voet','voetbreed','hand','vinger','hoofd'].includes(k))bad=kid?(df<-1||df>(k==='vinger'?6:1.5)+mo*0.3):Math.abs(df)>(k==='vinger'?5:1.2);
+    else if(['voet','voetbreed','hand','vinger','hoofd','pols'].includes(k))bad=kid?(df<-1||df>(k==='vinger'?6:1.5)+mo*0.3):Math.abs(df)>(k==='vinger'?5:1.2);
     else bad=Math.abs(df)>Math.max(k==='gewicht'?3:4,o*(kid?0.15:0.1))+mo*(kid?0.6:0.3);
     if(bad){const hint=Math.abs(v*IN-o)<=o*0.08?` Ingevuld in inch? Dan is het ${fc(r1(v*IN))} cm.`:Math.abs(v/10-o)<=o*0.08?` Ingevuld in mm? Dan is het ${fc(r1(v/10))} cm.`:'';W0.push({k,t:`${L(k)} ging van ${fc(o)} naar ${fc(v)} ${u(k)} sinds ${fmtD(pd[k])}. Klopt dat?${hint}`});}}
   return W0;}
@@ -1143,20 +1161,22 @@ async function shareImage(ps,msgEl){const cv=cardImage(ps);if(!cv){if(msgEl)msgE
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}const cv2=cardImage(ps);
   cv2.toBlob(async b=>{if(!b){if(msgEl)msgEl.textContent='Afbeelding maken lukte niet.';return;}try{const m=await shareBlob(b,`maatkaart-${ps.length>1?'gezin':ps[0].name.toLowerCase().replace(/\W+/g,'-')}.png`,'Maatkaart');if(msgEl)msgEl.textContent=m;}catch(e){if(msgEl)msgEl.textContent='Delen lukte niet.';}},'image/png');}
 /* ---------- afdrukbaar meetblad (A4) ---------- */
-const SHORT={lengte:'Lengte',gewicht:'Gewicht',borst:'Borst',onderborst:'Onderborst',taille:'Taille',heup:'Heup',nek:'Hals',schouder:'Schouder',arm:'Arm',binnenbeen:'Binnenbeen',dij:'Dij',hoofd:'Hoofd',voet:'Voet',voetbreed:'Voetbreedte',mouwnek:'Mouw (nek)',kuit:'Kuit',hand:'Hand',vinger:'Vinger'};
+const SHORT={lagetaille:'Lage taille',ruglengte:'Ruglengte',bovenarm:'Bovenarm',pols:'Pols',torso:'Torso',lengte:'Lengte',gewicht:'Gewicht',borst:'Borst',onderborst:'Onderborst',taille:'Taille',heup:'Heup',nek:'Hals',schouder:'Schouder',arm:'Arm',binnenbeen:'Binnenbeen',dij:'Dij',hoofd:'Hoofd',voet:'Voet',voetbreed:'Voetbreedte',mouwnek:'Mouw (nek)',kuit:'Kuit',hand:'Hand',vinger:'Vinger'};
 function printSheet(t,q){const B=silBody(t);const sp=silSpots(t,B).filter(([k])=>{const f=FIELDS.find(x=>x[0]===k);return f&&f[4].includes(t);});const pv=q?latest(q).m:{};
-  const col={L:[],R:[]};for(const s0 of [...sp].sort((a,b)=>a[2]-b[2])){const c=col[s0[1]];let y=s0[2];const last=c[c.length-1];if(last&&y-last[2]<44)y=last[2]+44;c.push([...s0.slice(0,2),y,...s0.slice(3)]);}
-  const all=[...col.L,...col.R];let n=0;const num={};all.forEach(a=>num[a[0]]=++n);
-  const svg=`<svg viewBox="-150 0 660 680" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><style>.ml{fill:none;stroke:#1d1b16;stroke-width:1.6;stroke-dasharray:5 3}.ld{stroke:#999;stroke-width:.8}text{font-family:Arial,sans-serif}</style>${B.svg.replace(/var\(--line\)/g,'#e4e0d6')}
+  const col={L:[],R:[]};for(const s0 of [...sp].sort((a,b)=>a[2]-b[2])){const c=col[s0[1]];let y=s0[2];const last=c[c.length-1];if(last&&y-last[2]<46)y=last[2]+46;c.push([...s0.slice(0,2),y,...s0.slice(3)]);}
+  const all=[...col.L,...col.R];let n=0;const num={};all.forEach(a=>num[a[0]]=++n);const H=Math.max(660,...all.map(a=>a[2]+34));
+  const svg=`<svg viewBox="-150 0 660 ${Math.round(H)}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%"><style>.ml{fill:none;stroke:#1d1b16;stroke-width:1.6;stroke-dasharray:5 3}.ld{stroke:#999;stroke-width:.8}text{font-family:Arial,sans-serif}</style>${B.svg.replace(/var\(--line\)/g,'#e4e0d6')}
   ${all.map(([k,side,y,path])=>path?`<path class="ml" d="${path}"/>`:'').join('')}
-  ${all.map(([k,side,y,path,anc])=>{const x=side==='L'?-140:390;const f=FIELDS.find(z=>z[0]===k);return `${anc?`<line class="ld" x1="${side==='L'?-30:390}" y1="${y}" x2="${anc[0]}" y2="${anc[1]}"/>`:''}<text x="${x}" y="${y-8}" font-size="12" font-weight="700">${num[k]}. ${esc(SHORT[k]||f[1])} (${f[2]})</text><rect x="${x}" y="${y-2}" width="110" height="26" rx="4" fill="#fff" stroke="#1d1b16" stroke-width="1.2"/>${pv[k]!=null?`<text x="${x+106}" y="${y+16}" font-size="9" text-anchor="end" fill="#888">vorige ${fc(pv[k])}</text>`:''}`;}).join('')}</svg>`;
-  const how=all.map(([k])=>{const f=FIELDS.find(z=>z[0]===k);return `<li><b>${esc(f[1])}</b> (${f[2]}): ${esc(f[3])}</li>`;}).join('');
-  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Meetblad ${esc(q?q.name:TYPE[t])}</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:11pt Arial,sans-serif;color:#1d1b16;margin:0}
-  .pg{height:272mm;display:flex;flex-direction:column;page-break-after:always}.pg:last-child{page-break-after:auto}h1{font-size:20pt;margin:0}.hd{display:flex;justify-content:space-between;align-items:end;border-bottom:3px solid #f5c518;padding-bottom:4mm;margin-bottom:3mm}
-  .ln{display:inline-block;border-bottom:1px solid #1d1b16;min-width:45mm;margin-left:2mm}.fig{flex:1;min-height:0}ol{columns:2;column-gap:8mm;font-size:9.5pt;padding-left:5mm;margin:0}li{margin:0 0 2.2mm;break-inside:avoid}.tip{background:#fdf4cf;padding:3mm 4mm;border-radius:2mm;font-size:10pt;margin:0 0 4mm}
-  @media screen{body{background:#eee}.pg{background:#fff;width:210mm;margin:8mm auto;padding:12mm;height:297mm}}</style></head><body>
-  <div class="pg"><div class="hd"><div><h1>Meetblad</h1><div>${esc(TYPE[t])}</div></div><div>Naam <span class="ln">${q?esc(q.name):''}</span><br><br>Datum <span class="ln"></span></div></div><div class="fig">${svg}</div><div style="font-size:9pt;color:#555">Meet met een soepel meetlint op de blote huid of over dun ondergoed. Hoe je elke maat meet, staat op de achterkant. Tik de getallen daarna over in de Maatkaart (Afmetingen › Invulblad met silhouet).</div></div>
-  <div class="pg"><div class="hd"><h1>Zo meet je</h1><div>Maatkaart</div></div><p class="tip">Laat iemand anders meten als dat kan. Sta recht en ontspannen, adem normaal en trek het lint niet strak: het moet net aansluiten. Twijfel je? Meet twee keer en neem het gemiddelde.</p><ol>${how}</ol></div></body></html>`;}
+  ${all.map(([k,side,y,path,anc])=>{const x=side==='L'?-146:378;const f=FIELDS.find(z=>z[0]===k);const bx=x+26;return `${anc?`<line class="ld" x1="${side==='L'?-10:378}" y1="${y+11}" x2="${anc[0]}" y2="${anc[1]}"/>`:''}<circle cx="${x+10}" cy="${y+11}" r="10" fill="#f5c518" stroke="#1d1b16" stroke-width="1"/><text x="${x+10}" y="${y+15.5}" font-size="12" font-weight="700" text-anchor="middle">${num[k]}</text><text x="${bx}" y="${y-5}" font-size="11.5" font-weight="700">${esc(SHORT[k]||f[1])} <tspan font-weight="400" fill="#555">(${f[2]})</tspan></text><rect x="${bx}" y="${y-1}" width="104" height="24" rx="4" fill="#fff" stroke="#1d1b16" stroke-width="1.2"/>${pv[k]!=null?`<text x="${bx+100}" y="${y+16}" font-size="9" text-anchor="end" fill="#888">vorige ${fc(pv[k])}</text>`:''}`;}).join('')}</svg>`;
+  const how=all.map(([k])=>{const f=FIELDS.find(z=>z[0]===k);return `<li><b>${num[k]}. ${esc(f[1])}</b> (${f[2]}): ${esc(f[3])}</li>`;}).join('');
+  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Meetblad ${esc(q?q.name:TYPE[t])}</title><style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{font:10pt Arial,sans-serif;color:#1d1b16;margin:0}
+  .pg{height:276mm;display:flex;flex-direction:column}h1{font-size:18pt;margin:0}h2{font-size:11pt;margin:0 0 1.5mm}.hd{display:flex;justify-content:space-between;align-items:end;border-bottom:3px solid #f5c518;padding-bottom:2.5mm;margin-bottom:1mm}
+  .ln{display:inline-block;border-bottom:1px solid #1d1b16;min-width:45mm;margin-left:2mm}.fig{flex:1 1 auto;min-height:0}.how{flex:0 0 auto;border-top:1px solid #ccc;padding-top:2mm}
+  ol{list-style:none;columns:3;column-gap:5mm;font-size:7.6pt;line-height:1.25;padding:0;margin:0}li{margin:0 0 1.3mm;break-inside:avoid}.tip{font-size:7.6pt;color:#444;margin:1.5mm 0 0}
+  @media screen{body{background:#eee}.pg{background:#fff;width:210mm;margin:8mm auto;padding:10mm;height:297mm}}</style></head><body>
+  <div class="pg"><div class="hd"><div><h1>Meetblad</h1><div>${esc(TYPE[t])}</div></div><div>Naam <span class="ln">${q?esc(q.name):''}</span><br><br>Datum <span class="ln"></span></div></div>
+  <div class="fig">${svg}</div>
+  <div class="how"><h2>Zo meet je (de nummers horen bij de vakjes)</h2><ol>${how}</ol><p class="tip">Meet met een soepel lint op de blote huid of over dun ondergoed. Sta recht en ontspannen, adem normaal en trek het lint niet strak. Laat iemand anders meten als dat kan; twijfel je, meet twee keer en neem het gemiddelde. Tik de getallen daarna over in de Maatkaart (Afmetingen › Invulblad met silhouet).</p></div></div></body></html>`;}
 async function openSheet(t,q,msgEl){if(isNative()){try{const r=await fetch(`invulblad-${t}.pdf`);if(!r.ok)throw new Error('HTTP '+r.status);const m=await shareBlob(await r.blob(),`meetblad-${({h:'man',d:'vrouw',m:'meisje'})[t]}.pdf`,'Meetblad');if(msgEl)msgEl.textContent=m||'';}catch(e){if(msgEl)msgEl.textContent='Meetblad openen lukte niet: '+(e.message||e);}return;}
   const w=window.open('','_blank');if(!w){if(msgEl)msgEl.innerHTML=`Je browser blokkeert nieuwe vensters. <a href="invulblad-${t}.pdf" download>Download de pdf</a>.`;return;}
   w.document.open();w.document.write(printSheet(t,q));w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);}
@@ -1164,7 +1184,7 @@ window.MK={printSheet,parseLabel,parseTable,mergeS,checkVals:(...a)=>checkVals(.
 
 /* ---------- stappenplan ---------- */
 let wz=null;
-function wizOpen(){const p=P();const order=['lengte','borst','onderborst','taille','heup','binnenbeen','nek','voet','voetbreed','schouder','arm','dij','hoofd','hand','vinger','gewicht'];
+function wizOpen(){const p=P();const order=['lengte','borst','onderborst','taille','lagetaille','heup','binnenbeen','nek','ruglengte','torso','voet','voetbreed','schouder','arm','mouwnek','bovenarm','pols','dij','kuit','hoofd','hand','vinger','gewicht'];
   const fl=order.map(k=>FIELDS.find(f=>f[0]===k)).filter(f=>f&&f[4].includes(p.type));wz={i:0,fl,vals:{},pairs:{}};wizDraw();}
 function wizDraw(){let el=$('#wiz');if(!wz){if(el)el.remove();return;}
   if(!el){el=document.createElement('div');el.id='wiz';el.className='wiz';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
