@@ -350,6 +350,9 @@ const WORK_C=[['C42',68],['C43',70],['C44',73],['C45',75],['C46',78],['C47',80],
 const WORK_LONG=[['C146',80,85],['C148',84,86],['C150',88,87],['C152',92,88],['C154',97,89],['C156',102,90],['C158',108,91],['C160',114,92]];
 const WORK_D=[['D84',81],['D88',86],['D92',89],['D96',94],['D100',98],['D104',102]];
 const near=(tb,v,i)=>tb.reduce((a,b)=>Math.abs(b[i]-v)<Math.abs(a[i]-v)?b:a);
+const KEX={h:[['Jeans','W36 / L36'],['Schoenen','EU 47'],['Hemd','boord 43'],['T-shirt','XL'],['Trui','L'],['Jas','52'],['Ondergoed','L'],['Sokken','47-50']],
+ d:[['Jeans','W28 / L32'],['Schoenen','EU 39'],['Bh','75C'],['Kleding','M of 38'],['Jurk','38'],['Jas','40'],['Ondergoed','M'],['Sokken','39-42']],
+ m:[['Kindermaat','158'],['Schoenen','EU 38'],['Jeans','164'],['Jas','164'],['T-shirt','S of 164'],['Ondergoed','158'],['Sokken','35-38']]};
 const brandKey=b=>b.replace(/ kids| teen| tieners| meisjes|\s*\(.*\)/g,'');
 const BRA_SRC='https://www.c-and-a.com/be/nl/shop/maat-bepalen-bh';
 const CATS=[['boven','Bovenkleding'],['onder','Broeken & rokken'],['jeans','Jeans'],['schoen','Schoenen'],['bh','Bh'],['acc','Accessoires'],['extra','Ondergoed, zwem & riem'],['werk','Werkkleding'],['intl','Omrekenen & kostuum']];
@@ -496,9 +499,11 @@ function vMeten(){
   <p><button type="submit">Meting opslaan</button> <button type="button" class="ghost" id="wizgo">Stap voor stap meten</button> <span id="mok" class="small muted" aria-live="polite"></span></p></form>
   </div><div>
   <div class="card"><h3>Profiel</h3><div class="fields" style="margin-top:10px"><div><label for="pname">Naam</label><input id="pname" value="${esc(p.name)}"></div><div><label for="ptype">Maten volgen voor</label><select id="ptype">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}" ${p.type===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="pborn">Geboortedatum</label><input id="pborn" type="date" value="${esc(p.born||'')}"></div><div><label for="ppref">Draagt kleren liefst</label><select id="ppref">${['strak','normaal','ruim'].map(v=>`<option value="${v}" ${p.pref===v?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="pcolor">Kleur</label><input id="pcolor" type="color" value="${esc(p.color)}"></div></div></div>
-  <div class="card" style="margin-top:14px"><h3>Gekende maten</h3><p class="muted small" style="margin:4px 0 8px">Maten die je al weet van kleren die goed passen.</p>
-  ${(p.known||[]).map((k,i)=>`<div class="krow"><input aria-label="Wat" data-kk="${i}" value="${esc(k.k)}"><input aria-label="Maat" data-kv="${i}" value="${esc(k.v)}"><button type="button" class="ghost" data-kdel="${i}" aria-label="Verwijder">✕</button></div>`).join('')}
-  <button type="button" class="ghost" id="kadd">Gekende maat toevoegen</button></div>
+  <div class="card" style="margin-top:14px"><h3>Gekende maten</h3><p class="muted small" style="margin:4px 0 8px">Optioneel. Noteer de maat op het label van kleren die je nu goed passen: links <b>wat</b>, rechts <b>de maat</b>. Bijvoorbeeld: <i>Jeans – W36 / L36</i> of <i>Schoenen – EU 47</i>. Tik hieronder op een voorbeeld om het snel toe te voegen.</p>
+  <div class="chips">${(KEX[p.type]||KEX.h).map(([k,v])=>`<button type="button" class="chip" data-kq="${esc(k)}">+ ${esc(k)}</button>`).join('')}</div>
+  ${(p.known||[]).length?`<div class="krow small muted" style="margin-bottom:2px"><span>Wat</span><span>Maat op het label</span><span></span></div>`:''}
+  ${(p.known||[]).map((k,i)=>{const ex=(KEX[p.type]||KEX.h).find(x=>x[0].toLowerCase()===String(k.k).trim().toLowerCase());return `<div class="krow"><input aria-label="Wat" data-kk="${i}" value="${esc(k.k)}" placeholder="bv. Jeans"><input aria-label="Maat op het label" data-kv="${i}" value="${esc(k.v)}" placeholder="${ex?'bv. '+esc(ex[1]):'bv. M, 38 of W32 / L34'}"><button type="button" class="ghost" data-kdel="${i}" aria-label="Verwijder">✕</button></div>`;}).join('')}
+  <button type="button" class="ghost" id="kadd">Eigen regel toevoegen</button></div>
   ${S.people.length>1?`<p><button type="button" class="link" id="pdel">${esc(p.name)} verwijderen</button></p>`:''}
   </div></div></section>
   <section class="band" style="padding-top:0"><h2>Meetgeschiedenis</h2>${hist.length?`<div class="scroll"><table><thead><tr><th>Datum</th>${cols.map(f=>`<th class="n">${esc(f[1])}</th>`).join('')}<th></th></tr></thead><tbody>${hist.map(h=>`<tr><td>${fmtD(h.d)}</td>${cols.map(f=>`<td class="n">${h.m[f[0]]??''}</td>`).join('')}<td><button class="link" data-hdel="${esc(h.d)}">wissen</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nog geen metingen bewaard.</p>'}</section>`;
@@ -754,6 +759,7 @@ document.addEventListener('click',e=>{
   if(d.hdel){p.hist=p.hist.filter(h=>h.d!==d.hdel);touch();render();return;}
   if(d.ndel){S.notes=S.notes.filter(n=>n.id!==d.ndel);touch();render();return;}
   if(d.kdel){p.known.splice(+d.kdel,1);touch();render();return;}
+  if(d.kq){(p.known=p.known||[]).push({k:d.kq,v:''});touch();render();const ins=document.querySelectorAll('[data-kv]');const last=ins[ins.length-1];if(last){last.focus();last.scrollIntoView({block:'center'});}return;}
   if(b.id==='kadd'){(p.known=p.known||[]).push({k:'',v:''});touch();render();return;}
   if(b.id==='pdel'){if(b.dataset.sure){S.people=S.people.filter(x=>x.id!==p.id);S.notes=S.notes.filter(n=>n.p!==p.id);ui.pid=S.people[0].id;touch();go('overzicht');}else{b.dataset.sure='1';b.textContent='Zeker? Tik nog eens om '+p.name+' te verwijderen';}return;}
   if(b.id==='savebtn'){publish();return;}
