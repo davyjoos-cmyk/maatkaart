@@ -80,6 +80,18 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .thumb{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);vertical-align:middle}
 .closet{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
 .closet select{min-height:40px;padding:6px 8px;width:auto}
+.sil{position:relative;width:100%;max-width:520px;margin:0 auto;aspect-ratio:360/660}
+.sil>svg{position:absolute;inset:0;width:100%;height:100%}
+.sil .sb{position:absolute;width:26.5%;transform:translateY(-50%)}
+.sil .sb label{display:block;font-size:12px;font-weight:700;line-height:1.1;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sil .sb input{min-height:38px;padding:6px 6px;font:700 16px Archivo,sans-serif;text-align:center;border-width:1.5px}
+.sil .sb.on input{border-color:var(--tape);box-shadow:0 0 0 2px var(--tape)}
+.sil .sb input::-webkit-outer-spin-button,.sil .sb input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.sil .sb input{-moz-appearance:textfield;appearance:textfield;padding-right:26px}
+.sil .sb .u{position:absolute;right:6px;bottom:10px;font-size:11px;color:var(--mute);pointer-events:none}
+.sil .ml{stroke:var(--mute);stroke-width:1.4;fill:none;stroke-dasharray:4 3;opacity:.75}
+.sil .ml.on{stroke:var(--tape);stroke-width:3.2;stroke-dasharray:none;opacity:1}
+.sil .ld{stroke:var(--line);stroke-width:1.2}.sil .ld.on{stroke:var(--tape);stroke-width:2}
+.silinfo{min-height:96px;margin-top:10px}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(max-width:600px){.brand .size{font-size:24px}table{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.card,.brand{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
@@ -523,10 +535,11 @@ function vMeten(){
   const p=P();const {m,d}=latest(p);const rel=FIELDS.filter(f=>f[4].includes(p.type));
   const hist=[...p.hist].sort((a,b)=>a.d<b.d?1:-1);const cols=rel.filter(f=>p.hist.some(h=>h.m[f[0]]!=null));
   return `<section class="band"><div class="split"><div>
-  <h2>Afmetingen van ${esc(p.name)}</h2><p class="muted small" style="margin-top:0">Vul in wat je kent; lege velden mogen. Tik op ⓘ voor hoe je juist meet. De laatste waarden staan al ingevuld.</p>
-  <form id="mform"><div class="inline" style="margin-bottom:12px"><div><label for="mdate">Datum van meting</label><input type="date" id="mdate" value="${today()}"></div></div>
+  <h2>Afmetingen van ${esc(p.name)}</h2><p class="muted small" style="margin-top:0">Vul in wat je kent; lege velden mogen. ${ui.mmode==='lijst'?'Tik op ⓘ voor hoe je juist meet.':'Tik op een vakje: de meetlijn licht op en je ziet hoe je meet.'} De laatste waarden staan al ingevuld.</p>
+  <div class="chips" role="group" aria-label="Weergave"><button type="button" class="chip" data-mmode="sil" aria-pressed="${ui.mmode!=='lijst'}">Invulblad met silhouet</button><button type="button" class="chip" data-mmode="lijst" aria-pressed="${ui.mmode==='lijst'}">Lijst</button></div>
+  ${ui.mmode==='lijst'?`  <form id="mform"><div class="inline" style="margin-bottom:12px"><div><label for="mdate">Datum van meting</label><input type="date" id="mdate" value="${today()}"></div></div>
   <div class="fields">${rel.map(([k,l,u,how])=>`<div class="field" id="f-${k}"><label for="in-${k}">${esc(l)} <button type="button" class="link" data-how="${k}" aria-label="Uitleg ${esc(l)}">ⓘ</button></label><div class="row"><input id="in-${k}" name="${k}" type="number" inputmode="decimal" step="0.1" min="0" value="${m[k]??''}"><span class="unit">${u}</span></div><p class="how">${esc(how)}${d[k]?` Laatst: ${fmtD(d[k])}.`:''}</p></div>`).join('')}</div>
-  <p><button type="submit">Meting opslaan</button> <button type="button" class="ghost" id="wizgo">Stap voor stap meten</button> <span id="mok" class="small muted" aria-live="polite"></span></p></form>
+  <p><button type="submit">Meting opslaan</button> <button type="button" class="ghost" id="wizgo">Stap voor stap meten</button> <span id="mok" class="small muted" aria-live="polite"></span></p></form>`:vSil(p,m,d)}
   </div><div>
   <div class="card"><h3>Profiel</h3><div class="fields" style="margin-top:10px"><div><label for="pname">Naam</label><input id="pname" value="${esc(p.name)}"></div><div><label for="ptype">Maten volgen voor</label><select id="ptype">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}" ${p.type===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="pborn">Geboortedatum</label><input id="pborn" type="date" value="${esc(p.born||'')}"></div><div><label for="ppref">Draagt kleren liefst</label><select id="ppref">${['strak','normaal','ruim'].map(v=>`<option value="${v}" ${p.pref===v?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="pcolor">Kleur</label><input id="pcolor" type="color" value="${esc(p.color)}"></div></div></div>
   <div class="card" style="margin-top:14px"><h3>Gekende maten</h3><p class="muted small" style="margin:4px 0 8px">Optioneel. Noteer de maten op het label van kleren die je nu goed passen. Kies hieronder wat je wilt toevoegen: elke soort krijgt eigen vakjes, bv. bij een broek de breedte (W) én de lengte (L), bij een hemd de boordmaat en de mouwlengte. Ontbreekt een meting, dan schat de app ze uit deze maten.</p>
@@ -566,6 +579,62 @@ function withKnown(p,m0){const m={...m0};const est=[];
   const h=knownOf(p,'hemd').find(x=>parseFloat(x.f.boord));if(h&&m.nek==null){m.nek=parseFloat(h.f.boord);est.push(`hals ${fc(m.nek)} cm (uit boordmaat)`);}
   const bh=knownOf(p,'bh').find(x=>parseFloat(x.f.band));if(bh&&m.onderborst==null){m.onderborst=parseFloat(bh.f.band);est.push(`onderborst ±${m.onderborst} cm (uit bh-maat)`);}
   return {m,est};}
+/* ---------- invulblad met silhouet ---------- */
+/* profiel: [y, halve breedte] torso; benen: [y, halve breedte] per been */
+const SIL={
+ h:{torso:[[88,11],[100,14],[112,50],[132,48],[150,45],[175,41],[210,37],[262,40],[300,39]],leg:[[300,20],[335,20],[420,13],[470,14],[585,8]],head:25,arm:47},
+ d:{torso:[[88,10],[100,12],[112,44],[132,43],[150,44],[172,36],[210,31],[262,45],[300,41]],leg:[[300,21],[335,21],[420,13],[470,14],[585,7.5]],head:23,arm:42},
+ m:{torso:[[92,9],[104,11],[116,38],[134,37],[152,38],[174,33],[210,30],[258,39],[296,37]],leg:[[296,18],[330,18],[416,12],[466,13],[582,7]],head:24,arm:37}};
+const pt=(a,y)=>{for(let i=0;i<a.length-1;i++)if(y>=a[i][0]&&y<=a[i+1][0]){const t=(y-a[i][0])/(a[i+1][0]-a[i][0]);return a[i][1]+t*(a[i+1][1]-a[i][1]);}return a[a.length-1][1];};
+function silBody(t){const S0=SIL[t]||SIL.h,C=180;const T=S0.torso,L=S0.leg;
+  const sm=pts=>{let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1];d+=` Q${x1},${y1} ${(x1+x2)/2},${(y1+y2)/2}`;}const l=pts[pts.length-1];return d+` L${l[0]},${l[1]}`;};
+  const right=T.map(([y,w])=>[C+w,y]),left=T.map(([y,w])=>[C-w,y]).reverse();
+  const torso=sm([...right,...left])+'Z';
+  const lc=L.map(([y,w])=>y),legX=Math.min(T[T.length-1][1]-L[0][1],22);
+  const leg=sg=>{const cx=C+sg*legX;const o=L.map(([y,w])=>[cx+sg*w,y]),n=L.map(([y,w])=>[cx-sg*w*0.9,y]).reverse();return sm([...o,...n])+'Z';};
+  const sh=T[2][0],aw=S0.arm;const arm=sg=>`M${C+sg*(aw-6)},${sh+8} Q${C+sg*(aw+10)},${sh+95} ${C+sg*(aw+16)},${sh+178}`;
+  const foot=sg=>{const cx=C+sg*legX,y=L[L.length-1][0];return `<ellipse cx="${cx+sg*6}" cy="${y+10}" rx="15" ry="7"/>`;};
+  const hy=T[0][0]-S0.head+2;
+  return {svg:`<g fill="var(--line)" stroke="none"><circle cx="${C}" cy="${hy}" r="${S0.head}"/><path d="${torso}"/><path d="${leg(1)}"/><path d="${leg(-1)}"/>${foot(1)}${foot(-1)}</g><g fill="none" stroke="var(--line)" stroke-linecap="round"><path d="${arm(1)}" stroke-width="15"/><path d="${arm(-1)}" stroke-width="15"/></g><g fill="var(--line)"><circle cx="${C+aw+16}" cy="${sh+192}" r="11"/><circle cx="${C-aw-16}" cy="${sh+192}" r="11"/></g>`,
+   T,L,C,hy,head:S0.head,sh,aw,legX,foot:L[L.length-1][0]+10};}
+/* meetpunten: lijn (op het lichaam) + plaats van het vakje (L/R, y) */
+function silSpots(t,B){const {T,L,C,hy,head,sh,aw,legX}=B;const w=y=>pt(T,y);const ring=(y,hw)=>`M${C-hw},${y} Q${C},${y+7} ${C+hw},${y}`;
+  const ys=t==='m'?{nek:100,borst:152,onder:172,taille:210,heup:256}:{nek:96,borst:150,onder:172,taille:210,heup:262};
+  const crotch=T[T.length-1][0],lx=C+legX,thighY=crotch+28,calfY=L[3][0];
+  return [
+   ['hoofd','L',hy-4,ring(hy-6,head),[C-head,hy-6]],
+   ['nek','L',ys.nek+6,ring(ys.nek,w(ys.nek)+1),[C-w(ys.nek),ys.nek]],
+   ['schouder','R',sh-8,`M${C-w(sh)},${sh-3} L${C+w(sh)},${sh-3}`,[C+w(sh),sh-3]],
+   ['borst','L',ys.borst,ring(ys.borst,w(ys.borst)),[C-w(ys.borst),ys.borst]],
+   ['onderborst','L',ys.onder+24,ring(ys.onder,w(ys.onder)),[C-w(ys.onder),ys.onder]],
+   ['taille','L',ys.taille+38,ring(ys.taille,w(ys.taille)),[C-w(ys.taille),ys.taille]],
+   ['heup','L',ys.heup+42,ring(ys.heup,w(ys.heup)),[C-w(ys.heup),ys.heup]],
+   ['mouwnek','R',sh+48,`M${C},${T[0][0]+4} L${C+aw-4},${sh+4} Q${C+aw+10},${sh+95} ${C+aw+16},${sh+178}`,[C+aw+10,sh+90]],
+   ['arm','R',sh+100,`M${C+aw+2},${sh+10} Q${C+aw+14},${sh+95} ${C+aw+20},${sh+178}`,[C+aw+16,sh+140]],
+   ['hand','R',sh+192,`M${C+aw+5},${sh+192} Q${C+aw+16},${sh+199} ${C+aw+27},${sh+192}`,[C+aw+27,sh+192]],
+   ['vinger','R',sh+240,`M${C+aw+12},${sh+206} L${C+aw+20},${sh+206}`,[C+aw+20,sh+206]],
+   ['dij','L',thighY+46,`M${C-legX-20},${thighY} Q${C-legX},${thighY+6} ${C-legX+20},${thighY}`,[C-legX-20,thighY]],
+   ['binnenbeen','R',crotch+120,`M${C+2},${crotch+2} L${C+legX-8},${B.foot-6}`,[C+legX-4,crotch+100]],
+   ['kuit','L',calfY+20,`M${C-legX-14},${calfY} Q${C-legX},${calfY+6} ${C-legX+13},${calfY}`,[C-legX-14,calfY]],
+   ['lengte','R',40,`M${C+70},${hy-head} L${C+70},${B.foot+7}`,[C+70,hy-head+30]],
+   ['voet','L',B.foot+28,`M${C-legX-20},${B.foot+18} L${C-legX+12},${B.foot+18}`,[C-legX-20,B.foot+18]],
+   ['voetbreed','R',B.foot+28,`M${C+legX-6},${B.foot+18} L${C+legX+20},${B.foot+18}`,[C+legX+20,B.foot+18]],
+   ['gewicht','R',B.foot-50,'',null]];}
+function vSil(p,m,d){const B=silBody(p.type);const sp=silSpots(p.type,B).filter(([k])=>{const f=FIELDS.find(x=>x[0]===k);return f&&f[4].includes(p.type);});
+  /* vakjes niet laten overlappen per kolom */
+  const col={L:[],R:[]};for(const s0 of [...sp].sort((a,b)=>a[2]-b[2])){const c=col[s0[1]];let y=s0[2];const last=c[c.length-1];if(last&&y-last[2]<60)y=last[2]+60;c.push([...s0.slice(0,2),y,...s0.slice(3)]);}
+  const all=[...col.L,...col.R];const H=660;
+  const lines=all.map(([k,side,y,path])=>path?`<path class="ml" data-ml="${k}" d="${path}"/>`:'').join('');
+  const leads=all.map(([k,side,y,path,anc])=>anc?`<line class="ld" data-ld="${k}" x1="${side==='L'?96:264}" y1="${y}" x2="${anc[0]}" y2="${anc[1]}"/>`:'').join('');
+  const boxes=all.map(([k,side,y])=>{const f=FIELDS.find(x=>x[0]===k);return `<div class="sb" data-sb="${k}" style="${side==='L'?'left:0':'right:0'};top:${(y/H*100).toFixed(2)}%"><label for="sv-${k}">${esc(f[1].replace('Mouwlengte vanaf nek','Mouw (nek)').replace('Binnenbeenlengte','Binnenbeen').replace('Lichaamslengte','Lengte').replace('Onderborstomtrek','Onderborst').replace('Borstomtrek','Borst').replace('Halsomtrek','Hals').replace('Hoofdomtrek','Hoofd').replace('Schouderbreedte','Schouder').replace('Heup / zitvlak','Heup').replace('Dijomtrek','Dij').replace('Kuitomtrek','Kuit').replace('Handomtrek','Hand').replace('Vingeromtrek','Vinger').replace('Voetbreedte','Voetbreedte').replace('Armlengte','Arm'))}</label><input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" value="${m[k]??''}"><span class="u">${f[2]}</span></div>`;}).join('');
+  return `<div class="inline" style="margin-bottom:8px"><div><label for="sdate">Datum van meting</label><input type="date" id="sdate" value="${today()}"></div></div>
+  <div class="sil" id="sil"><svg viewBox="0 0 360 ${H}" role="img" aria-label="Silhouet met meetpunten">${B.svg}${lines}${leads}</svg>${boxes}</div>
+  <div class="card silinfo" id="silinfo" aria-live="polite"><p class="muted small" style="margin:0">Tik op een vakje om te zien hoe je die maat meet. Meet op de blote huid of over dun ondergoed, met een soepel lint dat niet knelt.</p></div>
+  <p><button type="button" id="silsave">Meting opslaan</button> <span id="silok" class="small muted" aria-live="polite"></span></p>`;}
+function silFocus(k){document.querySelectorAll('.sil .on').forEach(e=>e.classList.remove('on'));
+  document.querySelectorAll(`[data-ml="${k}"],[data-ld="${k}"],[data-sb="${k}"]`).forEach(e=>e.classList.add('on'));
+  const f=FIELDS.find(x=>x[0]===k);const {d}=latest(P());const box=$('#silinfo');
+  if(f&&box)box.innerHTML=`<h3>${esc(f[1])} <span class="muted small">(${f[2]})</span></h3><p style="margin:6px 0 0">${esc(f[3])}</p>${d[k]?`<p class="small muted" style="margin:6px 0 0">Laatst gemeten op ${fmtD(d[k])}.</p>`:''}`;}
 function vMerken(){
   const p=P();const {m:m0}=latest(p);const {m,est}=withKnown(p,m0);const who=whoCharts(p);
   const chips=`<div class="chips" role="group" aria-label="Categorie">${CATS.map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="${ui.cat===k}">${l}</button>`).join('')}</div>`;
@@ -780,6 +849,8 @@ function wizStep(a){const f=wz.fl[wz.i];const v=parseFloat(String($('#wzin').val
   if(wz.i<wz.fl.length-1){wz.i++;return wizDraw();}
   const p=P();const d=today();if(Object.keys(wz.vals).length){const ex=p.hist.find(h=>h.d===d);if(ex)Object.assign(ex.m,wz.vals);else p.hist.push({d,m:wz.vals});touch();}
   wz=null;wizDraw();render();}
+document.addEventListener('focusin',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.sv;if(k)silFocus(k);});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.sv){e.preventDefault();const ins=[...document.querySelectorAll('[data-sv]')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().left-b.getBoundingClientRect().left);const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else $('#silsave').focus();}});
 document.addEventListener('keydown',e=>{if(wz&&e.key==='Enter'&&e.target.id==='wzin'){e.preventDefault();wizStep('next');}if(wz&&e.key==='Escape'){wz=null;wizDraw();}});
 /* foto verkleinen */
 function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',0.82);};img.onerror=()=>{URL.revokeObjectURL(u);res(file);};img.src=u;});}
@@ -808,6 +879,11 @@ document.addEventListener('click',e=>{
   if(b.id==='pdel'){if(b.dataset.sure){S.people=S.people.filter(x=>x.id!==p.id);S.notes=S.notes.filter(n=>n.p!==p.id);ui.pid=S.people[0].id;touch();go('overzicht');}else{b.dataset.sure='1';b.textContent='Zeker? Tik nog eens om '+p.name+' te verwijderen';}return;}
   if(b.id==='savebtn'){publish();return;}
   if(b.id==='wizgo'){wizOpen();return;}
+  if(d.mmode){ui.mmode=d.mmode;try{localStorage.setItem(LS+'-ui',JSON.stringify(ui));}catch(x){}render();return;}
+  if(b.id==='silsave'){const vals={};document.querySelectorAll('[data-sv]').forEach(i=>{const v=parseFloat(String(i.value).replace(',','.'));if(!isNaN(v)&&v>0)vals[i.dataset.sv]=v;});
+    if(!Object.keys(vals).length){$('#silok').textContent='Vul minstens één maat in.';return;}
+    const date=$('#sdate').value||today();const ex=p.hist.find(h=>h.d===date);if(ex)Object.assign(ex.m,vals);else p.hist.push({d:date,m:vals});
+    touch();render();const ok=$('#silok');if(ok)ok.textContent=`Bewaard: ${Object.keys(vals).length} maten.`;return;}
   if(d.wiz){if(d.wiz==='close'){wz=null;wizDraw();}else wizStep(d.wiz);return;}
   if(d.cdel){S.closet=S.closet.filter(x=>x.id!==d.cdel);touch();render();return;}
   if(d.rdel){S.refs=S.refs.filter(x=>x.id!==d.rdel);touch();render();return;}
