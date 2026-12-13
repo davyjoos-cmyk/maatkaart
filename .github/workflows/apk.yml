@@ -13,7 +13,22 @@ permissions:
   contents: write
 
 jobs:
+  test:
+    # Controleert de app voor er een apk gebouwd wordt. Wordt dit rood, dan komt er geen nieuwe versie.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tests
+        run: |
+          npm install --no-save --no-package-lock jsdom@24 >/dev/null
+          node tests/run.js
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -36,7 +51,7 @@ jobs:
           # APP_VER hier zelf berekenen: via GITHUB_ENV is hij pas in de volgende stappen beschikbaar
           APP_VER=$(grep -o 'maatkaart-v[0-9.]*' sw.js | head -1 | sed 's/maatkaart-v//')
           echo "APP_VER=$APP_VER" >> "$GITHUB_ENV"
-          cp index.html manifest.webmanifest icon-*.png www/
+          cp index.html manifest.webmanifest icon-*.png invulblad-*.pdf www/
           # In de apk is een service worker niet nodig: de bestanden zitten al in de app.
           echo "// uitgeschakeld in de apk" > www/sw.js
           # Versienummer en datum in de app zetten (voor de updateknop)
@@ -45,7 +60,7 @@ jobs:
       - name: Capacitor installeren
         run: |
           npm init -y >/dev/null
-          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 @capacitor/local-notifications@6
           cat > capacitor.config.json <<'JSON'
           {
             "appId": "be.maatkaart.app",

@@ -1,0 +1,25 @@
+module.exports=(test,ok,load,wait)=>{
+const fillSil=(A,vals,two)=>{for(const[k,v]of Object.entries(vals)){const i=A.$(`[data-sv="${k}"]`);i.value=Array.isArray(v)?v[0]:v;if(Array.isArray(v))A.$(`[data-sv2="${k}"]`).value=v[1];}A.set('#sdate','2026-12-13','input');A.click('#silsave');};
+test('tikfoutcontrole met hulp (inch, mm, omgewisseld, sprong)',async()=>{let A=load();A.who('pa');A.go('meten');
+  fillSil(A,{borst:44});let c=A.$('#chk');ok(c&&/inch/.test(c.textContent)&&/111,8 cm/.test(c.textContent),'geen inch-hint: '+(c&&c.textContent));
+  A.click('[data-chkfix="borst"]');ok(!A.$('#chk'),'dialoog sluit niet');ok(A.d.activeElement&&A.d.activeElement.dataset.sv==='borst','focus niet op het veld');
+  fillSil(A,{vinger:6.2});c=A.$('#chk');ok(c&&/620 mm|62 mm/.test(c.textContent),'geen mm-hint: '+(c&&c.textContent));A.click('[data-chkfix=""]');
+  fillSil(A,{taille:120});c=A.$('#chk');ok(c&&/ging van 100 naar 120/.test(c.textContent),'grote sprong niet gemeld: '+(c&&c.textContent));
+  A.click('[data-chkok]');ok(A.S()&&A.S().people[0].hist.length===3,'toch bewaren bewaart niet');
+  A=load();A.who('ma');A.go('meten');fillSil(A,{onderborst:99});c=A.$('#chk');ok(c&&/Onderborst/.test(c.textContent),'omgewisselde onderborst niet gemeld');});
+test('verschil met de vorige meting',async()=>{const A=load();A.who('pa');A.go('meten');fillSil(A,{borst:113,gewicht:96});
+  ok(!A.$('#chk'),'onterechte waarschuwing');const t=A.$('#ldiff');ok(t&&/borstomtrek \+1 cm/.test(t.textContent)&&/gewicht −1 kg/.test(t.textContent),'verschil niet getoond: '+(t&&t.textContent));
+  ok(A.$$('small.dl').length>0,'geen verschil in de meetgeschiedenis');A.click('[data-ldx]');ok(!A.$('#ldiff'),'sluiten werkt niet');});
+test('twee keer meten: gemiddelde en controle',async()=>{const A=load();A.who('ma');A.go('meten');A.click('[data-dbl]');
+  ok(A.$('[data-sv2="heup"]'),'tweede vakje ontbreekt');fillSil(A,{heup:[102,103]});ok(!A.$('#chk'),'onterechte waarschuwing');
+  const h=A.S().people[1].hist.find(x=>x.d==='2026-12-13');ok(h&&h.m.heup===102.5,'gemiddelde fout: '+JSON.stringify(h));
+  fillSil(A,{taille:[78,82]});const c=A.$('#chk');ok(c&&/verschillen 4 cm/.test(c.textContent),'groot verschil niet gemeld');A.click('[data-chkfix=""]');
+  A.click('[data-mmode="lijst"]');ok(A.$('#in2-heup'),'tweede vakje in lijstweergave ontbreekt');A.$('#in-heup').value='101';A.$('#in2-heup').value='101.4';A.submit('#mform');
+  ok(A.S().people[1].hist.find(x=>x.d===new Date().toISOString().slice(0,10)).m.heup===101.2,'gemiddelde lijst fout');});
+test('meetanimatie en stappenplan met silhouet',async()=>{const A=load();A.who('ki');A.go('meten');A.click('[data-mmode="sil"]');
+  A.$('#sv-borst').dispatchEvent(new A.w.FocusEvent('focusin',{bubbles:true}));ok(A.$('#ml-borst').classList.contains('on'),'meetlijn licht niet op');ok(A.$('.sil .tapedot animateMotion'),'bewegend meetlint ontbreekt');
+  ok(A.$('#ml-borst').getAttribute('pathLength')==='100','pathLength ontbreekt');
+  A.click('[data-mmode="lijst"]');A.click('#wizgo');A.click('[data-wiz="next"]');ok(A.$('#wiz .wzsil .ml.on'),'mini-silhouet in stappenplan ontbreekt');
+  A.click('[data-wiz="close"]');});
+test('gewicht staat in groei en verschil',async()=>{const A=load();A.who('pa');A.go('groei');ok(A.$('[data-gk="gewicht"]'),'gewicht niet in groeigrafiek');});
+};

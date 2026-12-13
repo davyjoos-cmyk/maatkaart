@@ -1,5 +1,5 @@
 // Maatkaart service worker: app werkt offline. Verhoog VERSIE bij een update.
-const VERSIE = 'maatkaart-v1';
+const VERSIE = 'maatkaart-v2';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));

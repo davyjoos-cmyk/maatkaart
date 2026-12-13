@@ -92,6 +92,21 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .sil .ml.on{stroke:var(--tape);stroke-width:3.2;stroke-dasharray:none;opacity:1}
 .sil .ld{stroke:var(--line);stroke-width:1.2}.sil .ld.on{stroke:var(--tape);stroke-width:2}
 .silinfo{min-height:96px;margin-top:10px}
+.stiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.stile{background:var(--tape);color:#1d1b16;border-radius:14px;padding:12px 14px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
+.stile span{font-weight:700;font-size:15px}.stile b{font:800 clamp(36px,9vw,48px)/1 Archivo,sans-serif;margin:6px 0 2px;overflow-wrap:anywhere}.stile b.sm{font-size:clamp(22px,5.5vw,28px)}.stile small{font-size:14px}
+.shop #wq{font-size:20px;min-height:52px}
+tr.hl td{background:color-mix(in srgb,var(--tape) 30%,transparent);font-weight:700}
+.twijfel{margin-top:6px;background:color-mix(in srgb,var(--tape) 12%,transparent);border-radius:8px;padding:6px 10px}
+.sil .ml.on,.wzsil .ml.on{stroke-dasharray:100;animation:tape 1.8s ease-in-out infinite}
+@keyframes tape{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.sil .ml.on,.wzsil .ml.on{animation:none;stroke-dasharray:none}}
+.tapedot{fill:var(--tape);stroke:#1d1b16;stroke-width:1.5}
+.wzsil{display:block;height:170px;margin:4px auto 10px}.wzsil .ml{fill:none;stroke:var(--tape);stroke-width:4;stroke-linecap:round}
+.two{display:flex;gap:4px}.two input{min-width:0}
+.sil.dbl .sb .two input{padding:6px 2px;font-size:14px;text-align:center}
+.field .row .two,.field .row input+input{flex:1}
+small.dl{color:var(--mute);font-size:12px;font-weight:600}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
 @media(max-width:600px){.brand .size{font-size:24px}table{font-size:13px}}
 @media(prefers-reduced-motion:no-preference){.card,.brand{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
@@ -411,14 +426,16 @@ S.people.forEach(p=>{(p.known||[]).forEach(it=>{if(it.t||!it.k)return;const k=it
   else if(/sok/.test(k)&&v){it.t='sok';it.f={m:v};}
   else if(/^bh/.test(k)&&(m=v.match(/(\d{2,3})\s*([A-K]{1,2})/i))){it.t='bh';it.f={band:m[1],cup:m[2].toUpperCase()};}
   if(it.t)it.v=kfmt(it);});});
-S.wish=S.wish||[];S.fav=S.fav||[];S.refs=S.refs||[];S.closet=S.closet||[];S.people.forEach(p=>{p.pref=p.pref||'normaal';});
+function normS(){S.wish=S.wish||[];S.fav=S.fav||[];S.refs=S.refs||[];S.closet=S.closet||[];S.notes=S.notes||[];S.bnotes=S.bnotes||{};S.del=S.del||[];S.set=S.set||{};S.people.forEach(p=>{p.pref=p.pref||'normaal';p.known=p.known||[];p.hist=p.hist||[];});}
+normS();
 let ui={view:'overzicht',pid:S.people[0].id,cat:'boven',q:''};
 try{Object.assign(ui,JSON.parse(localStorage.getItem(LS+'-ui')||'{}'));}catch(e){}
 if(!S.people.find(p=>p.id===ui.pid))ui.pid=S.people[0].id;
-const VIEWS=[['overzicht','Overzicht'],['meten','Afmetingen'],['merken','Maat per merk'],['kast','Kleerkast'],['groei','Groei'],['notities','Aankopen & check']];
+const VIEWS=[['overzicht','Overzicht'],['winkel','In de winkel'],['meten','Afmetingen'],['merken','Maat per merk'],['kast','Kleerkast'],['groei','Groei'],['notities','Aankopen & check']];
 if(location.hash&&VIEWS.find(v=>v[0]===location.hash.slice(1)))ui.view=location.hash.slice(1);
 
 const P=()=>S.people.find(p=>p.id===ui.pid);
+const saveUi=()=>{try{localStorage.setItem(LS+'-ui',JSON.stringify({...ui,ptab:undefined}));}catch(e){}};
 function latest(p){const o={},d={};for(const h of [...p.hist].sort((a,b)=>a.d<b.d?-1:1))for(const[k,v]of Object.entries(h.m))if(v!=null&&v!==''){o[k]=+v;d[k]=h.d;}return{m:o,d};}
 function age(p){if(!p.born)return null;const b=new Date(p.born),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;return a;}
 function whoCharts(p){return p.type==='m'?['m','d']:[p.type];}
@@ -438,7 +455,7 @@ function fit(chart,m,cat){
   const out=det.some(x=>x.st==='krap'&&x.diff>4)&&best===chart.sizes.length-1?'groter':det.some(x=>x.st==='ruim'&&x.diff>4)&&best===0?'kleiner':null;
   return{i:best,s,det,alt,tight,loose,out,missing:keys.filter(k=>m[k]==null)};
 }
-function experience(p,brand,cat){const ns=S.notes.filter(n=>n.p===p.id&&n.brand.trim().toLowerCase()===brand.toLowerCase()&&(!n.cat||n.cat===cat));let sc=0;for(const n of ns)sc+=n.fit==='klein'?1:n.fit==='groot'?-1:0;return{n:ns.length,shift:Math.sign(sc)};}
+function experience(p,brand,cat){const ns=S.notes.filter(n=>n.p===p.id&&n.brand.trim().toLowerCase()===brand.toLowerCase()&&(!n.cat||n.cat===cat));let sc=0;for(const n of ns)sc+=n.fit==='klein'||n.ret==='te klein'?1:n.fit==='groot'||n.ret==='te groot'?-1:0;return{n:ns.length,shift:Math.sign(sc)};}
 function shoeFromFoot(cm){let i=NIKE_CM.findIndex(c=>c>=cm-0.05);if(i<0)i=NIKE_CM.length-1;let j=SAU.findIndex(r=>r[3]>=cm-0.05);if(j<0)j=SAU.length-1;return{nike:i,sau:j};}
 const GROW=1.2;
 function shoeRow(rows,cm){let i=rows.findIndex(r=>r[4]>=cm-0.05);return i<0?rows.length-1:i;}
@@ -472,7 +489,8 @@ function keySizes(p){
 }
 
 /* ---------- opslaan ---------- */
-function touch(){delete S.first;S.savedAt=Date.now();let ok=true;try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){ok=false;}toast(ok?'Opgeslagen':'Opslaan mislukt: geheugen vol?');}
+function touch(){delete S.first;S.savedAt=Date.now();let ok=true;try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){ok=false;}toast(ok?'Opgeslagen':'Opslaan mislukt: geheugen vol?');clearTimeout(bkT);bkT=setTimeout(autoBackup,3000);}
+let bkT=null;
 let tT=null;function toast(t){const b=$('#savebar');$('#savemsg').textContent=t;b.hidden=false;$('#savebtn').hidden=true;clearTimeout(tT);tT=setTimeout(()=>{b.hidden=true;},1400);}
 function autoSave(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){saveTimer=setTimeout(autoSave,4000);return;}publish();}
 function bar(){return;const b=$('#savebar');b.hidden=!dirty;$('#savemsg').textContent=art?(readOnly?'Alleen-lezen: wijzigingen blijven op dit toestel':'Niet bewaarde wijzigingen'):'Bewaard op dit toestel';$('#savebtn').hidden=!art||readOnly;}
@@ -494,7 +512,7 @@ function head(){
   $('#people').innerHTML=S.people.map(p=>`<button class="pchip" data-pid="${esc(p.id)}" aria-pressed="${p.id===ui.pid}" style="${p.id===ui.pid?'':'border-color:'+esc(p.color)}">${esc(p.name)}</button>`).join('')+`<button class="pchip" data-add="1" aria-label="Persoon toevoegen">+</button>`;
   $('#tabs').innerHTML=VIEWS.map(([k,l])=>`<button class="tab" role="tab" data-view="${k}" aria-selected="${ui.view===k}">${l}</button>`).join('');
 }
-function render(){head();const f={overzicht:vOverzicht,meten:vMeten,merken:vMerken,kast:vKast,groei:vGroei,notities:vNotities}[ui.view]||vOverzicht;$('#app').innerHTML=f();after();bar();}
+function render(){head();const f={overzicht:vOverzicht,winkel:vWinkel,meten:vMeten,merken:vMerken,kast:vKast,groei:vGroei,notities:vNotities}[ui.view]||vOverzicht;$('#app').innerHTML=f();after();bar();}
 
 function tapeSVG(){
   const s=$('#tape');if(!s)return;const W0=s.clientWidth,H=s.clientHeight;const min=100,max=200;const x=v=>16+(v-min)/(max-min)*(W0-32);
@@ -510,11 +528,12 @@ function vOverzicht(){
   const cards=S.people.map(p=>{const ks=keySizes(p);const a=age(p);const {m,d}=latest(p);const last=Object.values(d).sort().pop();
     return `<article class="card" style="border-top:5px solid ${esc(p.color)}"><h2>${esc(p.name)}</h2><div class="muted small">${esc(TYPE[p.type])}${a!=null?` · ${a} jaar`:''}${m.lengte?` · ${m.lengte} cm`:''}${last?` · gemeten ${fmtD(last)}`:''}</div>
     ${ks.length?`<dl class="kv">${ks.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:`<p class="muted">Nog geen afmetingen. <button class="link" data-goto="meten" data-pid2="${esc(p.id)}">Nu invullen</button></p>`}
-    ${growWarn(p)}${remind(p)}</article>`;}).join('');
-  return `<section class="band" style="padding-bottom:0"><button type="button" id="installbtn" hidden>Installeer als app</button>${updInfo&&updInfo.newer?`<div class="alert">Nieuwe versie <b>${esc(updInfo.ver)}</b> van de app beschikbaar. <button class="link" data-gotoupd="1">Bijwerken</button></div>`:''}</section>${S.first?`<section class="band" style="padding-bottom:0"><div class="alert"><b>Welkom!</b> Heb je een back-upbestand (bv. maatkaart-backup-gezin.json)? Open onderaan "Back-up maken of terugzetten", kies het bestand en tik twee keer op Terugzetten. Anders begin je gewoon bij Afmetingen.</div></section>`:''}<section class="band"><h2>Wie is hoe groot</h2><div class="tapefig"><svg id="tape" role="img" aria-label="Meetlint met de lengte van elk gezinslid"></svg></div></section>
-  <section class="band" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>Maten in één oogopslag</h2><button class="ghost" id="copyAll">Kopieer als tekst</button></div>
+    ${growWarn(p)}${remind(p)}${ks.length?`<p style="margin:10px 0 0"><button type="button" class="link" data-img="${esc(p.id)}">Deel als afbeelding</button></p>`:''}</article>`;}).join('');
+  const ra=retAlert();
+  return `<section class="band" style="padding-bottom:0"><button type="button" id="installbtn" hidden>Installeer als app</button>${updInfo&&updInfo.newer?`<div class="alert">Nieuwe versie <b>${esc(updInfo.ver)}</b> van de app beschikbaar. <button class="link" data-gotoupd="1">Bijwerken</button></div>`:''}</section>${ra||bkNag()?`<section class="band" style="padding-bottom:0">${ra}${bkNag()}</section>`:''}${S.first?`<section class="band" style="padding-bottom:0"><div class="alert"><b>Welkom!</b> Heb je een back-upbestand (bv. maatkaart-backup-gezin.json)? Open onderaan "Back-up maken of terugzetten", kies het bestand en tik twee keer op Terugzetten. Anders begin je gewoon bij Afmetingen.</div></section>`:''}<section class="band"><h2>Wie is hoe groot</h2><div class="tapefig"><svg id="tape" role="img" aria-label="Meetlint met de lengte van elk gezinslid"></svg></div></section>
+  <section class="band" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>Maten in één oogopslag</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-img="all">Deel als afbeelding</button><button class="ghost" id="copyAll">Kopieer als tekst</button></div></div>
   <p class="muted small" style="margin-top:0">Handig in de winkel of om door te sturen als cadeaulijstje.</p><div class="grid">${cards}</div><p id="copied" class="small muted" aria-live="polite"></p></section>
-  <section class="band" style="padding-top:0"><details class="card"><summary>Back-up maken of terugzetten</summary><p class="small muted">Kopieer alle gegevens als tekst en bewaar die bv. in een notitie of mail. Terugzetten: plak de tekst hieronder.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="bkshare">Deel back-up (bv. naar Nancy)</button><button type="button" class="ghost" id="bkdl">Download back-up</button><button type="button" class="ghost" id="bkcopy">Kopieer als tekst</button></p><p class="small muted">Foto's van maatlabels blijven op dit toestel en zitten niet in de back-up.</p><label for="bkfile">Back-up uit bestand terugzetten</label><input id="bkfile" type="file" accept=".json,application/json" style="margin-bottom:12px"><label for="bkin">Back-up terugzetten</label><textarea id="bkin" rows="4" placeholder="Plak hier een back-up"></textarea><p><button type="button" id="bkload">Terugzetten</button> <span id="bkmsg" class="small muted" aria-live="polite"></span></p></details>
+  <section class="band" style="padding-top:0"><details class="card" id="bkcard" ${ui.bkOpen?'open':''}><summary>Back-up, samenvoegen en delen met een tweede telefoon</summary>${bkStatus()}<p class="small muted"><b>Twee telefoons gelijk houden:</b> tik op "Deel back-up" en stuur het bestand naar de andere telefoon (bv. via WhatsApp). Daar kies je het bestand hieronder en tik je op <b>Samenvoegen</b>. Niets wordt overschreven: nieuwe metingen en aankopen van beide kanten komen samen, en wat je wist, blijft weg. Doe hetzelfde in de andere richting, dan hebben jullie allebei alles.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="bkshare">Deel back-up</button><button type="button" class="ghost" id="bkdl">Download back-up</button><button type="button" class="ghost" id="bkcopy">Kopieer als tekst</button></p><p class="small muted">Foto's van maatlabels blijven op dit toestel en zitten niet in de back-up.</p><label for="bkfile">Back-up uit bestand terugzetten</label><input id="bkfile" type="file" accept=".json,application/json" style="margin-bottom:12px"><label for="bkin">Back-up terugzetten</label><textarea id="bkin" rows="4" placeholder="Plak hier een back-up"></textarea><p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="bkmerge">Samenvoegen</button><button type="button" class="ghost" id="bkload">Vervangen</button> <span id="bkmsg" class="small muted" aria-live="polite"></span></p></details>${vNotifCard()}
   <div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3>App bijwerken</h3><div class="small muted">Jouw versie: ${BUILD.startsWith('__')?(isNative()?'onbekend':'webversie'):esc(BUILD)}</div></div><button type="button" id="updbtn">Zoek update</button></div><div id="updbox" class="small" aria-live="polite"></div></div></section>`;
 }
 function remind(p){const ds=p.hist.map(h=>h.d).sort();const last=ds[ds.length-1];const lim=p.type==='m'?90:365;
@@ -535,10 +554,11 @@ function vMeten(){
   const p=P();const {m,d}=latest(p);const rel=FIELDS.filter(f=>f[4].includes(p.type));
   const hist=[...p.hist].sort((a,b)=>a.d<b.d?1:-1);const cols=rel.filter(f=>p.hist.some(h=>h.m[f[0]]!=null));
   return `<section class="band"><div class="split"><div>
-  <h2>Afmetingen van ${esc(p.name)}</h2><p class="muted small" style="margin-top:0">Vul in wat je kent; lege velden mogen. ${ui.mmode==='lijst'?'Tik op ⓘ voor hoe je juist meet.':'Tik op een vakje: de meetlijn licht op en je ziet hoe je meet.'} De laatste waarden staan al ingevuld.</p>
+  <h2>Afmetingen van ${esc(p.name)}</h2>${lastDiffBox(p)}<p class="muted small" style="margin-top:0">Vul in wat je kent; lege velden mogen. ${ui.mmode==='lijst'?'Tik op ⓘ voor hoe je juist meet.':'Tik op een vakje: de meetlijn licht op en je ziet hoe je meet.'} De laatste waarden staan al ingevuld.</p>
+  <p style="margin:0 0 6px"><button type="button" class="link" data-sheet="${esc(p.type)}">Afdrukbaar meetblad (A4) om met pen in te vullen</button> <span id="sheetmsg" class="small muted" aria-live="polite"></span></p>
   <div class="chips" role="group" aria-label="Weergave"><button type="button" class="chip" data-mmode="sil" aria-pressed="${ui.mmode!=='lijst'}">Invulblad met silhouet</button><button type="button" class="chip" data-mmode="lijst" aria-pressed="${ui.mmode==='lijst'}">Lijst</button></div>
   ${ui.mmode==='lijst'?`  <form id="mform"><div class="inline" style="margin-bottom:12px"><div><label for="mdate">Datum van meting</label><input type="date" id="mdate" value="${today()}"></div></div>
-  <div class="fields">${rel.map(([k,l,u,how])=>`<div class="field" id="f-${k}"><label for="in-${k}">${esc(l)} <button type="button" class="link" data-how="${k}" aria-label="Uitleg ${esc(l)}">ⓘ</button></label><div class="row"><input id="in-${k}" name="${k}" type="number" inputmode="decimal" step="0.1" min="0" value="${m[k]??''}"><span class="unit">${u}</span></div><p class="how">${esc(how)}${d[k]?` Laatst: ${fmtD(d[k])}.`:''}</p></div>`).join('')}</div>
+  ${dblChip()}<div class="fields">${rel.map(([k,l,u,how])=>`<div class="field" id="f-${k}"><label for="in-${k}">${esc(l)} <button type="button" class="link" data-how="${k}" aria-label="Uitleg ${esc(l)}">ⓘ</button></label><div class="row"><input id="in-${k}" data-in="${k}" name="${k}" type="number" inputmode="decimal" step="0.1" min="0" ${ui.dbl?`aria-label="${esc(l)}, meting 1" placeholder="${m[k]!=null?fc(m[k]):'1e'}"`:`value="${m[k]??''}"`}>${ui.dbl?`<input id="in2-${k}" data-in2="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(l)}, meting 2" placeholder="2e">`:''}<span class="unit">${u}</span></div><p class="how">${esc(how)}${d[k]?` Laatst: ${fmtD(d[k])}.`:''}</p></div>`).join('')}</div>
   <p><button type="submit">Meting opslaan</button> <button type="button" class="ghost" id="wizgo">Stap voor stap meten</button> <span id="mok" class="small muted" aria-live="polite"></span></p></form>`:vSil(p,m,d)}
   </div><div>
   <div class="card"><h3>Profiel</h3><div class="fields" style="margin-top:10px"><div><label for="pname">Naam</label><input id="pname" value="${esc(p.name)}"></div><div><label for="ptype">Maten volgen voor</label><select id="ptype">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}" ${p.type===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="pborn">Geboortedatum</label><input id="pborn" type="date" value="${esc(p.born||'')}"></div><div><label for="ppref">Draagt kleren liefst</label><select id="ppref">${['strak','normaal','ruim'].map(v=>`<option value="${v}" ${p.pref===v?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="pcolor">Kleur</label><input id="pcolor" type="color" value="${esc(p.color)}"></div></div></div>
@@ -550,28 +570,67 @@ function vMeten(){
   <button type="button" class="ghost" id="kadd">+ Iets anders</button></div>
   ${S.people.length>1?`<p><button type="button" class="link" id="pdel">${esc(p.name)} verwijderen</button></p>`:''}
   </div></div></section>
-  <section class="band" style="padding-top:0"><h2>Meetgeschiedenis</h2>${hist.length?`<div class="scroll"><table><thead><tr><th>Datum</th>${cols.map(f=>`<th class="n">${esc(f[1])}</th>`).join('')}<th></th></tr></thead><tbody>${hist.map(h=>`<tr><td>${fmtD(h.d)}</td>${cols.map(f=>`<td class="n">${h.m[f[0]]??''}</td>`).join('')}<td><button class="link" data-hdel="${esc(h.d)}">wissen</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nog geen metingen bewaard.</p>'}</section>`;
+  <section class="band" style="padding-top:0"><h2>Meetgeschiedenis</h2>${hist.length?`<div class="scroll"><table><thead><tr><th>Datum</th>${cols.map(f=>`<th class="n">${esc(f[1])}</th>`).join('')}<th></th></tr></thead><tbody>${hist.map((h,hi)=>`<tr><td>${fmtD(h.d)}</td>${cols.map(f=>{const v=h.m[f[0]];const pr=hist.slice(hi+1).find(x=>x.m[f[0]]!=null);const df=v!=null&&pr?r1(v-pr.m[f[0]]):0;return `<td class="n">${v??''}${df?` <small class="dl">${df>0?'+':'−'}${fc(Math.abs(df))}</small>`:''}</td>`;}).join('')}<td><button class="link" data-hdel="${esc(h.d)}">wissen</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nog geen metingen bewaard.</p>'}</section>`;
 }
 
+/* ---------- maat kiezen: meting + ervaring + twijfel ---------- */
+const bk=b=>brandKey(String(b||'')).trim().toLowerCase();
+function sizeDet(s,m,keys){return keys.filter(k=>s.r[k]&&m[k]!=null).map(k=>{const r=s.r[k],v=m[k];const df=r1(v<r[0]?r[0]-v:v>r[1]?v-r[1]:0);return{k,st:df<=1?'past':v<r[0]?'ruim':'krap',diff:df,r};});}
+function famFit(brand){const k=bk(brand);let kl=0,gr=0;for(const n of S.notes){if(bk(n.brand)!==k)continue;const r=n.ret||'';if(n.fit==='klein'||r==='te klein')kl++;else if(n.fit==='groot'||r==='te groot')gr++;}
+  const no=S.bnotes[k]||{};if(no.fit==='klein'||no.fit==='groot')return{shift:no.fit==='klein'?1:-1,src:'note',kl,gr,txt:no.txt||''};
+  if(kl+gr>=2&&kl!==gr)return{shift:kl>gr?1:-1,src:'buy',kl,gr,txt:no.txt||''};return{shift:0,kl,gr,txt:no.txt||''};}
+function twijfel(c,p,m,cat,f,ex,bn){
+  const a=f.s,b=f.alt;const keys=f.det.map(x=>x.k);const da=f.det,db=sizeDet(b,m,keys);const pr=p.pref||'normaal';
+  const why=d=>{const k=d.filter(x=>x.st!=='past');return k.length?k.map(x=>`${FL[x.k].toLowerCase()} ${fc(x.diff)} cm ${x.st}`).join(', '):'alles past';};
+  let pick,reason=[],used=false;
+  if(f.tight){pick=pr==='strak'?a:b;reason.push(pr==='strak'?'je draagt liefst strak':`in ${a.l} zit het te krap`);}
+  else{pick=pr==='strak'?b:a;reason.push(pr==='strak'?'je draagt liefst strak':`${a.l} past en je draagt liefst ${pr}`);}
+  const sh=ex.shift||bn.shift;if(sh){const t=c.sizes[f.i+sh];if(t===a||t===b){if(t!==pick)reason=[];pick=t;used=true;reason.push(ex.shift?`bij jouw aankopen viel ${brandKey(c.brand)} ${sh>0?'klein':'groot'}`:`${brandKey(c.brand)} valt ${sh>0?'klein':'groot'} (${bn.src==='note'?'jullie merknotitie':'jullie aankopen'})`);}}
+  const html=`<details class="small twijfel"><summary>Twijfel tussen ${esc(a.l)} en ${esc(b.l)}: advies <b>${esc(pick.l)}</b></summary><ul style="margin:4px 0;padding-left:18px"><li><b>${esc(a.l)}</b>: ${esc(why(da))}</li><li><b>${esc(b.l)}</b>: ${esc(why(db))}</li></ul><div>Waarom ${esc(pick.l)}: ${esc(reason.join(' en '))}.${cat==='boven'?' Stretchstof of een slanke pasvorm? Dan eerder de grotere; oversized model? Dan eerder de kleinere.':' Stretchjeans rekt uit: bij twijfel eerder de kleinere.'}</div></details>`;
+  return{pick,html,used};}
+function pickSize(c,p,m,cat){const f=fit(c,m,cat);const ex=experience(p,brandKey(c.brand),cat);const bn=famFit(c.brand);if(!f.s)return{f,ex,bn};
+  let s=f.s,tw=null,why='',used=false;
+  if(f.alt){tw=twijfel(c,p,m,cat,f,ex,bn);s=tw.pick;used=tw.used;}
+  else if(ex.shift&&c.sizes[f.i+ex.shift]){s=c.sizes[f.i+ex.shift];used=true;why=`Jouw ervaring: viel ${ex.shift>0?'klein':'groot'} → ${s.l} in plaats van ${f.s.l}`;}
+  return{f,s,tw,why,ex,bn,used};}
 function sizeCard(c,p,m,cat){
-  const f=fit(c,m,cat);const ex=experience(p,brandKey(c.brand),cat);
-  let right,body='';
+  const R=pickSize(c,p,m,cat);const f=R.f;let right,body='';
   if(!f.s){right=`<div class="size muted">–</div>`;body=`<div class="small muted">Nog nodig: ${f.missing.map(k=>esc(FL[k].toLowerCase())).join(', ')}.</div>`;}
-  else{
-    let lab=f.s.l,sub=f.s.eu;
-    if(ex.shift&&c.sizes[f.i+ex.shift]){const s2=c.sizes[f.i+ex.shift];body+=`<span class="tag warn">Jouw ervaring: viel ${ex.shift>0?'klein':'groot'} → ${esc(s2.l)}</span>`;}
-    if(c.len&&m.binnenbeen){const L=c.len.find(x=>m.binnenbeen>=x[1]&&m.binnenbeen<=x[2])||(m.binnenbeen>c.len[c.len.length-1][2]?c.len[c.len.length-1]:c.len[0]);lab+=' / L'+L[0];body+=`<span class="tag ok">Lengte L${L[0]} (binnenbeen ${String(m.binnenbeen).replace('.',',')} cm)</span>`;}
-    right=`<div class="size">${esc(lab)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;
-    body+=f.det.map(x=>`<span class="tag ${x.st==='past'?'ok':x.st==='krap'?'bad':''}">${esc(FL[x.k])}: ${x.st==='past'?'past':`${String(x.diff).replace('.',',')} cm ${x.st}`}</span>`).join('');
-    if(f.alt){const pr=p.pref||'normaal';const pick=(pr==='ruim'&&f.tight)||(pr==='strak'&&!f.tight);
-      if(pick){lab=f.alt.l;sub=f.alt.eu||'';body+=`<span class="tag warn">Jouw voorkeur (${pr}): ${esc(f.alt.l)} in plaats van ${esc(f.s.l)}</span>`;}
-      else body+=`<div class="small muted">Tussen twee maten: ${f.tight?`neem <b>${esc(f.alt.l)}</b> voor een ruimere pasvorm`:`<b>${esc(f.alt.l)}</b> als je het strakker wilt`}.</div>`;}
+  else{const s=R.s;let lab=s.l,sub=s.eu;
+    if(R.why)body+=`<span class="tag warn">${esc(R.why)}</span>`;
+    if(R.bn.shift&&!R.used){const t=c.sizes[c.sizes.indexOf(s)+R.bn.shift];body+=`<span class="tag warn">Valt ${R.bn.shift>0?'klein':'groot'} volgens ${R.bn.src==='note'?'jullie merknotitie':`${R.bn.shift>0?R.bn.kl:R.bn.gr} aankopen`}${t?` → overweeg ${esc(t.l)}`:''}</span>`;}
+    if(c.len&&m.binnenbeen){const L=c.len.find(x=>m.binnenbeen>=x[1]&&m.binnenbeen<=x[2])||(m.binnenbeen>c.len[c.len.length-1][2]?c.len[c.len.length-1]:c.len[0]);lab+=' / L'+L[0];body+=`<span class="tag ok">Lengte L${L[0]} (binnenbeen ${fc(m.binnenbeen)} cm)</span>`;}
+    right=`<div class="size">${esc(lab)}${sub&&sub!==s.l?`<small>${esc(sub)}</small>`:''}</div>`;
+    body+=sizeDet(s,m,f.det.map(x=>x.k)).map(x=>`<span class="tag ${x.st==='past'?'ok':x.st==='krap'?'bad':''}">${esc(FL[x.k])}: ${x.st==='past'?'past':`${fc(x.diff)} cm ${x.st}`}</span>`).join('');
+    if(R.tw)body+=R.tw.html;
     if(f.out)body+=`<div class="small" style="color:var(--bad)">Je valt ${f.out} dan deze tabel; deze maat is de dichtstbijzijnde.</div>`;
     if(f.missing.length)body+=`<div class="small muted">Nauwkeuriger met: ${f.missing.map(k=>esc(FL[k].toLowerCase())).join(', ')}.</div>`;
+    if(R.bn.txt)body+=`<div class="small muted">Merknotitie: ${esc(R.bn.txt)}</div>`;
   }
   const fk=brandKey(c.brand);const isF=S.fav.includes(fk);
   return `<div class="brand"><div><h3>${esc(c.brand)} <button type="button" class="link" data-fav="${esc(fk)}" aria-pressed="${isF}" aria-label="${isF?'Verwijder uit':'Zet bij'} favorieten" style="text-decoration:none;font-size:18px">${isF?'★':'☆'}</button></h3>${body?`<div style="margin-top:6px">${body}</div>`:''}${c.note?`<div class="small muted" style="margin-top:4px">${esc(c.note)}</div>`:''}</div>${right}</div>`;
 }
+/* ---------- merk naar merk ---------- */
+const mid=r=>r1((r[0]+r[1])/2);
+function convSize(src,i,dst,cat){const s=src.sizes[i];if(!s)return null;const m={};for(const[k,r]of Object.entries(s.r))m[k]=mid(r);return fit(dst,m,cat);}
+function convCharts(p,cat){return CH.filter(c=>whoCharts(p).includes(c.who)&&c.cats.includes(cat)).sort((a,b)=>a.brand.localeCompare(b.brand)||a.who.localeCompare(b.who));}
+function vConv(p,cat){
+  const cs=convCharts(p,cat);if(cs.length<2)return '';
+  const pref=[...S.fav.map(f=>f.toLowerCase()),'h&m','zara','jbc','c&a'];const byPref=arr=>{for(const f of pref){const c=arr.find(x=>bk(x.brand)===f);if(c)return c;}return arr[0];};
+  const A=cs.find(c=>c.id===ui.cvA)||byPref(cs);const Bs=cs.filter(c=>c.id!==A.id);const B=Bs.find(c=>c.id===ui.cvB)||byPref(Bs.filter(c=>bk(c.brand)!==bk(A.brand)))||Bs[0];
+  const si=Math.max(0,Math.min(+ui.cvS||0,A.sizes.length-1));
+  const nm=c=>c.brand+(p.type==='m'?(c.who==='m'?' (kind)':' (dames)'):'');
+  return `<details class="card" style="margin-bottom:14px" id="cvbox" ${ui.cvOpen?'open':''}><summary>Van merk naar merk omrekenen</summary><p class="small muted">Je kent je maat bij één merk? Kies dat merk en die maat. De app zoekt bij het andere merk de maat met dezelfde lichaamsmaten, ook zonder dat je gemeten hebt.</p>
+  <div class="fields"><div><label for="cvA">Ik heb</label><select id="cvA">${cs.map(c=>`<option value="${esc(c.id)}" ${c===A?'selected':''}>${esc(nm(c))}</option>`).join('')}</select></div><div><label for="cvS">In maat</label><select id="cvS">${A.sizes.map((s,i)=>`<option value="${i}" ${i===si?'selected':''}>${esc(s.l)}${s.eu&&s.eu!==s.l?' ('+esc(s.eu)+')':''}</option>`).join('')}</select></div><div><label for="cvB">Wat neem ik bij</label><select id="cvB">${Bs.map(c=>`<option value="${esc(c.id)}" ${c===B?'selected':''}>${esc(nm(c))}</option>`).join('')}</select></div></div>
+  <div id="cvR" aria-live="polite" style="margin-top:10px">${convRes(A,si,B,cat)}</div></details>`;}
+function convRes(A,i,B,cat){const f=convSize(A,i,B,cat);if(!f||!f.s)return '<p class="small muted">Deze twee tabellen hebben geen gemeenschappelijke maten om te vergelijken.</p>';
+  const s=A.sizes[i];
+  return `<div class="brand" style="border-top:0;padding:0"><div><b>${esc(A.brand)} ${esc(s.l)}</b> → <b>${esc(B.brand)}</b><div class="small muted">Vergeleken op ${f.det.map(x=>esc(FL[x.k].toLowerCase())).join(', ')}.${f.alt?` ${esc(s.l)} valt tussen twee maten; ${f.tight?'ruimer':'strakker'} is <b>${esc(f.alt.l)}</b>.`:''}${f.out?` Valt ${f.out} dan de tabel van ${esc(B.brand)}.`:''}</div></div><div class="size">${esc(f.s.l)}${f.s.eu&&f.s.eu!==f.s.l?`<small>${esc(f.s.eu)}</small>`:''}</div></div>`;}
+function vShoeConv(p){const ss=SHOES.filter(x=>x.who.includes(p.type));if(ss.length<2)return '';
+  const ai=Math.min(+ui.scA||0,ss.length-1),A=ss[ai];const si=Math.max(0,Math.min(ui.scS!=null?+ui.scS:Math.floor(A.rows.length/2),A.rows.length-1));const bi=Math.min(ui.scB!=null?+ui.scB:(ai?0:1),ss.length-1),B=ss[bi===ai?(ai?0:1):bi];
+  const cm=A.rows[si][4];const r=B.rows[shoeRow(B.rows,cm)];
+  return `<details class="card" style="margin-bottom:14px" ${ui.scOpen?'open':''} id="scbox"><summary>Van merk naar merk omrekenen</summary><div class="fields" style="margin-top:8px"><div><label for="scA">Ik heb</label><select id="scA">${ss.map((x,i)=>`<option value="${i}" ${i===ai?'selected':''}>${esc(x.b)}</option>`).join('')}</select></div><div><label for="scS">In maat</label><select id="scS">${A.rows.map((x,i)=>`<option value="${i}" ${i===si?'selected':''}>EU ${fc(x[0])}</option>`).join('')}</select></div><div><label for="scB">Wat neem ik bij</label><select id="scB">${ss.map((x,i)=>`<option value="${i}" ${x===B?'selected':''}>${esc(x.b)}</option>`).join('')}</select></div></div>
+  <div class="brand" style="border-top:0;padding:10px 0 0"><div><b>${esc(A.b)} EU ${fc(A.rows[si][0])}</b> → <b>${esc(B.b)}</b><div class="small muted">Beide tabellen gaan uit van een voet van ±${fc(cm)} cm.</div></div><div class="size">EU ${fc(r[0])}</div></div></details>`;}
 function withKnown(p,m0){const m={...m0};const est=[];
   const b=knownOf(p,'broek').find(x=>x.f.w);if(b){const w=parseFloat(b.f.w),l=parseFloat(b.f.l);
     if(m.taille==null&&w){m.taille=r1(w*IN+1.3);est.push(`taille ±${fc(m.taille)} cm (uit W${b.f.w})`);}
@@ -620,21 +679,23 @@ function silSpots(t,B){const {T,L,C,hy,head,sh,aw,legX}=B;const w=y=>pt(T,y);con
    ['voet','L',B.foot+28,`M${C-legX-20},${B.foot+18} L${C-legX+12},${B.foot+18}`,[C-legX-20,B.foot+18]],
    ['voetbreed','R',B.foot+28,`M${C+legX-6},${B.foot+18} L${C+legX+20},${B.foot+18}`,[C+legX+20,B.foot+18]],
    ['gewicht','R',B.foot-50,'',null]];}
+const dblChip=()=>`<div class="chips"><button type="button" class="chip" data-dbl="1" aria-pressed="${!!ui.dbl}">Twee keer meten (gemiddelde)</button></div>`;
 function vSil(p,m,d){const B=silBody(p.type);const sp=silSpots(p.type,B).filter(([k])=>{const f=FIELDS.find(x=>x[0]===k);return f&&f[4].includes(p.type);});
   /* vakjes niet laten overlappen per kolom */
   const col={L:[],R:[]};for(const s0 of [...sp].sort((a,b)=>a[2]-b[2])){const c=col[s0[1]];let y=s0[2];const last=c[c.length-1];if(last&&y-last[2]<60)y=last[2]+60;c.push([...s0.slice(0,2),y,...s0.slice(3)]);}
   const all=[...col.L,...col.R];const H=660;
-  const lines=all.map(([k,side,y,path])=>path?`<path class="ml" data-ml="${k}" d="${path}"/>`:'').join('');
+  const lines=all.map(([k,side,y,path])=>path?`<path class="ml" data-ml="${k}" id="ml-${k}" pathLength="100" d="${path}"/>`:'').join('');
   const leads=all.map(([k,side,y,path,anc])=>anc?`<line class="ld" data-ld="${k}" x1="${side==='L'?96:264}" y1="${y}" x2="${anc[0]}" y2="${anc[1]}"/>`:'').join('');
-  const boxes=all.map(([k,side,y])=>{const f=FIELDS.find(x=>x[0]===k);return `<div class="sb" data-sb="${k}" style="${side==='L'?'left:0':'right:0'};top:${(y/H*100).toFixed(2)}%"><label for="sv-${k}">${esc(f[1].replace('Mouwlengte vanaf nek','Mouw (nek)').replace('Binnenbeenlengte','Binnenbeen').replace('Lichaamslengte','Lengte').replace('Onderborstomtrek','Onderborst').replace('Borstomtrek','Borst').replace('Halsomtrek','Hals').replace('Hoofdomtrek','Hoofd').replace('Schouderbreedte','Schouder').replace('Heup / zitvlak','Heup').replace('Dijomtrek','Dij').replace('Kuitomtrek','Kuit').replace('Handomtrek','Hand').replace('Vingeromtrek','Vinger').replace('Voetbreedte','Voetbreedte').replace('Armlengte','Arm'))}</label><input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" value="${m[k]??''}"><span class="u">${f[2]}</span></div>`;}).join('');
+  const boxes=all.map(([k,side,y])=>{const f=FIELDS.find(x=>x[0]===k);return `<div class="sb" data-sb="${k}" style="${side==='L'?'left:0':'right:0'};top:${(y/H*100).toFixed(2)}%"><label for="sv-${k}">${esc(f[1].replace('Mouwlengte vanaf nek','Mouw (nek)').replace('Binnenbeenlengte','Binnenbeen').replace('Lichaamslengte','Lengte').replace('Onderborstomtrek','Onderborst').replace('Borstomtrek','Borst').replace('Halsomtrek','Hals').replace('Hoofdomtrek','Hoofd').replace('Schouderbreedte','Schouder').replace('Heup / zitvlak','Heup').replace('Dijomtrek','Dij').replace('Kuitomtrek','Kuit').replace('Handomtrek','Hand').replace('Vingeromtrek','Vinger').replace('Voetbreedte','Voetbreedte').replace('Armlengte','Arm'))}</label>${ui.dbl?`<div class="two"><input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 1" placeholder="${m[k]!=null?fc(m[k]):'1'}"><input id="sv2-${k}" data-sv2="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 2" placeholder="2"></div>`:`<input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" value="${m[k]??''}"><span class="u">${f[2]}</span>`}</div>`;}).join('');
   return `<div class="inline" style="margin-bottom:8px"><div><label for="sdate">Datum van meting</label><input type="date" id="sdate" value="${today()}"></div></div>
-  <div class="sil" id="sil"><svg viewBox="0 0 360 ${H}" role="img" aria-label="Silhouet met meetpunten">${B.svg}${lines}${leads}</svg>${boxes}</div>
+  ${dblChip()}<div class="sil${ui.dbl?' dbl':''}" id="sil"><svg viewBox="0 0 360 ${H}" role="img" aria-label="Silhouet met meetpunten">${B.svg}${lines}${leads}</svg>${boxes}</div>
   <div class="card silinfo" id="silinfo" aria-live="polite"><p class="muted small" style="margin:0">Tik op een vakje om te zien hoe je die maat meet. Meet op de blote huid of over dun ondergoed, met een soepel lint dat niet knelt.</p></div>
   <p><button type="button" id="silsave">Meting opslaan</button> <span id="silok" class="small muted" aria-live="polite"></span></p>`;}
-function silFocus(k){document.querySelectorAll('.sil .on').forEach(e=>e.classList.remove('on'));
+function silFocus(k){document.querySelectorAll('.sil .on').forEach(e=>e.classList.remove('on'));document.querySelectorAll('.sil .tapedot').forEach(e=>e.remove());
+  const ml=document.getElementById('ml-'+k);if(ml&&ml.parentNode)ml.insertAdjacentHTML('afterend',motionDot('ml-'+k));
   document.querySelectorAll(`[data-ml="${k}"],[data-ld="${k}"],[data-sb="${k}"]`).forEach(e=>e.classList.add('on'));
   const f=FIELDS.find(x=>x[0]===k);const {d}=latest(P());const box=$('#silinfo');
-  if(f&&box)box.innerHTML=`<h3>${esc(f[1])} <span class="muted small">(${f[2]})</span></h3><p style="margin:6px 0 0">${esc(f[3])}</p>${d[k]?`<p class="small muted" style="margin:6px 0 0">Laatst gemeten op ${fmtD(d[k])}.</p>`:''}`;}
+  if(f&&box)box.innerHTML=`<h3>${esc(f[1])} <span class="muted small">(${f[2]})</span></h3><p style="margin:6px 0 0">${esc(f[3])}</p>${d[k]?`<p class="small muted" style="margin:6px 0 0">Vorige keer: ${fc(latest(P()).m[k])} ${f[2]} op ${fmtD(d[k])}.</p>`:''}${ui.dbl?'<p class="small muted" style="margin:6px 0 0">Twee keer meten: vul beide vakjes in, de app bewaart het gemiddelde en waarschuwt bij een groot verschil.</p>':''}`;}
 function vMerken(){
   const p=P();const {m:m0}=latest(p);const {m,est}=withKnown(p,m0);const who=whoCharts(p);
   const chips=`<div class="chips" role="group" aria-label="Categorie">${CATS.map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="${ui.cat===k}">${l}</button>`).join('')}</div>`;
@@ -651,7 +712,7 @@ function vMerken(){
   else if(ui.cat==='bh')out=vBra(p,m);
   else out=vIntl(p,m);
   const srcs=[...new Map(CH.filter(c=>who.includes(c.who)).map(c=>[c.src,c.brand])).entries()];
-  return `<section class="band"><h2>Maat per merk voor ${esc(p.name)}</h2><p class="muted small" style="margin-top:0">Op basis van de laatste metingen. Groen = past, rood = krap, grijs = ruim. Merktabellen gaan over lichaamsmaten, niet over het kledingstuk.</p>${chips}${est.length?`<div class="alert small">Geschat uit je gekende maten: ${est.map(esc).join(', ')}. Meet deze maten voor een nauwkeuriger voorstel.</div>`:''}${['boven','onder','jeans'].includes(ui.cat)?`<div style="margin:0 0 10px;max-width:420px"><label for="bq" class="small">Zoek een merk</label><input id="bq" type="search" value="${esc(ui.q||'')}" placeholder="bv. JBC, Zara, Puma"></div>`:''}<div class="card">${out}</div>
+  return `<section class="band"><h2>Maat per merk voor ${esc(p.name)}</h2><p class="muted small" style="margin-top:0">Op basis van de laatste metingen. Groen = past, rood = krap, grijs = ruim. Merktabellen gaan over lichaamsmaten, niet over het kledingstuk.</p>${chips}${est.length?`<div class="alert small">Geschat uit je gekende maten: ${est.map(esc).join(', ')}. Meet deze maten voor een nauwkeuriger voorstel.</div>`:''}${['boven','onder','jeans'].includes(ui.cat)?`<div style="margin:0 0 10px;max-width:420px"><label for="bq" class="small">Zoek een merk</label><input id="bq" type="search" value="${esc(ui.q||'')}" placeholder="bv. JBC, Zara, Puma"></div>`:''}${['boven','onder','jeans'].includes(ui.cat)?vConv(p,ui.cat):ui.cat==='schoen'?vShoeConv(p):''}<div class="card">${out}</div>
   <details style="margin-top:16px"><summary>Bronnen van de maattabellen</summary><ul class="small">${srcs.map(([u,b])=>`<li>${esc(b)}: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/,'').slice(0,60))}</a></li>`).join('')}${SRC_SHOE.map(([b,u])=>`<li>${esc(b)}: <a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/,''))}</a></li>`).join('')}<li>Bh-maat: <a href="${BRA_SRC}" target="_blank" rel="noopener">c-and-a.com</a></li></ul><p class="small muted">Merken passen hun tabellen soms aan. Bij twijfel gaat de tabel op de productpagina voor.</p></details></section>`;
 }
 function jeansGeneric(m){
@@ -754,7 +815,7 @@ function vKast(){
   ${sum?`<div>${sum}</div>`:''}
   ${grp||'<p class="muted">De kast is nog leeg. Voeg hiernaast kledingstukken toe.</p>'}
   ${out.length?`<p style="margin-top:14px"><button class="ghost" id="vintedAll">Kopieer alle Vinted-teksten (${out.length})</button> <span id="kmsg" class="small muted" aria-live="polite"></span></p>`:'<p id="kmsg" class="small muted" aria-live="polite"></p>'}
-  </div><div><form id="kform" class="card"><h3>Kledingstuk toevoegen</h3><div class="fields" style="margin-top:10px"><div><label for="ki">Wat</label><input id="ki" required placeholder="bv. winterjas"></div><div><label for="kb">Merk</label><input id="kb" list="brandlist2"><datalist id="brandlist2">${[...new Set(CH.map(c=>brandKey(c.brand)))].filter(b=>!/Aziatische/.test(b)).sort().map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div><div><label for="kcat">Soort</label><select id="kcat"><option value="boven">Bovenkleding</option><option value="onder">Broek / rok</option><option value="jeans">Jeans</option><option value="schoen">Schoenen</option><option value="anders">Iets anders</option></select></div><div><label for="ks" id="ksl-lab">Maat</label><input id="ks" required placeholder="${p.type==='m'?'bv. 152':'bv. M of 38'}"></div><div id="kslw" hidden><label for="ksl">Lengte (L)</label><input id="ksl" inputmode="numeric" placeholder="bv. 32"></div><div><label for="kse">Seizoen</label><select id="kse"><option value="alle">hele jaar</option><option value="zomer">zomer</option><option value="winter">winter</option></select></div><div><label for="kst">Status</label><select id="kst">${STAT.slice(0,3).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div><div><label for="kc">Staat (voor Vinted)</label><select id="kc">${COND.map(c=>`<option ${c==='goed'?'selected':''}>${c}</option>`).join('')}</select></div></div><p style="margin-bottom:0"><button type="submit">Toevoegen</button></p></form></div></div></section>`;
+  </div><div><form id="kform" class="card"><h3>Kledingstuk toevoegen</h3><p style="margin:8px 0 0"><button type="button" class="ghost" data-scan="k">📷 Scan het maatlabel</button> <span class="small muted" id="kscanmsg" aria-live="polite" style="display:block;margin-top:4px"></span></p><div class="fields" style="margin-top:10px"><div><label for="ki">Wat</label><input id="ki" required placeholder="bv. winterjas"></div><div><label for="kb">Merk</label><input id="kb" list="brandlist2"><datalist id="brandlist2">${[...new Set(CH.map(c=>brandKey(c.brand)))].filter(b=>!/Aziatische/.test(b)).sort().map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div><div><label for="kcat">Soort</label><select id="kcat"><option value="boven">Bovenkleding</option><option value="onder">Broek / rok</option><option value="jeans">Jeans</option><option value="schoen">Schoenen</option><option value="anders">Iets anders</option></select></div><div><label for="ks" id="ksl-lab">Maat</label><input id="ks" required placeholder="${p.type==='m'?'bv. 152':'bv. M of 38'}"></div><div id="kslw" hidden><label for="ksl">Lengte (L)</label><input id="ksl" inputmode="numeric" placeholder="bv. 32"></div><div><label for="kse">Seizoen</label><select id="kse"><option value="alle">hele jaar</option><option value="zomer">zomer</option><option value="winter">winter</option></select></div><div><label for="kst">Status</label><select id="kst">${STAT.slice(0,3).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div><div><label for="kc">Staat (voor Vinted)</label><select id="kc">${COND.map(c=>`<option ${c==='goed'?'selected':''}>${c}</option>`).join('')}</select></div></div><p style="margin-bottom:0"><button type="submit">Toevoegen</button></p></form></div></div></section>`;
 }
 function vGroei(){
   const p=P();const hs=[...p.hist].sort((a,b)=>a.d<b.d?-1:1);const keys=FIELDS.map(f=>f[0]).filter(k=>hs.filter(h=>h.m[k]!=null).length>=1);
@@ -785,13 +846,14 @@ function vNotities(){
   const brands=[...new Set([...CH.map(c=>brandKey(c.brand)),...SHOES.map(x=>x.b)])].filter(b=>!/Aziatische/.test(b)).sort();
   return `<section class="band"><div class="split"><div>
   <h2>Aankopen van ${esc(p.name)}</h2><p class="muted small" style="margin-top:0">Noteer hoe iets viel. Bij "Maat per merk" past de app het voorstel voor dat merk dan aan.</p>
-  <form id="nform" class="card"><div class="fields"><div><label for="nb">Merk / winkel</label><input id="nb" list="brandlist" required><datalist id="brandlist">${brands.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
+  <form id="nform" class="card"><p style="margin-top:0"><button type="button" class="ghost" data-scan="n">📷 Scan het maatlabel</button> <span class="small muted" id="nscanmsg" aria-live="polite" style="display:block;margin-top:4px">Neem een foto van het label; de app vult merk en maat in.</span></p><div class="fields"><div><label for="nb">Merk / winkel</label><input id="nb" list="brandlist" required><datalist id="brandlist">${brands.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
   <div><label for="ni">Wat</label><input id="ni" placeholder="bv. winterjas"></div><div><label for="nc">Soort</label><select id="nc">${CATS.slice(0,5).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
-  <div><label for="ns" id="nsl-lab">Gekochte maat</label><input id="ns" required placeholder="bv. M of 38"></div><div id="nslw" hidden><label for="nsl">Lengte (L)</label><input id="nsl" inputmode="numeric" placeholder="bv. 34"></div><div><label for="nf">Pasvorm</label><select id="nf"><option value="goed">Paste goed</option><option value="klein">Viel klein</option><option value="groot">Viel groot</option></select></div><div><label for="nd">Datum</label><input id="nd" type="date" value="${today()}"></div></div>
+  <div><label for="ns" id="nsl-lab">Gekochte maat</label><input id="ns" required placeholder="bv. M of 38"></div><div id="nslw" hidden><label for="nsl">Lengte (L)</label><input id="nsl" inputmode="numeric" placeholder="bv. 34"></div><div><label for="nf">Pasvorm</label><select id="nf"><option value="goed">Paste goed</option><option value="klein">Viel klein</option><option value="groot">Viel groot</option></select></div><div><label for="nd">Datum</label><input id="nd" type="date" value="${today()}"></div>
+  <div><label for="nrs">Gehouden?</label><select id="nrs"><option value="">Gehouden</option><option value="open">Nog terugsturen</option><option value="terug">Teruggestuurd</option></select></div><div class="retf" hidden><label for="nrr">Reden van retour</label><select id="nrr">${RETR.map(r=>`<option>${r}</option>`).join('')}</select></div><div class="retf" hidden><label for="nrd">Terugsturen vóór</label><input id="nrd" type="date" value="${addDays(today(),30)}"></div></div>
   <div style="margin-top:10px"><label for="nt">Opmerking</label><input id="nt" placeholder="bv. mouwen te kort"></div>
   ${assets?`<div style="margin-top:10px"><label for="nimg">Foto van het maatlabel (optioneel)</label><input id="nimg" type="file" accept="image/*"></div>`:''}<p style="margin-bottom:0"><button type="submit">Aankoop toevoegen</button></p></form>
-  ${ns.length?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Datum</th><th>Merk</th><th>Wat</th><th>Maat</th><th>Pasvorm</th><th>Opmerking</th><th></th></tr></thead><tbody>${ns.map(n=>`<tr><td>${fmtD(n.d)}</td><td>${esc(n.brand)}</td><td>${esc(n.item)}</td><td><b>${esc(n.size)}</b></td><td><span class="tag ${n.fit==='goed'?'ok':n.fit==='klein'?'bad':''}">${n.fit==='goed'?'goed':n.fit==='klein'?'viel klein':'viel groot'}</span></td><td>${esc(n.txt)}${n.img&&/^idb:/.test(n.img)?` <a href="#" target="_blank" rel="noopener"><img class="thumb" data-idb="${esc(n.img.slice(4))}" alt="Maatlabel"></a>`:''}</td><td><button class="link" data-ndel="${esc(n.id)}">wissen</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nog geen aankopen genoteerd.</p>'}
-  </div><div>${vCheck(p)}${vRefs(p)}${vWish(p)}</div></div></section>`;
+  ${ns.length?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Datum</th><th>Merk</th><th>Wat</th><th>Maat</th><th>Pasvorm</th><th>Retour</th><th>Opmerking</th><th></th></tr></thead><tbody>${ns.map(n=>`<tr><td>${fmtD(n.d)}</td><td>${esc(n.brand)}</td><td>${esc(n.item)}</td><td><b>${esc(n.size)}</b></td><td><span class="tag ${n.fit==='goed'?'ok':n.fit==='klein'?'bad':''}">${n.fit==='goed'?'goed':n.fit==='klein'?'viel klein':'viel groot'}</span></td><td>${n.rs==='open'?`<span class="tag warn">terug vóór ${fmtD(n.rd||n.d)}</span> <button class="link" data-nret="${esc(n.id)}">teruggestuurd</button>`:n.rs==='terug'?`<span class="tag">teruggestuurd${n.ret?': '+esc(n.ret):''}</span>`:''}</td><td>${esc(n.txt)}${n.img&&/^idb:/.test(n.img)?` <a href="#" target="_blank" rel="noopener"><img class="thumb" data-idb="${esc(n.img.slice(4))}" alt="Maatlabel"></a>`:''}</td><td><button class="link" data-ndel="${esc(n.id)}">wissen</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nog geen aankopen genoteerd.</p>'}
+  ${vRetour(p)}</div><div>${vPaste(p)}${vCheck(p)}${vBnotes()}${vRefs(p)}${vWish(p)}</div></div></section>`;
 }
 function sizeWL(a,b){const w=$(a).value.trim(),l=($(b)&&!$(b).closest('[hidden]'))?$(b).value.trim():'';return l?`W${w.replace(/^w/i,'')} / L${l.replace(/^l/i,'')}`:w;}
 function toggleWL(sel,box,lab,inp){const v=$(sel)?.value;const on=v==='jeans'||v==='onder';const bx=$(box);if(!bx)return;bx.hidden=!on;$(lab).textContent=on?'Breedte (W) of maat':'Maat';$(inp).placeholder=on?'bv. 36 of 52':'bv. M of 38';}
@@ -832,28 +894,296 @@ function runCheck(){
   const box=$('#cres');if(!box)return;if(!out.length)return;box.innerHTML=out.map(([c,t])=>`<div class="tag ${c}" style="display:block;padding:8px 10px;margin:4px 0">${esc(t)}</div>`).join('');
 }
 
+/* ---------- retours ---------- */
+const RETR=['te klein','te groot','te kort','te lang','pasvorm','kwaliteit','kleur of model','anders'];
+const addDays=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10);};
+const daysTo=d=>Math.round((new Date(d+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
+function openReturns(pid){return S.notes.filter(n=>n.rs==='open'&&(!pid||n.p===pid)).sort((a,b)=>(a.rd||'')<(b.rd||'')?-1:1);}
+function retAlert(){const o=openReturns().filter(n=>daysTo(n.rd||n.d)<=7);if(!o.length)return '';
+  return `<div class="alert small"><b>Nog terug te sturen:</b> ${o.map(n=>{const dd=daysTo(n.rd||n.d);const who=S.people.find(q=>q.id===n.p);return `${esc(n.item||'kledingstuk')} ${esc(n.brand)}${who?' ('+esc(who.name)+')':''}: ${dd<0?'<b>deadline verstreken</b>':dd===0?'<b>vandaag</b>':`nog ${dd} dag${dd===1?'':'en'}`}`;}).join(' · ')} <button class="link" data-goto="notities" data-pid2="${esc(o[0].p)}">Bekijk</button></div>`;}
+function vRetour(p){const mine=S.notes.filter(n=>n.p===p.id&&n.rs);if(!mine.length)return '';
+  const open=mine.filter(n=>n.rs==='open');const per={};for(const n of S.notes.filter(n=>n.rs)){const k=n.brand||'?';(per[k]=per[k]||[]).push(n.ret||'anders');}
+  return `<div class="card" style="margin-top:14px"><h2>Retours</h2>${open.length?`<ul style="padding-left:18px">${open.map(n=>{const dd=daysTo(n.rd||n.d);return `<li style="margin-bottom:6px"><b>${esc(n.item||'kledingstuk')}</b> · ${esc(n.brand)} · maat ${esc(n.size)}${n.ret?' · '+esc(n.ret):''}<br><span class="tag ${dd<=3?'bad':'warn'}">${dd<0?'deadline verstreken':dd===0?'vandaag terugsturen':'nog '+dd+' dag'+(dd===1?'':'en')}</span> <button class="link" data-nret="${esc(n.id)}">teruggestuurd</button></li>`;}).join('')}</ul>`:'<p class="small muted">Niets meer terug te sturen.</p>'}
+  <h3 style="margin-top:10px">Retours per merk (hele gezin)</h3><ul class="small" style="padding-left:18px">${Object.entries(per).sort((a,b)=>b[1].length-a[1].length).map(([b,rs])=>{const c={};rs.forEach(r=>c[r]=(c[r]||0)+1);return `<li><b>${esc(b)}</b>: ${rs.length}× (${Object.entries(c).map(([r,k])=>`${k}× ${esc(r)}`).join(', ')})</li>`;}).join('')}</ul></div>`;}
+/* ---------- maatlabel scannen ---------- */
+let scanTarget=null,scanBlob=null;
+function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});}
+let tessP=null;function loadTess(){return tessP||(tessP=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej(new Error('Tekstherkenning kon niet laden (geen internet?)'));};document.head.appendChild(sc);}));}
+async function ocrBlob(b){const O=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Ocr;
+  if(isNative()&&O){const r=await O.recognize({data:await blobB64(b)});return r.text||'';}
+  const T=await loadTess();const r=await T.recognize(b,'eng');return (r&&r.data&&r.data.text)||'';}
+function parseLabel(txt){const t=String(txt||'').replace(/\r/g,'');const U=t.toUpperCase();const o={};
+  let m=U.match(/\bW\s*[:.]?\s*(\d{2})\s*[\/\-xX ]*\s*L\s*[:.]?\s*(\d{2})\b/);if(m){o.w=m[1];o.l=m[2];}
+  if(!o.w&&(m=U.match(/\b(2[4-9]|3\d|4[0-8])\s*\/\s*(2[6-9]|3[0-8])\b/))&&/W|L|JEANS|DENIM/.test(U)){o.w=m[1];o.l=m[2];}
+  if((m=U.match(/\b(?:EUR?|DE|NL|BE)\s*[:.]?\s*(\d{2,3}(?:[.,]5)?)\b/)))o.eu=m[1].replace(',','.');
+  if((m=U.match(/\b((?:9[28])|(?:1[0-7]\d))\s*(?:\/\s*(?:1[0-8]\d)\s*)?CM\b/))||(m=U.match(/\b(1[0-7][02468])\s*\/\s*1[0-8][02468]\b/)))o.kid=m[1];
+  const lines=U.split('\n').map(x=>x.trim());const LET=/^(XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL)$/;
+  const ln=lines.find(x=>LET.test(x));if(ln)o.let=ln;else if((m=U.match(/\b(?:SIZE|MAAT|TAILLE|GR(?:Ö|O)?SSE|TAGLIA|TALLA)\s*[:.]?\s*(XXS|XS|XXXL|XXL|XL|[2-6]XL|S|M|L)\b/)))o.let=m[1];
+  const names=[...allBrands(),'Boss','Hugo','Lacoste','Tommy Hilfiger','Calvin Klein','Esprit','Only','Vero Moda','Name It','Primark','C&A','Kiabi','Bershka','Pull&Bear','Stradivarius','Massimo Dutti','Uniqlo','Superdry','Garcia','WE Fashion'];
+  const hit=[...new Set(names)].sort((a,b)=>b.length-a.length).find(n=>new RegExp('(^|[^A-Z])'+n.toUpperCase().replace(/[.*+?^${}()|[\]\\&]/g,'\\$&')+'([^A-Z]|$)').test(U));if(hit)o.brand=hit;
+  o.size=o.w?o.w:o.let&&o.eu?`${o.let} (${o.eu})`:o.let||o.eu||o.kid||'';return o;}
+async function doScan(file){const tg=scanTarget;const msg=$(tg==='k'?'#kscanmsg':'#nscanmsg');if(msg)msg.textContent='Label lezen…';
+  try{const b=await shrink(file,1800);scanBlob=tg==='n'?b:null;const txt=await ocrBlob(b);const o=parseLabel(txt);
+    const F=tg==='k'?{b:'#kb',s:'#ks',l:'#ksl',c:'#kcat',w:['#kcat','#kslw','#ksl-lab','#ks']}:{b:'#nb',s:'#ns',l:'#nsl',c:'#nc',w:['#nc','#nslw','#nsl-lab','#ns']};
+    const got=[];if(o.brand&&$(F.b)){$(F.b).value=o.brand;got.push('merk '+o.brand);}
+    if(o.w&&$(F.c)){$(F.c).value='jeans';toggleWL(...F.w);$(F.s).value=o.w;$(F.l).value=o.l;got.push(`W${o.w} / L${o.l}`);}
+    else if(o.size&&$(F.s)){$(F.s).value=o.size;got.push('maat '+o.size);}
+    if(msg)msg.textContent=got.length?`Gevonden: ${got.join(', ')}. Controleer even.${tg==='n'?' De foto wordt mee bewaard.':''}`:`Geen maat herkend${txt.trim()?` in "${txt.trim().replace(/\s+/g,' ').slice(0,60)}"`:''}. Vul ze zelf in of probeer een scherpere foto.`;}
+  catch(e){if(msg)msg.textContent='Scannen lukte niet: '+(e.message||e);}}
+
+/* ---------- maattabel plakken ---------- */
+W.paste={borst:1,taille:.8,heup:.8,nek:.3,lengte:.7,binnenbeen:.6,schouder:.3};
+const PK=[['lengte',/height|lichaamslengte|lengte lichaam|k[öo]rpergr|stature|hauteur|body ?length|leeftijd.*cm/i],
+ ['binnenbeen',/inseam|binnenbeen|binnennaad|inner ?leg|entrejambe|innenbein/i],
+ ['borst',/bust|chest|borst|poitrine|brust|pit ?to ?pit/i],
+ ['taille',/waist|taille|bund|cintura|tour de taille/i],
+ ['heup',/hip|heup|zitvlak|hanche|h[üu]fte|seat/i],
+ ['schouder',/shoulder|schouder|[ée]paule|schulter/i],
+ ['mouw',/sleeve|mouw|manche|[äa]rmel/i],
+ ['nek',/neck|collar|\bhals|boord|kragen/i],
+ ['glen',/length|lengte|longueur|l[äa]nge/i]];
+const SIZEH=/^(size|maat|maten|gr[öo][ßs]e|taglia|talla|eu|us|uk|label)\b/i;
+function pKey(h){h=String(h||'');if(SIZEH.test(h.trim()))return 'size';for(const[k,re]of PK)if(re.test(h))return k;return null;}
+function pCells(line){const l=line.replace(/[–—~]/g,'-').replace(/(\d)\s*-\s*(\d)/g,'$1-$2').trim();let c=l.split(/\t|\s{2,}|\s*\|\s*|;/).map(x=>x.trim()).filter(Boolean);if(c.length<2)c=l.split(/\s+/).filter(Boolean);return c;}
+function pNum(c){const x=String(c||'').replace(/,/g,'.').match(/(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?/);if(!x)return null;const a=+x[1],b=x[2]?+x[2]:a;return a>0?[Math.min(a,b),Math.max(a,b)]:null;}
+function mergeHead(h,n){h=[...h];while(h.length>n){let i=-1;for(let j=h.length-1;j>=1;j--)if(!pKey(h[j])||/^\(?(cm|inch|in)\)?$/i.test(h[j])){i=j;break;}if(i<1)break;h[i-1]+=' '+h[i];h.splice(i,1);}if(h.length===n-1)h.unshift('Maat');return h;}
+function parseTable(txt,unit){
+  const raw=String(txt||'');const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(lines.length<2)return{err:'Plak minstens de kopregel en één maat.'};
+  const hasIn=/inch|″|\d"/i.test(raw),hasCm=/cm/i.test(raw);
+  let rows=lines.map(l=>pCells(l.replace(/(\d)\s*(?:cm|"|″)(?=\s|$|-|\|)/gi,'$1')));
+  const kwFirst=rows.slice(1).filter(r=>{const k=pKey(r[0]);return k&&k!=='size';}).length;
+  const hdrKw=rows[0].slice(1).filter(c=>{const k=pKey(c);return k&&k!=='size';}).length;
+  if(kwFirst>=1&&hdrKw===0){const dr=rows.slice(1).filter(r=>{const k=pKey(r[0]);return k&&k!=='size';});const n=Math.max(...dr.map(r=>r.length))-1;
+    const sizes=rows[0].length>n?rows[0].slice(rows[0].length-n):rows[0];rows=[['Maat',...dr.map(r=>r[0])],...sizes.map((sz,i)=>[sz,...dr.map(r=>r[1+i]||'')])];}
+  const hi=rows.findIndex(r=>r.slice(1).some(c=>{const k=pKey(c);return k&&k!=='size';}));
+  if(hi<0)return{err:'Ik vind geen kolommen zoals borst, taille of heup. Kopieer de kopjes van de tabel mee.'};
+  const data=rows.slice(hi+1).filter(r=>r.length>=2&&/\d/.test(r.slice(1).join(' ')));if(!data.length)return{err:'Ik vind geen maten onder de kopjes.'};
+  const n=Math.max(...data.map(r=>r.length));const head=mergeHead(rows[hi],n);
+  const cols=[];head.forEach((h,j)=>{if(!j)return;const k=pKey(h);if(!k||k==='size')return;const inch=/inch|\bin\b|″|"/i.test(h)||(!/cm/i.test(h)&&(unit==='in'||(unit!=='cm'&&hasIn&&!hasCm)));cols.push({j,k,h,inch});});
+  const use=cols.filter(c=>!(c.inch&&cols.some(o=>o.k===c.k&&!o.inch)));
+  const out=data.map(r=>{const v={};for(const c of use){if(v[c.k])continue;const x=pNum(r[c.j]);if(!x)continue;v[c.k]=c.inch?[r1(x[0]*IN),r1(x[1]*IN)]:x;}return{l:String(r[0]).replace(/[:]$/,''),v};}).filter(o=>Object.keys(o.v).length);
+  if(!out.length)return{err:'Ik vind geen getallen in de tabel.'};
+  return{rows:out,keys:[...new Set(use.map(c=>c.k))].filter(k=>out.some(o=>o.v[k])),anyRange:out.some(o=>Object.values(o.v).some(x=>x[0]!==x[1])),inch:use.some(c=>c.inch),raw};}
+function pMode(T,sel,m){if(sel==='body'||sel==='garment')return sel;const raw=T.raw;
+  if(/body|lichaam|corps|k[öo]rper/i.test(raw))return 'body';if(/garment|kledingstuk|product|plat\b|flat|1\/2|½|half|width|breedte|largeur|pit ?to ?pit/i.test(raw))return 'garment';
+  if(T.anyRange)return 'body';const ch=T.rows.map(o=>o.v.borst&&o.v.borst[0]).filter(Boolean).sort((a,b)=>a-b);
+  if(ch.length&&m.borst){const md=ch[ch.length>>1];if(md<m.borst*0.75||md>m.borst+6)return 'garment';}
+  if(T.keys.some(k=>k==='glen'||k==='mouw')&&!T.keys.includes('heup'))return 'garment';return 'body';}
+const EASE={borst:{strak:[4,10],normaal:[8,18],ruim:[16,28],w:1,b:'borst'},taille:{all:[-1,4],w:1,b:'taille'},heup:{all:[2,10],w:.8,b:'heup'},binnenbeen:{all:[-1,3],w:.6,b:'binnenbeen'},mouw:{all:[-1,4],w:.4,b:'arm'},schouder:{all:[-1,3],w:.5,b:'schouder'},nek:{all:[0,3],w:.5,b:'nek'}};
+function evalGarment(T,p,m){const pr=p.pref||'normaal';const flat=new Set();
+  const res=T.rows.map(o=>{let pen=0,n=0;const cells={};
+    for(const k of T.keys){if(!o.v[k])continue;let g=(o.v[k][0]+o.v[k][1])/2;const E=EASE[k];
+      if(!E){cells[k]={t:fc(r1(g)),c:''};continue;}
+      if(['borst','taille','heup'].includes(k)){const ref=m[E.b]||({borst:90,taille:80,heup:95})[k];if(g<ref*0.75){g*=2;flat.add(k);}}
+      const body=m[E.b];if(body==null){cells[k]={t:fc(r1(g)),c:''};continue;}
+      const win=E[pr]||E.normaal||E.all;const e=r1(g-body);const off=e<win[0]?win[0]-e:e>win[1]?e-win[1]:0;pen+=E.w*off;n++;
+      cells[k]={t:`${e>=0?'+':''}${fc(e)}`,c:off===0?'ok':off<=3?'warn':'bad'};}
+    return{l:o.l,pen,n,cells};});
+  const ok=res.filter(r=>r.n);return{res,best:ok.length?ok.reduce((a,b)=>b.pen<a.pen?b:a):null,flat};}
+const PKL={lengte:'Lengte',binnenbeen:'Binnenbeen',borst:'Borst',taille:'Taille',heup:'Heup',schouder:'Schouder',mouw:'Mouw',nek:'Hals',glen:'Lengte stuk'};
+function runPaste(){const p=P();const {m:m0}=latest(p);const {m}=withKnown(p,m0);const box=$('#pres');if(!box)return;
+  const T=parseTable($('#ptab').value,ui.ptu||'auto');if(T.err){box.innerHTML=`<p class="small" style="color:var(--bad)">${esc(T.err)}</p>`;return;}
+  const mode=pMode(T,ui.ptm||'auto',m);let h=`<p class="small muted">Gelezen: ${T.rows.length} maten met ${T.keys.map(k=>PKL[k].toLowerCase()).join(', ')}${T.inch?' (inch omgerekend naar cm)':''}. Herkend als <b>${mode==='body'?'lichaamsmaten':'maten van het kledingstuk'}</b>; klopt dat niet, kies het hierboven.</p>`;
+  if(mode==='body'){const keys=T.keys.filter(k=>W.paste[k]);const sizes=T.anyRange?T.rows.map(o=>({l:o.l,eu:'',r:Object.fromEntries(keys.filter(k=>o.v[k]).map(k=>[k,o.v[k][0]===o.v[k][1]?[o.v[k][0]-1,o.v[k][0]+1]:o.v[k]]))})):pts(T.rows.map(o=>({l:o.l,v:Object.fromEntries(keys.filter(k=>o.v[k]).map(k=>[k,o.v[k][0]]))})));
+    const c={brand:'Webshop',sizes};const f=fit(c,m,'paste');
+    if(!f.s){box.innerHTML=h+`<p class="small">Ik heb nog deze metingen van ${esc(p.name)} nodig: ${f.missing.map(k=>esc(FL[k].toLowerCase())).join(', ')}.</p>`;return;}
+    let pick=f.s,tw='';if(f.alt){const t=twijfel(c,p,m,'boven',f,{shift:0},{shift:0});pick=t.pick;tw=t.html;}
+    h+=`<div class="brand" style="border-top:0"><div><h3>Advies</h3>${sizeDet(pick,m,f.det.map(x=>x.k)).map(x=>`<span class="tag ${x.st==='past'?'ok':x.st==='krap'?'bad':''}">${esc(FL[x.k])}: ${x.st==='past'?'past':fc(x.diff)+' cm '+x.st}</span>`).join('')}${tw}</div><div class="size">${esc(pick.l)}</div></div>`;
+    h+=`<div class="scroll"><table><thead><tr><th>Maat</th>${keys.map(k=>`<th class="n">${PKL[k]}</th>`).join('')}</tr></thead><tbody>${T.rows.map((o,i)=>`<tr${sizes[i]===pick?' class="hl"':''}><td><b>${esc(o.l)}</b></td>${keys.map(k=>`<td class="n">${o.v[k]?fc(o.v[k][0])+(o.v[k][1]!==o.v[k][0]?'-'+fc(o.v[k][1]):''):''}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="small muted">Jouw maten: ${keys.filter(k=>m[k]!=null).map(k=>`${PKL[k].toLowerCase()} ${fc(m[k])}`).join(', ')} cm.</p>`;}
+  else{const G=evalGarment(T,p,m);if(!G.best){box.innerHTML=h+`<p class="small">Vul eerst borstomtrek, taille of heup van ${esc(p.name)} in bij Afmetingen.</p>`;return;}
+    h+=`<div class="brand" style="border-top:0"><div><h3>Advies</h3><div class="small muted">De getallen in de tabel zijn speling: kledingstuk min lichaam, in cm. Groen = goede speling voor iemand die ${esc(p.pref||'normaal')} draagt.${G.flat.size?` ${[...G.flat].map(k=>PKL[k].toLowerCase()).join(' en ')} ${G.flat.size>1?'zijn':'is'} plat gemeten; ik reken ×2.`:''}</div></div><div class="size">${esc(G.best.l)}</div></div>`;
+    h+=`<div class="scroll"><table><thead><tr><th>Maat</th>${T.keys.map(k=>`<th class="n">${PKL[k]}</th>`).join('')}</tr></thead><tbody>${G.res.map(r=>`<tr${r===G.best?' class="hl"':''}><td><b>${esc(r.l)}</b></td>${T.keys.map(k=>{const c=r.cells[k];return `<td class="n">${c?`<span class="tag ${c.c}">${esc(c.t)}</span>`:''}</td>`;}).join('')}</tr>`).join('')}</tbody></table></div>`;}
+  box.innerHTML=h;}
+function vPaste(p){return `<div class="card" style="margin-bottom:14px"><h2>Maattabel plakken</h2><p class="small muted" style="margin-top:0">Kopieer de maattabel van een productpagina (Zalando, Shein, Temu, AliExpress…) en plak ze hier. De app leest ze en zegt welke maat bij ${esc(p.name)} past.</p>
+  <label for="ptab" class="small">Maattabel</label><textarea id="ptab" rows="5" placeholder="Maat  Borst  Taille  Heup&#10;S  84-88  68-72  92-96&#10;M  88-92  72-76  96-100">${esc(ui.ptab||'')}</textarea>
+  <div class="fields" style="margin-top:8px"><div><label for="ptm" class="small">De tabel toont</label><select id="ptm">${[['auto','herken automatisch'],['body','lichaamsmaten'],['garment','maten van het kledingstuk']].map(([v,t])=>`<option value="${v}" ${(ui.ptm||'auto')===v?'selected':''}>${t}</option>`).join('')}</select></div><div><label for="ptu" class="small">Eenheid</label><select id="ptu">${[['auto','herken automatisch'],['cm','cm'],['in','inch']].map(([v,t])=>`<option value="${v}" ${(ui.ptu||'auto')===v?'selected':''}>${t}</option>`).join('')}</select></div></div>
+  <p style="margin-bottom:0"><button type="button" id="ptgo">Lees de tabel</button> <button type="button" class="link" id="ptclr">leegmaken</button></p><div id="pres" aria-live="polite"></div></div>`;}
+
+/* ---------- in de winkel ---------- */
+let _ab=null;const allBrands=()=>_ab||(_ab=[...new Set([...CH.map(c=>brandKey(c.brand)),...SHOES.map(x=>x.b)])].filter(b=>!/Aziatische/.test(b)).sort((a,b)=>a.localeCompare(b)));
+const lenFor=(c,m)=>c.len&&m.binnenbeen?(c.len.find(x=>m.binnenbeen>=x[1]&&m.binnenbeen<=x[2])||(m.binnenbeen>c.len[c.len.length-1][2]?c.len[c.len.length-1]:c.len[0])):null;
+function shopTiles(p,brand){const k=bk(brand);const {m:m0}=latest(p);const {m}=withKnown(p,m0);const out=[],seen={};
+  for(const [cat,lab] of [['boven','Bovenkleding'],['onder','Broek / rok'],['jeans','Jeans']]){let c=null;for(const w of whoCharts(p)){c=CH.find(x=>x.who===w&&x.cats.includes(cat)&&bk(x.brand)===k);if(c)break;}
+    if(!c)continue;const R=pickSize(c,p,m,cat);
+    if(!R.s){const key=c.id+'-';if(seen[key]){seen[key].lab+=' & '+lab.toLowerCase();continue;}out.push(seen[key]={lab,big:'–',sub:'meet eerst: '+R.f.missing.map(x=>FL[x].toLowerCase()).join(', ')});continue;}
+    let big=R.s.l;const L=lenFor(c,m);if(L)big+=' / L'+L[0];
+    const sub=[R.s.eu&&R.s.eu!==R.s.l?R.s.eu:'',R.tw?'twijfel met '+(R.s===R.f.s?R.f.alt.l:R.f.s.l):'',R.why?'eigen ervaring':'',(R.bn.shift&&!R.used)?'valt '+(R.bn.shift>0?'klein':'groot'):''].filter(Boolean).join(' · ');
+    const key=c.id+big;if(seen[key]){seen[key].lab+=' & '+lab.toLowerCase();continue;}out.push(seen[key]={lab,big,sub});}
+  const sh=SHOES.find(x=>x.b.toLowerCase()===k&&x.who.includes(p.type));
+  if(sh){if(m.voet){const ft=m.voet+(p.type==='m'?GROW:0);out.push({lab:'Schoenen',big:'EU '+fc(sh.rows[shoeRow(sh.rows,ft)][0]),sub:p.type==='m'?'met groeiruimte':''});}else out.push({lab:'Schoenen',big:'–',sub:'meet eerst je voetlengte'});}
+  return out;}
+function vWinkel(){const ps=ui.wall?S.people:[P()];const sel=ui.wb||'';
+  const favs=[...new Set([...S.fav,...[...S.notes].sort((a,b)=>a.d<b.d?1:-1).map(n=>allBrands().find(b=>b.toLowerCase()===bk(n.brand))).filter(Boolean)])].slice(0,12);
+  const tile=(l,b,s)=>`<div class="stile"><span>${esc(l)}</span><b class="${String(b).length>7?'sm':''}">${esc(b)}</b>${s?`<small>${esc(s)}</small>`:''}</div>`;
+  const body=ps.map(p=>{let inner;
+    if(!sel){const ks=keySizes(p).slice(0,10);inner=ks.length?`<div class="stiles">${ks.map(([k,v])=>tile(k,v,'')).join('')}</div>`:'<p class="muted">Nog geen maten.</p>';}
+    else{const t=shopTiles(p,sel);inner=t.length?`<div class="stiles">${t.map(x=>tile(x.lab,x.big,x.sub)).join('')}</div>`:`<p class="muted">Geen maattabel van ${esc(sel)} voor ${esc(p.name)}. <button class="link" data-goto="merken" data-pid2="${esc(p.id)}">Bekijk de algemene maten</button></p>`;}
+    return `<h3 style="margin:18px 0 8px;border-left:5px solid ${esc(p.color)};padding-left:8px">${esc(p.name)}</h3>${inner}`;}).join('');
+  const note=sel&&S.bnotes[bk(sel)]&&S.bnotes[bk(sel)].txt;
+  return `<section class="band shop"><h2>In de winkel</h2><p class="muted small" style="margin-top:0">Kies het merk van de winkel en je ziet meteen de maat, groot genoeg om in de paskamer af te lezen.</p>
+  <label for="wq">Merk of winkel</label><input id="wq" type="search" list="wqlist" value="${esc(sel)}" placeholder="bv. Zara, JBC, Nike" autocomplete="off"><datalist id="wqlist">${allBrands().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
+  <div class="chips">${favs.map(b=>`<button type="button" class="chip" data-wb="${esc(b)}" aria-pressed="${bk(b)===bk(sel)}">${esc(b)}</button>`).join('')}${sel?`<button type="button" class="chip" data-wb="">✕ Geen merk</button>`:''}<button type="button" class="chip" data-wall="1" aria-pressed="${!!ui.wall}">Hele gezin</button></div>
+  ${note?`<div class="alert small">Merknotitie ${esc(sel)}: ${esc(note)}</div>`:''}${body}
+  ${!sel?'<p class="small muted" style="margin-top:14px">Dit zijn de algemene maten. Kies een merk voor de maat volgens de tabel van dat merk.</p>':''}</section>`;}
+function vBnotes(){const ks=[...new Set([...Object.keys(S.bnotes),...S.notes.map(n=>bk(n.brand)).filter(Boolean)])].sort();
+  const nameOf=k=>allBrands().find(b=>b.toLowerCase()===k)||(S.bnotes[k]&&S.bnotes[k].n)||(S.notes.find(n=>bk(n.brand)===k)||{}).brand||k;
+  return `<div class="card" style="margin-top:14px"><h2>Merknotities</h2><p class="small muted" style="margin-top:0">Valt een merk klein of groot? Dat geldt voor het hele gezin. De app leidt het ook af uit jullie aankopen en retours, en houdt er rekening mee bij Maat per merk en In de winkel.</p>
+  ${ks.map(k=>{const f=famFit(k);const no=S.bnotes[k]||{};return `<div class="closet"><div><b>${esc(nameOf(k))}</b>${f.kl||f.gr?`<div class="small muted">Uit aankopen: ${[f.kl?f.kl+'× te klein':'',f.gr?f.gr+'× te groot':''].filter(Boolean).join(', ')}</div>`:''}<input data-bnt="${esc(k)}" value="${esc(no.txt||'')}" aria-label="Notitie ${esc(nameOf(k))}" placeholder="Notitie, bv. mouwen lang" style="margin-top:6px;min-height:40px"></div><div><select data-bnf="${esc(k)}" aria-label="Pasvorm ${esc(nameOf(k))}"><option value="">—</option><option value="klein" ${no.fit==='klein'?'selected':''}>valt klein</option><option value="normaal" ${no.fit==='normaal'?'selected':''}>normaal</option><option value="groot" ${no.fit==='groot'?'selected':''}>valt groot</option></select></div></div>`;}).join('')}
+  <form id="bnform" class="inline" style="margin-top:10px"><div><label for="bnb" class="small">Merk toevoegen</label><input id="bnb" list="brandlist" required placeholder="bv. Zara"></div><div style="flex:0 0 auto"><button type="submit">Toevoegen</button></div></form></div>`;}
+
+/* ---------- controle, verschil en dubbel meten ---------- */
+const PLAUS={lengte:[45,230],gewicht:[3,250],borst:[40,170],onderborst:[40,160],taille:[35,180],heup:[40,180],nek:[20,60],schouder:[20,65],arm:[25,95],mouwnek:[40,105],binnenbeen:[25,110],dij:[25,100],kuit:[18,65],hoofd:[40,66],hand:[10,32],vinger:[35,85],voet:[9,36],voetbreed:[4,14]};
+const PLAUS_A={lengte:[120,230],gewicht:[30,250],borst:[65,170],onderborst:[55,160],taille:[45,180],heup:[65,180],nek:[26,60],schouder:[28,65],arm:[45,95],mouwnek:[65,105],binnenbeen:[55,110],dij:[35,100],kuit:[25,65],hoofd:[50,66],hand:[15,32],vinger:[40,85],voet:[18,36],voetbreed:[6,14]};
+const TOL=k=>k==='vinger'?3:['voet','voetbreed','hand'].includes(k)?0.5:k==='gewicht'?0.5:1;
+function prevVals(p,date){const o={},d={};for(const h of [...p.hist].filter(h=>h.d<date).sort((a,b)=>a.d<b.d?-1:1))for(const[k,v]of Object.entries(h.m))if(v!=null&&v!==''){o[k]=+v;d[k]=h.d;}return{m:o,d};}
+function checkVals(p,date,vals,pairs){const W0=[];const L=k=>FL[k]||k;const u=k=>(FIELDS.find(f=>f[0]===k)||[])[2]||'cm';
+  for(const[k,[a,b]]of Object.entries(pairs||{}))if(Math.abs(a-b)>TOL(k))W0.push({k,t:`${L(k)}: je twee metingen verschillen ${fc(r1(Math.abs(a-b)))} ${u(k)} (${fc(a)} en ${fc(b)}). Meet nog een keer.`});
+  for(const[k,v]of Object.entries(vals)){const r=(p.type!=='m'&&PLAUS_A[k])||PLAUS[k];if(!r)continue;
+    if(v<r[0]||v>r[1]){let hint='';if(k==='vinger'&&v<10)hint=` Vingeromtrek gaat in millimeter: bedoel je ${Math.round(v*10)} mm?`;else if(k==='gewicht'&&v>r[1])hint='';else if(v*IN>=r[0]&&v*IN<=r[1])hint=` Is dit in inch? Dan is het ${fc(r1(v*IN))} cm.`;else if(v/10>=r[0]&&v/10<=r[1])hint=` Bedoel je ${fc(r1(v/10))} cm (ingevuld in mm)?`;
+      W0.push({k,t:`${L(k)} ${fc(v)} ${u(k)} lijkt onwaarschijnlijk.${hint}`});}}
+  const all={...latest(p).m,...vals};const rel=(a,b,test,t)=>{if((vals[a]!=null||vals[b]!=null)&&all[a]!=null&&all[b]!=null&&test(all[a],all[b]))W0.push({k:vals[a]!=null?a:b,t});};
+  rel('onderborst','borst',(a,b)=>a>=b,'Onderborst is groter dan of gelijk aan je borstomtrek. Zijn ze omgewisseld?');
+  rel('voetbreed','voet',(a,b)=>a>b*0.6,'Voetbreedte is erg groot tegenover je voetlengte. Omgewisseld?');
+  rel('binnenbeen','lengte',(a,b)=>a>b*0.56,'Binnenbeen is meer dan 56% van je lengte. Gemeten vanaf de taille in plaats van het kruis?');
+  rel('arm','lengte',(a,b)=>a>b*0.45,'Armlengte is erg lang tegenover je lengte. Misschien vanaf de nek gemeten? Dat is de mouwlengte vanaf de nek.');
+  const {m:pv,d:pd}=prevVals(p,date);const kid=p.type==='m';
+  for(const[k,v]of Object.entries(vals)){const o=pv[k];if(o==null||!PLAUS[k])continue;const df=v-o;const mo=Math.max(0,(new Date(date)-new Date(pd[k]))/2.63e9);
+    let bad=false;if(k==='lengte')bad=kid?(df<-1.5||df>3+mo*1.5):Math.abs(df)>2.5;
+    else if(['voet','voetbreed','hand','vinger','hoofd'].includes(k))bad=kid?(df<-1||df>(k==='vinger'?6:1.5)+mo*0.3):Math.abs(df)>(k==='vinger'?5:1.2);
+    else bad=Math.abs(df)>Math.max(k==='gewicht'?3:4,o*(kid?0.15:0.1))+mo*(kid?0.6:0.3);
+    if(bad){const hint=Math.abs(v*IN-o)<=o*0.08?` Ingevuld in inch? Dan is het ${fc(r1(v*IN))} cm.`:Math.abs(v/10-o)<=o*0.08?` Ingevuld in mm? Dan is het ${fc(r1(v/10))} cm.`:'';W0.push({k,t:`${L(k)} ging van ${fc(o)} naar ${fc(v)} ${u(k)} sinds ${fmtD(pd[k])}. Klopt dat?${hint}`});}}
+  return W0;}
+function diffItems(p,date,vals){const {m:pv}=prevVals(p,date);return Object.entries(vals).filter(([k,v])=>pv[k]!=null&&r1(v-pv[k])!==0).map(([k,v])=>{const df=r1(v-pv[k]);const u=(FIELDS.find(f=>f[0]===k)||[])[2]||'cm';return `${FL[k].toLowerCase()} ${df>0?'+':'−'}${fc(Math.abs(df))} ${u}`;});}
+let pend=null;
+function saveMeasure(p,date,vals,pairs,force){const w=force?[]:checkVals(p,date,vals,pairs);
+  if(w.length){pend={pid:p.id,date,vals,pairs};chkDraw(w);return false;}
+  const items=diffItems(p,date,vals);const ex=p.hist.find(h=>h.d===date);if(ex)Object.assign(ex.m,vals);else p.hist.push({d:date,m:vals});
+  ui.lastDiff={pid:p.id,date,n:Object.keys(vals).length,items};touch();pend=null;chkDraw(null);if(wz){wz=null;wizDraw();}render();schedNotif();return true;}
+function chkDraw(w){let el=$('#chk');if(!w){if(el)el.remove();return;}
+  if(!el){el=document.createElement('div');el.id='chk';el.className='wiz';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','chkh');document.body.appendChild(el);}
+  el.innerHTML=`<div><h2 id="chkh">Even controleren</h2><p class="muted" style="margin-top:0">Deze waarden zien er vreemd uit. Een tikfout is snel gemaakt.</p><ul style="padding-left:18px">${w.map(x=>`<li style="margin-bottom:8px">${esc(x.t)} <button class="link" data-chkfix="${esc(x.k)}">aanpassen</button></li>`).join('')}</ul><p style="display:flex;gap:8px;flex-wrap:wrap"><button class="ghost" data-chkfix="">Aanpassen</button><button data-chkok="1" style="flex:1">Klopt, toch bewaren</button></p></div>`;
+  setTimeout(()=>{const b=el.querySelector('[data-chkok]');if(b)b.focus();},30);}
+function readPairs(sel1,sel2,attr){const vals={},pairs={};const num=x=>{const v=parseFloat(String(x||'').replace(',','.'));return isNaN(v)||v<=0?null:v;};
+  document.querySelectorAll(sel1).forEach(i=>{const k=i.dataset[attr];const a=num(i.value);const i2=document.querySelector(sel2.replace('K',k));const b=i2?num(i2.value):null;
+    if(a!=null&&b!=null){vals[k]=r1((a+b)/2);pairs[k]=[a,b];}else if(a!=null)vals[k]=a;else if(b!=null)vals[k]=b;});return{vals,pairs};}
+function lastDiffBox(p){const L=ui.lastDiff;if(!L||L.pid!==p.id)return '';return `<div class="alert small" id="ldiff"><b>Bewaard: ${L.n} ${L.n===1?'maat':'maten'} op ${fmtD(L.date)}.</b> ${L.items.length?'Sinds de vorige meting: '+esc(L.items.join(', '))+'.':'Geen verschil met de vorige meting, of dit is de eerste.'} <button class="link" data-ldx="1">sluiten</button></div>`;}
+/* mini-silhouet met bewegend meetlint (stappenplan) */
+function miniSil(t,k){const B=silBody(t);const sp=silSpots(t,B).find(x=>x[0]===k);if(!sp||!sp[3])return '';
+  return `<svg class="wzsil" viewBox="0 0 360 660" aria-hidden="true">${B.svg}<path class="ml on" id="wz-${k}" pathLength="100" d="${sp[3]}"/>${motionDot('wz-'+k)}</svg>`;}
+const motionDot=id=>(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)?'':`<circle r="6" class="tapedot"><animateMotion dur="1.8s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.6;1" calcMode="linear"><mpath href="#${id}"/></animateMotion></circle>`;
+
+/* ---------- samenvoegen (2 telefoons) ---------- */
+function tomb(id){S.del=S.del||[];if(!S.del.includes(id))S.del.push(id);if(S.del.length>2000)S.del=S.del.slice(-2000);}
+function mergeS(A,B){const newer=(B.savedAt||0)>(A.savedAt||0);const del=[...new Set([...(A.del||[]),...(B.del||[])])];const D=new Set(del);const st={people:0,hist:0,items:0};
+  const out=JSON.parse(JSON.stringify(A));out.del=del;
+  const byId=new Map(out.people.map(q=>[q.id,q]));
+  for(const bp of B.people||[]){if(D.has('p:'+bp.id))continue;let ap=byId.get(bp.id)||out.people.find(q=>q.name.trim().toLowerCase()===String(bp.name||'').trim().toLowerCase());
+    if(!ap){out.people.push(JSON.parse(JSON.stringify(bp)));st.people++;continue;}
+    if(newer)for(const k of ['name','type','born','color','pref'])if(bp[k]!=null&&bp[k]!=='')ap[k]=bp[k];
+    const seen=new Set((ap.known||[]).map(x=>JSON.stringify([x.t,x.k,x.f||x.v])));for(const k of bp.known||[]){const j=JSON.stringify([k.t,k.k,k.f||k.v]);if(!seen.has(j)){(ap.known=ap.known||[]).push(k);seen.add(j);}}
+    for(const bh of bp.hist||[]){const ah=ap.hist.find(h=>h.d===bh.d);if(!ah){ap.hist.push(JSON.parse(JSON.stringify(bh)));st.hist++;continue;}
+      for(const[k,v]of Object.entries(bh.m)){if(ah.m[k]==null){ah.m[k]=v;st.hist++;}else if(newer&&ah.m[k]!==v)ah.m[k]=v;}}
+    if(bp.id!==ap.id){for(const L of ['notes','closet','refs','wish'])for(const x of B[L]||[])if(x.p===bp.id)x.p=ap.id;}}
+  out.people=out.people.filter(q=>!D.has('p:'+q.id));for(const q of out.people)q.hist=q.hist.filter(h=>!D.has('h:'+q.id+'|'+h.d));
+  for(const [L,pre] of [['notes','n'],['closet','k'],['refs','r'],['wish','w']]){const a=out[L]=out[L]||[];const ix=new Map(a.map((x,i)=>[x.id,i]));
+    for(const x of B[L]||[]){if(!ix.has(x.id)){a.push(x);st.items++;}else if(newer)a[ix.get(x.id)]=x;}out[L]=a.filter(x=>!D.has(pre+':'+x.id));}
+  out.fav=[...new Set([...(A.fav||[]),...(B.fav||[])])];out.bnotes={...(newer?A.bnotes:B.bnotes),...(newer?B.bnotes:A.bnotes)};out.set=A.set||{};out.savedAt=Date.now();delete out.first;
+  return{S:out,st};}
+/* ---------- automatische back-up ---------- */
+const FS=()=>isNative()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem;
+const bkInfo=()=>{try{return JSON.parse(localStorage.getItem('maatkaart-bk')||'{}');}catch(e){return{};}};
+const bkMark=o=>{try{localStorage.setItem('maatkaart-bk',JSON.stringify({...bkInfo(),...o}));}catch(e){}};
+async function autoBackup(){const F=FS();if(!F||S.set.autobk===false)return;
+  try{const data=JSON.stringify(S,null,1);await F.writeFile({path:'Maatkaart/maatkaart-backup.json',data,directory:'DOCUMENTS',encoding:'utf8',recursive:true});
+    const i=bkInfo();const wk=today();if(!i.week||(new Date(wk)-new Date(i.week))/864e5>=7){await F.writeFile({path:`Maatkaart/maatkaart-backup-${wk}.json`,data,directory:'DOCUMENTS',encoding:'utf8',recursive:true});
+      try{const r=await F.readdir({path:'Maatkaart',directory:'DOCUMENTS'});const old=(r.files||[]).map(f=>f.name||f).filter(n=>/^maatkaart-backup-\d{4}-\d\d-\d\d\.json$/.test(n)).sort().slice(0,-4);for(const n of old)await F.deleteFile({path:'Maatkaart/'+n,directory:'DOCUMENTS'});}catch(e){}
+      bkMark({week:wk});}
+    bkMark({auto:Date.now(),err:''});}catch(e){bkMark({err:String(e.message||e)});}}
+function bkStatus(){const i=bkInfo();const when=t=>{const d=new Date(t);return `${d.getDate()}/${d.getMonth()+1} om ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+  if(isNative())return `<p class="small">${S.set.autobk===false?'Automatische back-up staat uit.':i.err?`<span style="color:var(--bad)">Automatische back-up lukte niet (${esc(i.err)}).</span>`:i.auto?`Automatische back-up: map <b>Documenten/Maatkaart</b>, laatst ${when(i.auto)}. Er blijven ook 4 wekelijkse kopieën staan.`:'Automatische back-up naar Documenten/Maatkaart start bij de volgende wijziging.'} <button class="link" data-autobk="1">${S.set.autobk===false?'aanzetten':'uitzetten'}</button></p>`;
+  return `<p class="small muted">In de browser kan de app niet zelf bestanden bewaren. ${i.manual?`Je laatste back-up was op ${when(i.manual)}.`:'Je hebt nog geen back-up gemaakt.'}</p>`;}
+function bkNag(){if(isNative())return '';const i=bkInfo();const last=i.manual||0;if(!S.savedAt||S.first)return '';if(last&&Date.now()-last<30*864e5)return '';if(!last&&S.people.every(q=>!q.hist.length))return '';
+  return `<div class="alert small">${last?'Je laatste back-up is meer dan een maand oud.':'Je hebt nog geen back-up.'} Bewaar er een, dan ben je niets kwijt als je browser gewist wordt. <button class="link" data-gotobk="1">Back-up maken</button></div>`;}
+/* ---------- meldingen ---------- */
+const LN=()=>isNative()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+function notifPlan(now=new Date()){const out=[];const at=(d,h)=>{const x=new Date(d+'T00:00:00');x.setHours(h,0,0,0);return x;};
+  S.people.forEach((q,i)=>{const ds=q.hist.map(h=>h.d).sort();const last=ds[ds.length-1];const lim=q.type==='m'?90:365;let when=last?at(addDays(last,lim),10):null;
+    if(!when)return;if(when<=now){when=new Date(now);when.setDate(when.getDate()+((6-when.getDay()+7)%7||7));when.setHours(10,0,0,0);}
+    out.push({id:1000+i,title:`Tijd om ${q.name} te meten`,body:q.type==='m'?'Kinderen groeien snel. Een nieuwe meting houdt de maten juist.':'De laatste meting is een jaar oud. Even opnieuw meten?',at:when});});
+  openReturns().forEach((n,i)=>{if(!n.rd)return;const a=at(addDays(n.rd,-2),18),b=at(n.rd,9);const nm=(n.item||'kledingstuk')+' '+n.brand;
+    if(a>now)out.push({id:2000+i*2,title:'Retour: nog 2 dagen',body:`${nm} moet ten laatste ${fmtD(n.rd)} terug.`,at:a});
+    if(b>now)out.push({id:2001+i*2,title:'Retour: laatste dag',body:`Vandaag ${nm} terugsturen.`,at:b});});
+  return out;}
+async function schedNotif(){const L=LN();if(!L||!S.set.notif)return;
+  try{const pd=await L.getPending();const ids=(pd.notifications||[]).map(x=>({id:x.id}));if(ids.length)await L.cancel({notifications:ids});
+    const pl=notifPlan();if(pl.length)await L.schedule({notifications:pl.map(x=>({id:x.id,title:x.title,body:x.body,schedule:{at:x.at,allowWhileIdle:true}}))});}catch(e){}}
+async function notifOn(box){const L=LN();if(!L){box.textContent='Meldingen werken in de Android-app. In de browser zie je de herinneringen bovenaan het Overzicht.';return;}
+  try{const r=await L.requestPermissions();if(r.display!=='granted'){box.textContent='Je telefoon staat geen meldingen toe. Zet ze aan bij Instellingen › Apps › Maatkaart › Meldingen.';return;}
+    S.set.notif=true;touch();await schedNotif();render();}catch(e){box.textContent='Meldingen aanzetten lukte niet: '+(e.message||e);}}
+function vNotifCard(){const pl=notifPlan().sort((a,b)=>a.at-b.at).slice(0,4);const nat=!!LN();
+  return `<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3>Meldingen</h3><div class="small muted">${nat?(S.set.notif?'Aan: je krijgt een melding om te meten en voor retours.':'Uit.'):'Werkt in de Android-app.'}</div></div>${nat?`<button type="button" ${S.set.notif?'class="ghost"':''} id="notifbtn">${S.set.notif?'Uitzetten':'Aanzetten'}</button>`:''}</div>
+  ${pl.length&&(S.set.notif||!nat)?`<ul class="small" style="padding-left:18px;margin:8px 0 0">${pl.map(x=>`<li>${x.at.getDate()}/${x.at.getMonth()+1}: ${esc(x.title)}</li>`).join('')}</ul>`:''}<div id="notifbox" class="small" aria-live="polite"></div></div>`;}
+/* ---------- maatkaart als afbeelding ---------- */
+function cardImage(ps){const cv=document.createElement('canvas');const ctx=cv.getContext&&cv.getContext('2d');if(!ctx)return null;
+  const Wd=1080,pad=56,rowH=64;const rows=ps.map(q=>({q,ks:keySizes(q)}));const H=210+rows.reduce((a,r)=>a+120+Math.max(1,r.ks.length)*rowH,0)+70;
+  cv.width=Wd;cv.height=H;const F='Archivo, "Source Sans 3", system-ui, sans-serif';
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,Wd,H);ctx.fillStyle='#f5c518';ctx.fillRect(0,0,Wd,170);
+  ctx.fillStyle='#1d1b16';for(let x=0;x<Wd;x+=18){ctx.fillRect(x,150,2,x%90===0?20:10);}
+  ctx.font=`800 64px ${F}`;ctx.fillText('Maatkaart',pad,92);ctx.font=`600 30px ${F}`;ctx.fillText(ps.length>1?'Het hele gezin':ps[0].name,pad,134);
+  let y=230;for(const {q,ks} of rows){ctx.fillStyle=q.color||'#1d1b16';ctx.fillRect(pad,y-38,10,52);ctx.fillStyle='#1d1b16';ctx.font=`800 46px ${F}`;ctx.fillText(q.name,pad+26,y);y+=60;
+    if(!ks.length){ctx.font=`400 30px ${F}`;ctx.fillStyle='#66604f';ctx.fillText('Nog geen maten',pad,y+20);y+=rowH;}
+    for(const [k,v] of ks){ctx.font=`400 30px ${F}`;ctx.fillStyle='#66604f';ctx.fillText(k,pad,y+20);ctx.font=`800 36px ${F}`;ctx.fillStyle='#1d1b16';ctx.textAlign='right';ctx.fillText(v,Wd-pad,y+22);ctx.textAlign='left';
+      ctx.fillStyle='#e6e1d3';ctx.fillRect(pad,y+40,Wd-2*pad,2);y+=rowH;}y+=60;}
+  ctx.font=`400 24px ${F}`;ctx.fillStyle='#66604f';ctx.fillText('Gemaakt met de Maatkaart op '+fmtD(today()),pad,H-34);return cv;}
+async function shareBlob(blob,name,title){const CAP=window.Capacitor;
+  if(isNative()&&CAP.Plugins.Filesystem&&CAP.Plugins.Share){const data=await blobB64(blob);const r=await CAP.Plugins.Filesystem.writeFile({path:name,data,directory:'CACHE'});await CAP.Plugins.Share.share({title,files:[r.uri],dialogTitle:title});return 'Gedeeld.';}
+  const file=new File([blob],name,{type:blob.type});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title});return 'Gedeeld.';}catch(e){if(e&&e.name==='AbortError')return '';}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);return 'Gedownload.';}
+async function shareImage(ps,msgEl){const cv=cardImage(ps);if(!cv){if(msgEl)msgEl.textContent='Afbeelding maken kan hier niet.';return;}
+  try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}const cv2=cardImage(ps);
+  cv2.toBlob(async b=>{if(!b){if(msgEl)msgEl.textContent='Afbeelding maken lukte niet.';return;}try{const m=await shareBlob(b,`maatkaart-${ps.length>1?'gezin':ps[0].name.toLowerCase().replace(/\W+/g,'-')}.png`,'Maatkaart');if(msgEl)msgEl.textContent=m;}catch(e){if(msgEl)msgEl.textContent='Delen lukte niet.';}},'image/png');}
+/* ---------- afdrukbaar meetblad (A4) ---------- */
+const SHORT={lengte:'Lengte',gewicht:'Gewicht',borst:'Borst',onderborst:'Onderborst',taille:'Taille',heup:'Heup',nek:'Hals',schouder:'Schouder',arm:'Arm',binnenbeen:'Binnenbeen',dij:'Dij',hoofd:'Hoofd',voet:'Voet',voetbreed:'Voetbreedte',mouwnek:'Mouw (nek)',kuit:'Kuit',hand:'Hand',vinger:'Vinger'};
+function printSheet(t,q){const B=silBody(t);const sp=silSpots(t,B).filter(([k])=>{const f=FIELDS.find(x=>x[0]===k);return f&&f[4].includes(t);});const pv=q?latest(q).m:{};
+  const col={L:[],R:[]};for(const s0 of [...sp].sort((a,b)=>a[2]-b[2])){const c=col[s0[1]];let y=s0[2];const last=c[c.length-1];if(last&&y-last[2]<44)y=last[2]+44;c.push([...s0.slice(0,2),y,...s0.slice(3)]);}
+  const all=[...col.L,...col.R];let n=0;const num={};all.forEach(a=>num[a[0]]=++n);
+  const svg=`<svg viewBox="-150 0 660 680" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%"><style>.ml{fill:none;stroke:#1d1b16;stroke-width:1.6;stroke-dasharray:5 3}.ld{stroke:#999;stroke-width:.8}text{font-family:Arial,sans-serif}</style>${B.svg.replace(/var\(--line\)/g,'#e4e0d6')}
+  ${all.map(([k,side,y,path])=>path?`<path class="ml" d="${path}"/>`:'').join('')}
+  ${all.map(([k,side,y,path,anc])=>{const x=side==='L'?-140:390;const f=FIELDS.find(z=>z[0]===k);return `${anc?`<line class="ld" x1="${side==='L'?-30:390}" y1="${y}" x2="${anc[0]}" y2="${anc[1]}"/>`:''}<text x="${x}" y="${y-8}" font-size="12" font-weight="700">${num[k]}. ${esc(SHORT[k]||f[1])} (${f[2]})</text><rect x="${x}" y="${y-2}" width="110" height="26" rx="4" fill="#fff" stroke="#1d1b16" stroke-width="1.2"/>${pv[k]!=null?`<text x="${x+106}" y="${y+16}" font-size="9" text-anchor="end" fill="#888">vorige ${fc(pv[k])}</text>`:''}`;}).join('')}</svg>`;
+  const how=all.map(([k])=>{const f=FIELDS.find(z=>z[0]===k);return `<li><b>${esc(f[1])}</b> (${f[2]}): ${esc(f[3])}</li>`;}).join('');
+  return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Meetblad ${esc(q?q.name:TYPE[t])}</title><style>@page{size:A4;margin:12mm}*{box-sizing:border-box}body{font:11pt Arial,sans-serif;color:#1d1b16;margin:0}
+  .pg{height:272mm;display:flex;flex-direction:column;page-break-after:always}.pg:last-child{page-break-after:auto}h1{font-size:20pt;margin:0}.hd{display:flex;justify-content:space-between;align-items:end;border-bottom:3px solid #f5c518;padding-bottom:4mm;margin-bottom:3mm}
+  .ln{display:inline-block;border-bottom:1px solid #1d1b16;min-width:45mm;margin-left:2mm}.fig{flex:1;min-height:0}ol{columns:2;column-gap:8mm;font-size:9.5pt;padding-left:5mm;margin:0}li{margin:0 0 2.2mm;break-inside:avoid}.tip{background:#fdf4cf;padding:3mm 4mm;border-radius:2mm;font-size:10pt;margin:0 0 4mm}
+  @media screen{body{background:#eee}.pg{background:#fff;width:210mm;margin:8mm auto;padding:12mm;height:297mm}}</style></head><body>
+  <div class="pg"><div class="hd"><div><h1>Meetblad</h1><div>${esc(TYPE[t])}</div></div><div>Naam <span class="ln">${q?esc(q.name):''}</span><br><br>Datum <span class="ln"></span></div></div><div class="fig">${svg}</div><div style="font-size:9pt;color:#555">Meet met een soepel meetlint op de blote huid of over dun ondergoed. Hoe je elke maat meet, staat op de achterkant. Tik de getallen daarna over in de Maatkaart (Afmetingen › Invulblad met silhouet).</div></div>
+  <div class="pg"><div class="hd"><h1>Zo meet je</h1><div>Maatkaart</div></div><p class="tip">Laat iemand anders meten als dat kan. Sta recht en ontspannen, adem normaal en trek het lint niet strak: het moet net aansluiten. Twijfel je? Meet twee keer en neem het gemiddelde.</p><ol>${how}</ol></div></body></html>`;}
+async function openSheet(t,q,msgEl){if(isNative()){try{const r=await fetch(`invulblad-${t}.pdf`);if(!r.ok)throw new Error('HTTP '+r.status);const m=await shareBlob(await r.blob(),`meetblad-${({h:'man',d:'vrouw',m:'meisje'})[t]}.pdf`,'Meetblad');if(msgEl)msgEl.textContent=m||'';}catch(e){if(msgEl)msgEl.textContent='Meetblad openen lukte niet: '+(e.message||e);}return;}
+  const w=window.open('','_blank');if(!w){if(msgEl)msgEl.innerHTML=`Je browser blokkeert nieuwe vensters. <a href="invulblad-${t}.pdf" download>Download de pdf</a>.`;return;}
+  w.document.open();w.document.write(printSheet(t,q));w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);}
+window.MK={printSheet,parseLabel,parseTable,mergeS,checkVals:(...a)=>checkVals(...a),notifPlan};
+
 /* ---------- stappenplan ---------- */
 let wz=null;
 function wizOpen(){const p=P();const order=['lengte','borst','onderborst','taille','heup','binnenbeen','nek','voet','voetbreed','schouder','arm','dij','hoofd','hand','vinger','gewicht'];
-  const fl=order.map(k=>FIELDS.find(f=>f[0]===k)).filter(f=>f&&f[4].includes(p.type));wz={i:0,fl,vals:{}};wizDraw();}
+  const fl=order.map(k=>FIELDS.find(f=>f[0]===k)).filter(f=>f&&f[4].includes(p.type));wz={i:0,fl,vals:{},pairs:{}};wizDraw();}
 function wizDraw(){let el=$('#wiz');if(!wz){if(el)el.remove();return;}
   if(!el){el=document.createElement('div');el.id='wiz';el.className='wiz';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
   const f=wz.fl[wz.i];const p=P();const {m}=latest(p);
   el.innerHTML=`<div><div style="display:flex;justify-content:space-between;align-items:center"><span class="small muted">${esc(p.name)} · stap ${wz.i+1} van ${wz.fl.length}</span><button class="link" data-wiz="close">Sluiten</button></div><div class="prog"><i style="width:${Math.round((wz.i)/wz.fl.length*100)}%"></i></div>
-  <h2>${esc(f[1])}</h2><p class="muted">${esc(f[3])}</p><label for="wzin" class="small muted">In ${f[2]}${m[f[0]]!=null?` · vorige keer ${fc(m[f[0]])}`:''}</label><input id="wzin" type="number" inputmode="decimal" step="0.1" value="${wz.vals[f[0]]??''}">
+  <h2>${esc(f[1])}</h2><p class="muted">${esc(f[3])}</p><label for="wzin" class="small muted">In ${f[2]}${m[f[0]]!=null?` · vorige keer ${fc(m[f[0]])}`:''}</label>${miniSil(p.type,f[0])}${ui.dbl?`<div class="two"><input id="wzin" type="number" inputmode="decimal" step="0.1" aria-label="Meting 1" placeholder="1e" value="${(wz.pairs[f[0]]||[])[0]??wz.vals[f[0]]??''}"><input id="wzin2" type="number" inputmode="decimal" step="0.1" aria-label="Meting 2" placeholder="2e" value="${(wz.pairs[f[0]]||[])[1]??''}"></div><p class="small muted">Meet twee keer na elkaar; de app neemt het gemiddelde.</p>`:`<input id="wzin" type="number" inputmode="decimal" step="0.1" value="${wz.vals[f[0]]??''}">`}
   <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="ghost" data-wiz="prev" ${wz.i?'':'disabled'}>Vorige</button><button class="ghost" data-wiz="skip">Overslaan</button><button data-wiz="next" style="flex:1">${wz.i===wz.fl.length-1?'Klaar en bewaren':'Volgende'}</button></p></div>`;
   setTimeout(()=>{const i=$('#wzin');if(i)i.focus();},30);}
-function wizStep(a){const f=wz.fl[wz.i];const v=parseFloat(String($('#wzin').value).replace(',','.'));
-  if(a!=='skip'&&a!=='prev'&&!isNaN(v)&&v>0)wz.vals[f[0]]=v;
+function wizStep(a){const f=wz.fl[wz.i];const num=s0=>{const x=$(s0);const v=x?parseFloat(String(x.value).replace(',','.')):NaN;return isNaN(v)||v<=0?null:v;};const v1=num('#wzin'),v2=num('#wzin2');
+  if(a!=='skip'&&a!=='prev'){if(v1!=null&&v2!=null){wz.pairs[f[0]]=[v1,v2];wz.vals[f[0]]=r1((v1+v2)/2);}else if(v1!=null||v2!=null){delete wz.pairs[f[0]];wz.vals[f[0]]=v1??v2;}}
   if(a==='prev'){wz.i=Math.max(0,wz.i-1);return wizDraw();}
   if(wz.i<wz.fl.length-1){wz.i++;return wizDraw();}
-  const p=P();const d=today();if(Object.keys(wz.vals).length){const ex=p.hist.find(h=>h.d===d);if(ex)Object.assign(ex.m,wz.vals);else p.hist.push({d,m:wz.vals});touch();}
+  const p=P();if(Object.keys(wz.vals).length){saveMeasure(p,today(),wz.vals,wz.pairs);return;}
   wz=null;wizDraw();render();}
-document.addEventListener('focusin',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.sv;if(k)silFocus(k);});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.sv){e.preventDefault();const ins=[...document.querySelectorAll('[data-sv]')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().left-b.getBoundingClientRect().left);const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else $('#silsave').focus();}});
-document.addEventListener('keydown',e=>{if(wz&&e.key==='Enter'&&e.target.id==='wzin'){e.preventDefault();wizStep('next');}if(wz&&e.key==='Escape'){wz=null;wizDraw();}});
+document.addEventListener('focusin',e=>{const k=e.target&&e.target.dataset&&(e.target.dataset.sv||e.target.dataset.sv2);if(k)silFocus(k);});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&(e.target.dataset.sv||e.target.dataset.sv2)){e.preventDefault();const ins=[...document.querySelectorAll('[data-sv],[data-sv2]')].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top||a.getBoundingClientRect().left-b.getBoundingClientRect().left);const i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else $('#silsave').focus();}});
+document.addEventListener('keydown',e=>{if(wz&&e.key==='Enter'&&e.target.id==='wzin'&&$('#wzin2')){e.preventDefault();$('#wzin2').focus();}else if(wz&&e.key==='Enter'&&/^wzin2?$/.test(e.target.id)){e.preventDefault();wizStep('next');}if(wz&&e.key==='Escape'){wz=null;wizDraw();}if(e.key==='Escape'&&$('#chk')){pend=null;chkDraw(null);}});
 /* foto verkleinen */
-function shrink(file){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',0.82);};img.onerror=()=>{URL.revokeObjectURL(u);res(file);};img.src=u;});}
+function shrink(file,mx=1200){return new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const sc=Math.min(1,mx/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('blob')),'image/jpeg',0.82);};img.onerror=()=>{URL.revokeObjectURL(u);res(file);};img.src=u;});}
 /* ---------- na render ---------- */
 let ro=null;
 function after(){loadPhotos();
@@ -866,32 +1196,41 @@ document.addEventListener('click',e=>{
   if(d.pid){ui.pid=d.pid;try{localStorage.setItem(LS+'-ui',JSON.stringify(ui));}catch(x){}render();return;}
   if(d.add){const id='p'+Date.now().toString(36);S.people.push({id,name:'Nieuw',type:'d',born:'',color:'#7a5cc2',known:[],hist:[]});ui.pid=id;touch();go('meten');return;}
   if(d.view){go(d.view);return;}
+  if('wb' in d){ui.wb=d.wb;saveUi();render();return;}
+  if(d.wall){ui.wall=!ui.wall;saveUi();render();return;}
+  if(d.scan){scanTarget=d.scan;let i=$('#scanin');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.id='scanin';i.hidden=true;document.body.appendChild(i);}i.value='';i.click();return;}
+  if(d.nret){const n=S.notes.find(x=>x.id===d.nret);if(n){n.rs='terug';touch();render();}return;}
+  if(b.id==='ptgo'){ui.ptab=$('#ptab').value;runPaste();return;}
+  if(b.id==='ptclr'){ui.ptab='';$('#ptab').value='';$('#pres').innerHTML='';return;}
   if(d.goto){if(d.pid2)ui.pid=d.pid2;go(d.goto);return;}
   if(d.cat){ui.cat=d.cat;render();return;}
   if(d.gk){ui.gk=d.gk;render();return;}
   if(d.how){$('#f-'+d.how).classList.toggle('open');return;}
-  if(d.hdel){p.hist=p.hist.filter(h=>h.d!==d.hdel);touch();render();return;}
-  if(d.ndel){S.notes=S.notes.filter(n=>n.id!==d.ndel);touch();render();return;}
+  if(d.hdel){tomb('h:'+p.id+'|'+d.hdel);p.hist=p.hist.filter(h=>h.d!==d.hdel);touch();render();return;}
+  if(d.ndel){tomb('n:'+d.ndel);S.notes=S.notes.filter(n=>n.id!==d.ndel);touch();render();return;}
   if(d.kdel){p.known.splice(+d.kdel,1);touch();render();return;}
   if(d.kt){const t=KT[d.kt];(p.known=p.known||[]).push({t:d.kt,k:t.n,f:{},v:''});touch();render();const all=document.querySelectorAll('[data-kf]');const last=[...all].filter(x=>x.dataset.kf.startsWith((p.known.length-1)+'|'))[0];if(last){last.focus();last.scrollIntoView({block:'center'});}return;}
   if(d.kq){(p.known=p.known||[]).push({k:d.kq,v:''});touch();render();const ins=document.querySelectorAll('[data-kv]');const last=ins[ins.length-1];if(last){last.focus();last.scrollIntoView({block:'center'});}return;}
   if(b.id==='kadd'){(p.known=p.known||[]).push({k:'',v:''});touch();render();return;}
-  if(b.id==='pdel'){if(b.dataset.sure){S.people=S.people.filter(x=>x.id!==p.id);S.notes=S.notes.filter(n=>n.p!==p.id);ui.pid=S.people[0].id;touch();go('overzicht');}else{b.dataset.sure='1';b.textContent='Zeker? Tik nog eens om '+p.name+' te verwijderen';}return;}
+  if(b.id==='pdel'){if(b.dataset.sure){tomb('p:'+p.id);S.people=S.people.filter(x=>x.id!==p.id);S.notes=S.notes.filter(n=>n.p!==p.id);ui.pid=S.people[0].id;touch();go('overzicht');}else{b.dataset.sure='1';b.textContent='Zeker? Tik nog eens om '+p.name+' te verwijderen';}return;}
   if(b.id==='savebtn'){publish();return;}
   if(b.id==='wizgo'){wizOpen();return;}
   if(d.mmode){ui.mmode=d.mmode;try{localStorage.setItem(LS+'-ui',JSON.stringify(ui));}catch(x){}render();return;}
-  if(b.id==='silsave'){const vals={};document.querySelectorAll('[data-sv]').forEach(i=>{const v=parseFloat(String(i.value).replace(',','.'));if(!isNaN(v)&&v>0)vals[i.dataset.sv]=v;});
+  if(b.id==='silsave'){const {vals,pairs}=readPairs('[data-sv]','#sv2-K','sv');
     if(!Object.keys(vals).length){$('#silok').textContent='Vul minstens één maat in.';return;}
-    const date=$('#sdate').value||today();const ex=p.hist.find(h=>h.d===date);if(ex)Object.assign(ex.m,vals);else p.hist.push({d:date,m:vals});
-    touch();render();const ok=$('#silok');if(ok)ok.textContent=`Bewaard: ${Object.keys(vals).length} maten.`;return;}
+    saveMeasure(p,$('#sdate').value||today(),vals,pairs);return;}
+  if(d.chkok){if(pend){const q=S.people.find(x=>x.id===pend.pid);if(q)saveMeasure(q,pend.date,pend.vals,pend.pairs,true);}return;}
+  if('chkfix' in d){const k=d.chkfix;pend=null;chkDraw(null);if(wz){const i=wz.fl.findIndex(f=>f[0]===k);if(i>=0){wz.i=i;wizDraw();}return;}const t=$(`[data-sv="${k}"]`)||$(`#in-${k}`);if(t){t.focus();if(t.select)t.select();}return;}
+  if(d.ldx){ui.lastDiff=null;const x=$('#ldiff');if(x)x.remove();return;}
+  if(d.dbl){ui.dbl=!ui.dbl;saveUi();render();return;}
   if(d.wiz){if(d.wiz==='close'){wz=null;wizDraw();}else wizStep(d.wiz);return;}
-  if(d.cdel){S.closet=S.closet.filter(x=>x.id!==d.cdel);touch();render();return;}
-  if(d.rdel){S.refs=S.refs.filter(x=>x.id!==d.rdel);touch();render();return;}
+  if(d.cdel){tomb('k:'+d.cdel);S.closet=S.closet.filter(x=>x.id!==d.cdel);touch();render();return;}
+  if(d.rdel){tomb('r:'+d.rdel);S.refs=S.refs.filter(x=>x.id!==d.rdel);touch();render();return;}
   if(d.sold){const it=S.closet.find(x=>x.id===d.sold);if(it){it.status='weg';touch();render();}return;}
   if(d.vinted){const it=S.closet.find(x=>x.id===d.vinted);copyText(vintedTxt(p,it)).then(()=>{$('#kmsg').textContent='Vinted-tekst gekopieerd.';},()=>{$('#kmsg').textContent='Kopiëren lukte niet.';});return;}
   if(b.id==='vintedAll'){const txt=S.closet.filter(x=>x.p===p.id&&x.status==='klein').map(x=>vintedTxt(p,x)).join('\n\n———\n\n');copyText(txt).then(()=>{$('#kmsg').textContent='Alle teksten gekopieerd.';},()=>{$('#kmsg').textContent='Kopiëren lukte niet.';});return;}
   if(d.fav){const i=S.fav.indexOf(d.fav);if(i<0)S.fav.push(d.fav);else S.fav.splice(i,1);touch();render();return;}
-  if(d.wdel){S.wish=S.wish.filter(w=>w.id!==d.wdel);touch();render();return;}
+  if(d.wdel){tomb('w:'+d.wdel);S.wish=S.wish.filter(w=>w.id!==d.wdel);touch();render();return;}
   if(b.id==='wcopy'){const txt=`Verlanglijst ${p.name}\n`+S.wish.filter(w=>w.p===p.id).map(w=>{const sz=suggestFor(p,w.brand,w.cat);return `- ${w.item}${w.brand?' ('+w.brand+')':''}${sz?' – maat '+sz:''}${w.link?' '+w.link:''}`;}).join('\n');copyText(txt).then(()=>{$('#wmsg').textContent='Gekopieerd.';},()=>{$('#wmsg').textContent='Kopiëren lukte niet.';});return;}
   if(d.gotoupd){const u=$('#updbtn');if(u){u.scrollIntoView({behavior:'smooth',block:'center'});u.click();}return;}
   if(b.id==='updbtn'){const box=$('#updbox');
@@ -906,35 +1245,44 @@ document.addEventListener('click',e=>{
     if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(r=>r?r.update():null).then(done,done);}else done();
     return;}
   if(b.id==='installbtn'&&installEv){installEv.prompt();installEv.userChoice.finally(()=>{installEv=null;b.hidden=true;});return;}
-  if(b.id==='bkdl'||b.id==='bkshare'){const name=`maatkaart-backup-${today()}.json`;
+  if(b.id==='bkdl'||b.id==='bkshare'){bkMark({manual:Date.now()});const name=`maatkaart-backup-${today()}.json`;
     const CAP=window.Capacitor;if(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform()&&CAP.Plugins&&CAP.Plugins.Filesystem&&CAP.Plugins.Share){
       const data=btoa(unescape(encodeURIComponent(JSON.stringify(S,null,1))));
       CAP.Plugins.Filesystem.writeFile({path:name,data,directory:'CACHE'}).then(r=>CAP.Plugins.Share.share({title:'Maatkaart back-up',files:[r.uri],dialogTitle:'Back-up delen of bewaren'})).then(()=>{$('#bkmsg').textContent='Klaar.';}).catch(()=>{$('#bkmsg').textContent='Delen lukte niet; gebruik "Kopieer als tekst".';});return;}const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const file=new File([blob],name,{type:'application/json'});
     if(b.id==='bkshare'&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Maatkaart back-up'}).then(()=>{$('#bkmsg').textContent='Gedeeld.';}).catch(()=>{});return;}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);$('#bkmsg').textContent=b.id==='bkshare'?'Delen kan hier niet; het bestand is gedownload.':'Back-up gedownload.';return;}
-  if(b.id==='bkcopy'){copyText(JSON.stringify(S)).then(()=>{$('#bkmsg').textContent='Back-up gekopieerd.';},()=>{$('#bkin').value=JSON.stringify(S);$('#bkmsg').textContent='Kopiëren lukte niet; de back-up staat in het tekstvak, selecteer en kopieer zelf.';});return;}
-  if(b.id==='bkload'){try{const n=JSON.parse($('#bkin').value);if(!Array.isArray(n.people)||!n.people.length)throw 0;if(b.dataset.sure){S=n;S.wish=S.wish||[];S.fav=S.fav||[];S.notes=S.notes||[];ui.pid=S.people[0].id;touch();render();}else{b.dataset.sure='1';b.textContent='Zeker? Huidige gegevens worden vervangen';}}catch(e){$('#bkmsg').textContent='Dit is geen geldige back-up.';}return;}
+  if(b.id==='bkcopy'){bkMark({manual:Date.now()});copyText(JSON.stringify(S)).then(()=>{$('#bkmsg').textContent='Back-up gekopieerd.';},()=>{$('#bkin').value=JSON.stringify(S);$('#bkmsg').textContent='Kopiëren lukte niet; de back-up staat in het tekstvak, selecteer en kopieer zelf.';});return;}
+  if(b.id==='bkload'){try{const n=JSON.parse($('#bkin').value);if(!Array.isArray(n.people)||!n.people.length)throw 0;if(b.dataset.sure){S=n;normS();ui.pid=S.people[0].id;touch();render();schedNotif();}else{b.dataset.sure='1';b.textContent='Zeker? Alles op deze telefoon wordt vervangen';}}catch(e){$('#bkmsg').textContent='Dit is geen geldige back-up.';}return;}
+  if(b.id==='bkmerge'){let n;try{n=JSON.parse($('#bkin').value);if(!Array.isArray(n.people)||!n.people.length)throw 0;}catch(e){$('#bkmsg').textContent='Kies eerst een back-upbestand of plak de tekst.';return;}
+    const r=mergeS(S,n);S=r.S;normS();if(!S.people.find(q=>q.id===ui.pid))ui.pid=S.people[0].id;ui.bkOpen=true;touch();render();schedNotif();const m=$('#bkmsg');if(m)m.textContent=`Samengevoegd: ${r.st.people} nieuwe personen, ${r.st.hist} nieuwe maten, ${r.st.items} nieuwe aankopen of kledingstukken.`;return;}
+  if(d.img){shareImage(d.img==='all'?S.people:[S.people.find(q=>q.id===d.img)],$('#copied'));return;}
+  if(d.sheet){openSheet(d.sheet,p,$('#sheetmsg'));return;}
+  if(b.id==='notifbtn'){if(S.set.notif){S.set.notif=false;touch();const L=LN();if(L)L.getPending().then(pd=>{const ids=(pd.notifications||[]).map(x=>({id:x.id}));if(ids.length)L.cancel({notifications:ids});}).catch(()=>{});render();}else notifOn($('#notifbox'));return;}
+  if(d.autobk){S.set.autobk=S.set.autobk===false?true:false;ui.bkOpen=true;touch();render();if(S.set.autobk!==false)autoBackup().then(()=>{if(ui.view==='overzicht')render();});return;}
+  if(d.gotobk){ui.bkOpen=true;render();const c=$('#bkcard');if(c){c.open=true;c.scrollIntoView({behavior:'smooth'});}return;}
   if(b.id==='copyAll'){const txt=S.people.map(q=>{const ks=keySizes(q);return q.name+(ks.length?'\n'+ks.map(([k,v])=>`  ${k}: ${v}`).join('\n'):'\n  (nog geen maten)');}).join('\n\n');
     copyText(txt).then(()=>{$('#copied').textContent='Gekopieerd.';},()=>{$('#copied').textContent='Kopiëren lukte niet; selecteer de tekst hieronder.';const pre=document.createElement('pre');pre.textContent=txt;$('#copied').after(pre);});return;}
 });
 document.addEventListener('submit',e=>{
   e.preventDefault();const p=P();
-  if(e.target.id==='mform'){const date=$('#mdate').value||today();const vals={};const {m}=latest(p);
-    for(const f of FIELDS){const el=$('#in-'+f[0]);if(!el)continue;const v=el.value.trim();if(v==='')continue;const n=parseFloat(v.replace(',','.'));if(!isNaN(n)&&n>0)vals[f[0]]=n;}
+  if(e.target.id==='mform'){const date=$('#mdate').value||today();const {vals,pairs}=readPairs('[data-in]','#in2-K','in');
     if(!Object.keys(vals).length){$('#mok').textContent='Vul minstens één maat in.';return;}
-    const ex=p.hist.find(h=>h.d===date);if(ex)Object.assign(ex.m,vals);else p.hist.push({d:date,m:vals});
-    touch();render();$('#mok')&&($('#mok').textContent=`Bewaard: ${Object.keys(vals).map(k=>FL[k].toLowerCase()).join(', ')}.`);return;}
+    saveMeasure(p,date,vals,pairs);return;}
   if(e.target.id==='wform'){const l=$('#wl').value.trim();S.wish.push({id:'w'+Date.now().toString(36),p:p.id,item:$('#wi').value.trim(),brand:$('#wb').value.trim(),cat:$('#wc').value,link:/^https:\/\//.test(l)?l:''});touch();render();return;}
   if(e.target.id==='nform'){const n={id:'n'+Date.now().toString(36),p:p.id,d:$('#nd').value||today(),brand:$('#nb').value.trim(),item:$('#ni').value.trim(),cat:$('#nc').value,size:sizeWL('#ns','#nsl'),fit:$('#nf').value,txt:$('#nt').value.trim()};
-    const file=$('#nimg')?.files?.[0];
+    const rs=$('#nrs').value;if(rs){n.rs=rs;n.ret=$('#nrr').value;if(rs==='open')n.rd=$('#nrd').value||addDays(n.d,30);}
+    const file=$('#nimg')?.files?.[0]||scanBlob;scanBlob=null;
     if(file&&assets){const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Foto uploaden…';
       shrink(file).then(b=>assets.upload(b)).then(r=>{n.img=r.url||('/_blob/'+r.id);}).catch(()=>{n.txt=(n.txt?n.txt+' ':'')+'(foto niet opgeslagen)';}).finally(()=>{S.notes.push(n);touch();render();});}
     else{S.notes.push(n);touch();render();}return;}
+  if(e.target.id==='bnform'){const v=$('#bnb').value.trim();if(v){const k=bk(v);S.bnotes[k]={n:v,...(S.bnotes[k]||{})};touch();render();}return;}
   if(e.target.id==='kform'){S.closet.push({id:'k'+Date.now().toString(36),p:p.id,item:$('#ki').value.trim(),brand:$('#kb').value.trim(),size:sizeWL('#ks','#ksl'),cat:$('#kcat').value,season:$('#kse').value,status:$('#kst').value,cond:$('#kc').value});touch();render();return;}
   if(e.target.id==='rform'){const nv=id=>{const x=parseFloat($(id).value);return isNaN(x)?null:x;};S.refs.push({id:'r'+Date.now().toString(36),p:p.id,name:$('#rn').value.trim(),brand:$('#rb').value.trim(),size:$('#rs').value.trim(),cat:$('#rc').value,borst:nv('#rbo'),taille:nv('#rta'),lengte:nv('#rle'),mouw:nv('#rmo'),binnennaad:nv('#rbi')});touch();render();return;}
 });
 document.addEventListener('change',e=>{
-  if(e.target.id==='bkfile'&&e.target.files[0]){e.target.files[0].text().then(t=>{$('#bkin').value=t;$('#bkmsg').textContent='Bestand geladen. Tik op Terugzetten om de huidige gegevens te vervangen.';});return;}
+  if(e.target.id==='scanin'&&e.target.files[0]){doScan(e.target.files[0]);return;}
+  if(e.target.id==='nrs'){document.querySelectorAll('.retf').forEach(x=>x.hidden=!e.target.value);const r=$('#nrr');if(r&&e.target.value&&$('#nf').value!=='goed')r.value=$('#nf').value==='klein'?'te klein':'te groot';return;}
+  if(e.target.id==='bkfile'&&e.target.files[0]){e.target.files[0].text().then(t=>{$('#bkin').value=t;$('#bkmsg').textContent='Bestand geladen. Tik op Samenvoegen (aanbevolen) of Vervangen.';});return;}
   const p=P();const t=e.target;
   if(t.id==='pname'){p.name=t.value.trim()||p.name;touch();head();}
   else if(t.id==='ptype'){p.type=t.value;touch();render();}
@@ -943,6 +1291,11 @@ document.addEventListener('change',e=>{
   else if(t.id==='nc'){toggleWL('#nc','#nslw','#nsl-lab','#ns');}
   else if(t.id==='kcat'){toggleWL('#kcat','#kslw','#ksl-lab','#ks');}
   else if(t.id==='ppref'){p.pref=t.value;touch();}
+  else if(['cvA','cvS','cvB'].includes(t.id)){if(t.id==='cvA')ui.cvS=0;ui[t.id]=t.value;ui.cvOpen=true;saveUi();render();}
+  else if(['scA','scS','scB'].includes(t.id)){if(t.id==='scA')ui.scS=null;ui[t.id]=t.value;ui.scOpen=true;saveUi();render();}
+  else if(t.id==='ptm'||t.id==='ptu'){ui[t.id]=t.value;saveUi();if($('#pres').innerHTML)runPaste();}
+  else if(t.dataset.bnf!=null){const k=t.dataset.bnf;S.bnotes[k]={...(S.bnotes[k]||{}),fit:t.value};touch();}
+  else if(t.dataset.bnt!=null){const k=t.dataset.bnt;S.bnotes[k]={...(S.bnotes[k]||{}),txt:t.value.trim()};touch();}
   else if(t.dataset.cst!=null){const it=S.closet.find(x=>x.id===t.dataset.cst);if(it){it.status=t.value;touch();render();}}
   else if(t.id==='pcolor'){p.color=t.value;touch();head();}
   else if(t.dataset.kk!=null){p.known[+t.dataset.kk].k=t.value;touch();}
@@ -950,12 +1303,17 @@ document.addEventListener('change',e=>{
   else if(t.dataset.kv!=null){p.known[+t.dataset.kv].v=t.value;touch();}
 });
 document.addEventListener('input',e=>{if(['cw','cwt','ctw','cl','clen','cmo'].includes(e.target.id))runCheck();
+  if(e.target.id==='ptab')ui.ptab=e.target.value;
+  if(e.target.id==='wq'){const v=e.target.value.trim();const hit=allBrands().find(b=>b.toLowerCase()===v.toLowerCase());const nv=hit||(v?ui.wb:'');if(nv!==ui.wb&&(hit||!v)){ui.wb=nv;saveUi();render();const n=$('#wq');if(n){n.focus();const L=n.value.length;try{n.setSelectionRange(L,L);}catch(x){}}}}
   if(e.target.id==='bq'){ui.q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#bq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}}});
+document.addEventListener('toggle',e=>{const t=e.target;if(t.id==='bkcard')ui.bkOpen=t.open;else if(t.id==='cvbox')ui.cvOpen=t.open;else if(t.id==='scbox')ui.scOpen=t.open;},true);
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.find(x=>x[0]===v)&&v!==ui.view){ui.view=v;render();}});
 
 render();
 /* stil zoeken naar updates bij opstarten (apk) */
 try{const last=+localStorage.getItem('maatkaart-updchk')||0;if(isNative()&&Date.now()-last>432e5){localStorage.setItem('maatkaart-updchk',String(Date.now()));checkUpdate().then(u=>{if(u.newer&&ui.view==='overzicht')render();}).catch(()=>{});}}catch(e){}
+/* meldingen en back-up bij opstarten (apk) */
+setTimeout(()=>{schedNotif();const i=bkInfo();if(isNative()&&(!i.auto||Date.now()-i.auto>864e5))autoBackup();},1500);
 /* PWA: service worker + installknop */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;const b=$('#installbtn');if(b)b.hidden=false;});
