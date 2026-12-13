@@ -14,5 +14,10 @@ test('maattabel met biceps en torso',async()=>{const A=load();A.who('ma');A.go('
   A.$('#ptab').value='Size Chest Biceps Length\nS 50 16 66\nM 53 17 68\nL 56 18.5 70';A.set('#ptm','garment');A.click('#ptgo');ok(/bovenarm/.test(A.$('#pres').textContent)&&/plat gemeten/.test(A.$('#pres').textContent),'biceps niet gelezen: '+A.$('#pres').textContent.slice(0,200));});
 test('meetblad: één pagina met genummerde vakjes en uitleg',async()=>{const A=load();const h=A.w.MK.printSheet('d',null);
   ok((h.match(/class="pg"/g)||[]).length===1,'meer dan één pagina');ok(/<circle[^>]*fill="#f5c518"/.test(h),'geen genummerde bolletjes');
-  const n=(h.match(/<li><b>\d+\./g)||[]).length;ok(n===23,'uitleg voor '+n+' maten in plaats van 23');ok(/Torso-omtrek/.test(h)&&/Lage taille/.test(h),'nieuwe maten niet op het meetblad');});
+  const n=(h.match(/<li><span class="nr">\d+<\/span>/g)||[]).length;ok(n===23,'uitleg voor '+n+' maten in plaats van 23');ok(/Torso-omtrek/.test(h)&&/Lage taille/.test(h),'nieuwe maten niet op het meetblad');
+  const z=A.w.MK.printSheet('h',null,'zonder');ok((z.match(/class="pg"/g)||[]).length===1&&!/<li>/.test(z),'zonder uitleg bevat toch uitleg');
+  const ap=A.w.MK.printSheet('m',null,'apart');ok((ap.match(/class="pg"/g)||[]).length===2&&/Zo meet je/.test(ap)&&/class="how lg"/.test(ap),'apart: geen tweede blad met uitleg');
+  const big=+((z.match(/scale\(([\d.]+)\)/)||[])[1]);const small=+((h.match(/scale\(([\d.]+)\)/)||[])[1]);ok(big>small*1.3,'silhouet zonder uitleg niet groter ('+big+' / '+small+')');
+  let html=null;A.w.open=()=>{const o={document:{open(){},write(x){html=x;},close(){}},focus(){},print(){}};return o;};
+  A.who('pa');A.go('meten');ok(A.$$('[data-sm]').length===3,'drie keuzes ontbreken');A.click('[data-sm="apart"]');ok(html&&(html.match(/class="pg"/g)||[]).length===2&&/Papa/.test(html),'keuze apart opent niet het juiste blad');});
 };

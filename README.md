@@ -14,7 +14,7 @@ Installeerbare webapp (PWA) om de kledingmaten van het gezin bij te houden en pe
 
 ## Meetbladen
 
-`invulblad-h.pdf`, `invulblad-d.pdf` en `invulblad-m.pdf` zijn afdrukbare A4-meetbladen (man, vrouw, meisje). Ze komen uit `MK.printSheet()` in de app; maak ze opnieuw als het silhouet of de meetvelden veranderen.
+`invulblad-{h,d,m}-{met,zonder,apart}.pdf` zijn afdrukbare A4-meetbladen (man, vrouw, meisje; met uitleg op het blad, zonder uitleg, of uitleg op een apart blad). Ze komen uit `MK.printSheet()` in de app; maak ze opnieuw als het silhouet of de meetvelden veranderen.
 
 ## Android-app (APK)
 
