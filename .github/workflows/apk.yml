@@ -33,7 +33,9 @@ jobs:
       - name: Webbestanden klaarzetten
         run: |
           mkdir -p www
-          echo "APP_VER=$(grep -o 'maatkaart-v[0-9.]*' sw.js | head -1 | sed 's/maatkaart-v//')" >> "$GITHUB_ENV"
+          # APP_VER hier zelf berekenen: via GITHUB_ENV is hij pas in de volgende stappen beschikbaar
+          APP_VER=$(grep -o 'maatkaart-v[0-9.]*' sw.js | head -1 | sed 's/maatkaart-v//')
+          echo "APP_VER=$APP_VER" >> "$GITHUB_ENV"
           cp index.html manifest.webmanifest icon-*.png www/
           # In de apk is een service worker niet nodig: de bestanden zitten al in de app.
           echo "// uitgeschakeld in de apk" > www/sw.js
