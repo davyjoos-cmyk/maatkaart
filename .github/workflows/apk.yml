@@ -37,6 +37,8 @@ jobs:
           cp index.html manifest.webmanifest icon-*.png www/
           # In de apk is een service worker niet nodig: de bestanden zitten al in de app.
           echo "// uitgeschakeld in de apk" > www/sw.js
+          # Versienummer en datum in de app zetten (voor de updateknop)
+          sed -i "s|__BUILD__|${APP_VER}.${{ github.run_number }} ($(date +%d/%m/%Y))|" www/index.html
 
       - name: Capacitor installeren
         run: |
