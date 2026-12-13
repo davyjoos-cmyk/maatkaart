@@ -38,7 +38,7 @@ jobs:
           # In de apk is een service worker niet nodig: de bestanden zitten al in de app.
           echo "// uitgeschakeld in de apk" > www/sw.js
           # Versienummer en datum in de app zetten (voor de updateknop)
-          sed -i "s|__BUILD__|${APP_VER}.${{ github.run_number }} ($(date +%d/%m/%Y))|" www/index.html
+          sed -i "s|__BUILD__|${APP_VER}.${{ github.run_number }} ($(date +%d/%m/%Y))|; s|__VERNAME__|${APP_VER}.${{ github.run_number }}|" www/index.html
 
       - name: Capacitor installeren
         run: |
@@ -54,6 +54,7 @@ jobs:
           JSON
           npx cap add android
           npx cap sync android
+          python3 android-extra/patch_android.py
 
       - name: Versie, iconen en vaste sleutel
         run: |
@@ -82,4 +83,4 @@ jobs:
           TAG="v$APP_VER"
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Maatkaart $APP_VER" --notes "Installeerbare apk, automatisch gebouwd. Installeer hem over de vorige versie heen; je gegevens blijven staan." --target "$GITHUB_SHA"
           gh release upload "$TAG" maatkaart.apk --clobber
-          gh release edit "$TAG" --latest
+          gh release edit "$TAG" --latest --title "Maatkaart ${APP_VER}.${{ github.run_number }}" --notes "Versie ${APP_VER}.${{ github.run_number }}, gebouwd op $(date +%d/%m/%Y). Installeer via de knop Zoek update in de app, of download maatkaart.apk en installeer over de vorige versie heen; je gegevens blijven staan." 

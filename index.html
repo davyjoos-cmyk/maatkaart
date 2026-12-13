@@ -100,7 +100,16 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const copyText=(t)=>{try{if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);}catch(e){}return Promise.reject(new Error('no clipboard'));};
-const BUILD='__BUILD__';const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const BUILD='__BUILD__';const VERNAME='__VERNAME__';const API='https://api.github.com/repos/davyjoos-cmyk/maatkaart/releases/latest';
+const verGt=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0;}return false;};
+let updInfo=null,updListen=false;
+async function checkUpdate(){const r=await fetch(API,{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();const m=String(j.name||'').match(/(\d+(?:\.\d+)+)/);const a=(j.assets||[]).find(x=>/\.apk$/.test(x.name));if(!a)throw new Error('geen apk');updInfo={ver:m?m[1]:'',url:a.browser_download_url,newer:m&&!VERNAME.startsWith('__')?verGt(m[1],VERNAME):true};return updInfo;}
+async function installUpdate(box){const U=window.Capacitor.Plugins.AppUpdate;if(!updListen){updListen=true;U.addListener('progress',e=>{const pg=document.getElementById('updpg');if(pg)pg.textContent='Downloaden… '+e.pct+'%';});}
+  box.innerHTML='<p id="updpg">Downloaden… 0%</p>';try{const r=await U.install({url:updInfo.url,current:VERNAME.startsWith('__')?'':VERNAME});
+  if(r.needPermission)box.innerHTML='<p>Sta toe dat de Maatkaart apps mag installeren (in het scherm dat net openging), kom terug en tik opnieuw op Zoek update.</p>';
+  else if(r.installed===false)box.innerHTML='<p>Je hebt al de nieuwste versie ('+esc(r.version)+').</p>';
+  else box.innerHTML='<p>Kies <b>Bijwerken</b> in het venster van Android. Je gegevens blijven staan.</p>';}catch(e){box.innerHTML='<p>Downloaden lukte niet ('+esc(e.message||e)+'). Probeer later opnieuw.</p>';}}
+const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const REL='https://github.com/davyjoos-cmyk/maatkaart/releases';
 const today=()=>new Date().toISOString().slice(0,10);
 const r1=x=>Math.round(x*10)/10;
@@ -457,7 +466,7 @@ function vOverzicht(){
     return `<article class="card" style="border-top:5px solid ${esc(p.color)}"><h2>${esc(p.name)}</h2><div class="muted small">${esc(TYPE[p.type])}${a!=null?` · ${a} jaar`:''}${m.lengte?` · ${m.lengte} cm`:''}${last?` · gemeten ${fmtD(last)}`:''}</div>
     ${ks.length?`<dl class="kv">${ks.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:`<p class="muted">Nog geen afmetingen. <button class="link" data-goto="meten" data-pid2="${esc(p.id)}">Nu invullen</button></p>`}
     ${growWarn(p)}${remind(p)}</article>`;}).join('');
-  return `<section class="band" style="padding-bottom:0"><button type="button" id="installbtn" hidden>Installeer als app</button></section>${S.first?`<section class="band" style="padding-bottom:0"><div class="alert"><b>Welkom!</b> Heb je een back-upbestand (bv. maatkaart-backup-gezin.json)? Open onderaan "Back-up maken of terugzetten", kies het bestand en tik twee keer op Terugzetten. Anders begin je gewoon bij Afmetingen.</div></section>`:''}<section class="band"><h2>Wie is hoe groot</h2><div class="tapefig"><svg id="tape" role="img" aria-label="Meetlint met de lengte van elk gezinslid"></svg></div></section>
+  return `<section class="band" style="padding-bottom:0"><button type="button" id="installbtn" hidden>Installeer als app</button>${updInfo&&updInfo.newer?`<div class="alert">Nieuwe versie <b>${esc(updInfo.ver)}</b> van de app beschikbaar. <button class="link" data-gotoupd="1">Bijwerken</button></div>`:''}</section>${S.first?`<section class="band" style="padding-bottom:0"><div class="alert"><b>Welkom!</b> Heb je een back-upbestand (bv. maatkaart-backup-gezin.json)? Open onderaan "Back-up maken of terugzetten", kies het bestand en tik twee keer op Terugzetten. Anders begin je gewoon bij Afmetingen.</div></section>`:''}<section class="band"><h2>Wie is hoe groot</h2><div class="tapefig"><svg id="tape" role="img" aria-label="Meetlint met de lengte van elk gezinslid"></svg></div></section>
   <section class="band" style="padding-top:0"><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><h2>Maten in één oogopslag</h2><button class="ghost" id="copyAll">Kopieer als tekst</button></div>
   <p class="muted small" style="margin-top:0">Handig in de winkel of om door te sturen als cadeaulijstje.</p><div class="grid">${cards}</div><p id="copied" class="small muted" aria-live="polite"></p></section>
   <section class="band" style="padding-top:0"><details class="card"><summary>Back-up maken of terugzetten</summary><p class="small muted">Kopieer alle gegevens als tekst en bewaar die bv. in een notitie of mail. Terugzetten: plak de tekst hieronder.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="bkshare">Deel back-up (bv. naar Nancy)</button><button type="button" class="ghost" id="bkdl">Download back-up</button><button type="button" class="ghost" id="bkcopy">Kopieer als tekst</button></p><p class="small muted">Foto's van maatlabels blijven op dit toestel en zitten niet in de back-up.</p><label for="bkfile">Back-up uit bestand terugzetten</label><input id="bkfile" type="file" accept=".json,application/json" style="margin-bottom:12px"><label for="bkin">Back-up terugzetten</label><textarea id="bkin" rows="4" placeholder="Plak hier een back-up"></textarea><p><button type="button" id="bkload">Terugzetten</button> <span id="bkmsg" class="small muted" aria-live="polite"></span></p></details>
@@ -758,8 +767,14 @@ document.addEventListener('click',e=>{
   if(d.fav){const i=S.fav.indexOf(d.fav);if(i<0)S.fav.push(d.fav);else S.fav.splice(i,1);touch();render();return;}
   if(d.wdel){S.wish=S.wish.filter(w=>w.id!==d.wdel);touch();render();return;}
   if(b.id==='wcopy'){const txt=`Verlanglijst ${p.name}\n`+S.wish.filter(w=>w.p===p.id).map(w=>{const sz=suggestFor(p,w.brand,w.cat);return `- ${w.item}${w.brand?' ('+w.brand+')':''}${sz?' – maat '+sz:''}${w.link?' '+w.link:''}`;}).join('\n');copyText(txt).then(()=>{$('#wmsg').textContent='Gekopieerd.';},()=>{$('#wmsg').textContent='Kopiëren lukte niet.';});return;}
+  if(d.gotoupd){const u=$('#updbtn');if(u){u.scrollIntoView({behavior:'smooth',block:'center'});u.click();}return;}
   if(b.id==='updbtn'){const box=$('#updbox');
-    if(isNative()){box.innerHTML=`<p>Tik hieronder om de nieuwste versie te downloaden. Open daarna het bestand <b>maatkaart.apk</b> en kies <b>Bijwerken</b>; je gegevens blijven staan. Je moet in Chrome aangemeld zijn bij GitHub.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${REL}/latest/download/maatkaart.apk">Download nieuwste versie</a><a href="${REL}/latest">Wat is er nieuw?</a></p><p class="muted">Tip: maak eerst een back-up voor de zekerheid.</p>`;return;}
+    if(isNative()){const fallback=()=>{box.innerHTML=`<p>Automatisch zoeken lukt niet. Download de nieuwste versie via Chrome en open daarna <b>maatkaart.apk</b>; je gegevens blijven staan.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${REL}/latest/download/maatkaart.apk">Download nieuwste versie</a><a href="${REL}/latest">Wat is er nieuw?</a></p>`;};
+      if(b.dataset.go&&updInfo){installUpdate(box);return;}
+      box.textContent='Zoeken naar een nieuwe versie…';
+      checkUpdate().then(u=>{if(!u.newer){box.innerHTML=`<p>Je hebt de nieuwste versie${u.ver?' ('+esc(u.ver)+')':''}.</p>`;return;}
+        if(!(window.Capacitor.Plugins&&window.Capacitor.Plugins.AppUpdate)){fallback();return;}
+        box.innerHTML=`<p>Nieuwe versie <b>${esc(u.ver)}</b> beschikbaar.</p><p><button type="button" id="updbtn" data-go="1">Nu installeren</button></p>`;}).catch(fallback);return;}
     box.textContent='Bezig met zoeken…';
     const done=()=>{box.textContent='Nieuwste versie geladen.';setTimeout(()=>location.reload(),600);};
     if('serviceWorker' in navigator){navigator.serviceWorker.getRegistration().then(r=>r?r.update():null).then(done,done);}else done();
@@ -810,6 +825,8 @@ document.addEventListener('input',e=>{if(['cw','cwt','ctw','cl','clen','cmo'].in
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.find(x=>x[0]===v)&&v!==ui.view){ui.view=v;render();}});
 
 render();
+/* stil zoeken naar updates bij opstarten (apk) */
+try{const last=+localStorage.getItem('maatkaart-updchk')||0;if(isNative()&&Date.now()-last>432e5){localStorage.setItem('maatkaart-updchk',String(Date.now()));checkUpdate().then(u=>{if(u.newer&&ui.view==='overzicht')render();}).catch(()=>{});}}catch(e){}
 /* PWA: service worker + installknop */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;const b=$('#installbtn');if(b)b.hidden=false;});
