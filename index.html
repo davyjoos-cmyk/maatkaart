@@ -566,7 +566,7 @@ function vMeten(){
   const hist=[...p.hist].sort((a,b)=>a.d<b.d?1:-1);const cols=rel.filter(f=>p.hist.some(h=>h.m[f[0]]!=null));
   return `<section class="band"><div class="split"><div>
   ${vImport()}<h2>Afmetingen van ${esc(p.name)}</h2>${lastDiffBox(p)}<p class="muted small" style="margin-top:0">Vul in wat je kent; lege velden mogen. ${ui.mmode==='lijst'?'Tik op ⓘ voor hoe je juist meet.':'Tik op een vakje: de meetlijn licht op en je ziet hoe je meet.'} De laatste waarden staan al ingevuld.</p>
-  <details class="card" style="margin:0 0 10px;padding:10px 14px"><summary>Meetblad afdrukken (A4)</summary><p class="small muted" style="margin:6px 0">Bovenaan staat de naam van ${esc(p.name)}. Kies of de vakjes leeg zijn of de laatst gemeten maten bevatten:</p><div class="chips" role="group" aria-label="Vakjes" style="margin:0 0 6px"><button type="button" class="chip" data-sfill="0" aria-pressed="${!ui.sfill}">Leeg, om met pen in te vullen</button><button type="button" class="chip" data-sfill="1" aria-pressed="${!!ui.sfill}">Met de maten van ${esc(p.name)}</button></div><p class="small muted" style="margin:6px 0">En hoe de uitleg bij de genummerde vakjes erbij komt:</p><div class="chips" role="group" aria-label="Uitleg" style="margin:0">${Object.keys(SHEETM).map(k=>`<button type="button" class="chip" data-smode="${k}" aria-pressed="${(ui.smode||'met')===k}">${({met:'Met uitleg op hetzelfde blad',zonder:'Zonder uitleg',apart:'Uitleg op een apart blad'})[k]}</button>`).join('')}</div><p style="margin:10px 0 0"><button type="button" id="sheetgo" data-sheet="${esc(p.type)}">🖨 Afdrukken</button></p><span id="sheetmsg" class="small muted" aria-live="polite"></span></details>
+  <details class="card" style="margin:0 0 10px;padding:10px 14px"><summary>Meetblad afdrukken (A4)</summary><p class="small muted" style="margin:6px 0">Bovenaan staat de naam van ${esc(p.name)}. Kies of de vakjes leeg zijn of de laatst gemeten maten bevatten:</p><div class="chips" role="group" aria-label="Vakjes" style="margin:0 0 6px"><button type="button" class="chip" data-sfill="0" aria-pressed="${!ui.sfill}">Leeg, om met pen in te vullen</button><button type="button" class="chip" data-sfill="1" aria-pressed="${!!ui.sfill}">Met de maten van ${esc(p.name)}</button></div><p class="small muted" style="margin:6px 0">En hoe de uitleg bij de genummerde vakjes erbij komt:</p><div class="chips" role="group" aria-label="Uitleg" style="margin:0">${Object.keys(SHEETM).map(k=>`<button type="button" class="chip" data-smode="${k}" aria-pressed="${(ui.smode||'met')===k}">${({met:'Met uitleg op hetzelfde blad',zonder:'Zonder uitleg',apart:'Uitleg op een apart blad'})[k]}</button>`).join('')}</div><p style="margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="sheetgo" data-sheet="${esc(p.type)}">🖨 Afdrukken</button><button type="button" class="ghost" id="sheetpdf" data-sheetpdf="${esc(p.type)}">Als pdf delen of bewaren</button></p><span id="sheetmsg" class="small muted" aria-live="polite"></span></details>
   <div class="chips" role="group" aria-label="Weergave"><button type="button" class="chip" data-mmode="sil" aria-pressed="${ui.mmode!=='lijst'}">Invulblad met silhouet</button><button type="button" class="chip" data-mmode="lijst" aria-pressed="${ui.mmode==='lijst'}">Lijst</button></div>
   ${ui.mmode==='lijst'?`  <form id="mform"><div class="inline" style="margin-bottom:12px"><div><label for="mdate">Datum van meting</label><input type="date" id="mdate" value="${today()}"></div></div>
   ${dblChip()}<div class="fields">${rel.map(([k,l,u,how])=>`<div class="field" id="f-${k}"><label for="in-${k}">${esc(l)} <button type="button" class="link" data-how="${k}" aria-label="Uitleg ${esc(l)}">ⓘ</button></label><div class="row"><input id="in-${k}" data-in="${k}" name="${k}" type="number" inputmode="decimal" step="0.1" min="0" ${ui.dbl?`aria-label="${esc(l)}, meting 1" placeholder="${m[k]!=null?fc(m[k]):'1e'}"`:`value="${m[k]??''}"`}>${ui.dbl?`<input id="in2-${k}" data-in2="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(l)}, meting 2" placeholder="2e">`:''}<span class="unit">${u}</span></div><p class="how">${esc(how)}${d[k]?` Laatst: ${fmtD(d[k])}.`:''}</p></div>`).join('')}</div>
@@ -1272,13 +1272,64 @@ function printSheet(t,q,mode='met',fill=false){const W0=190,PH=271,HD=17;const k
   .lg{border:0;padding-top:5mm}.lg ol{columns:2;column-gap:8mm;font-size:${fa?fa.pt:11}pt;line-height:1.45;column-fill:balance}.lg li{margin:0 0 4.2mm;padding-left:8mm}.lg .nr{position:absolute;left:0;top:.3mm;width:6mm;height:6mm;line-height:5.6mm;font-size:9pt}
   .tip{font-size:7.8pt;color:#444;margin:1.5mm 0 0}.lg .tip{font-size:10pt;margin-top:auto;background:#fdf4cf;padding:3mm 4mm;border-radius:2mm}
   @media screen{body{background:#eee}.pg{background:#fff;width:210mm;margin:8mm auto;padding:10mm;height:297mm}}</style></head><body>${p1}${p2}<script>(function(){document.querySelectorAll('.how').forEach(function(h){var ol=h.querySelector('ol');if(!ol)return;var lg=h.classList.contains('lg');var f=lg?13:9;ol.style.fontSize=f+'pt';while(f>(lg?8:5.8)&&h.scrollHeight>h.clientHeight-2){f-=0.25;ol.style.fontSize=f+'pt';}});})();<\/script></body></html>`;}
+/* ---------- meetblad als pdf, volledig in de app getekend (werkt ook zonder afdrukvenster) ---------- */
+const SHEET_TIP='Meet met een soepel lint op de blote huid of over dun ondergoed. Sta recht en ontspannen, adem normaal en trek het lint niet strak. Laat iemand anders meten als dat kan; twijfel je, meet twee keer en neem het gemiddelde. Tik de getallen daarna over in de Maatkaart (Afmetingen › Invulblad met silhouet).';
+function svgImg(svg,w,h){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('Silhouet tekenen lukte niet'));im.width=w;im.height=h;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});}
+async function sheetCanvases(t,q,mode,fill){const DPI=150,PX=DPI/25.4,W=Math.round(210*PX),H=Math.round(297*PX),M=10*PX;const P2=v=>v*DPI/72;
+  const FF='Arial, Helvetica, sans-serif';const F=(b,sz)=>`${b?'bold ':''}${P2(sz).toFixed(1)}px ${FF}`;
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');if(!x)throw new Error('Tekenen kan hier niet');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#1d1b16';return[c,x];};
+  const lds=q?Object.values(latest(q).d):[];const lastD=lds.length?lds.sort().slice(-1)[0]:'';
+  const head=(x,title,sub)=>{x.fillStyle='#1d1b16';x.textAlign='left';x.font=F(1,20);x.fillText(title,M,M+P2(20));x.font=F(0,10.5);x.fillText(sub,M,M+P2(20)+P2(15));
+    x.textAlign='right';x.font=F(0,10.5);const R=q?(fill?[`Laatste meting: ${lastD?fmtD(lastD):'–'}`,`Afgedrukt: ${fmtD(today())}`]:['Datum: ______________']):['Naam: ______________','Datum: ______________'];R.forEach((r,i)=>x.fillText(r,W-M,M+P2(12)+i*P2(17)));x.textAlign='left';
+    x.fillStyle='#f5c518';x.fillRect(M,M+16*PX,W-2*M,0.9*PX);x.fillStyle='#1d1b16';};
+  /* tekst met woordafbreking; geeft hoogte terug of tekent */
+  const ks=FIELDS.filter(f=>f[4].includes(t));const B0=silBody(t);const order=[];
+  const PH=271,HD=17;const nSide=Math.max(...['L','R'].map(sd=>silSpots(t,B0).filter(([k,sd2])=>sd2===sd&&ks.some(f=>f[0]===k)).length));
+  const figH=mode==='met'?Math.min(PH-HD-62,Math.max(PH-HD-100,11.4*(nSide-1)+20)):PH-HD-12;const S0=sheetSvg(t,q,190,figH,fill);
+  const short=x=>x.split(/(?<=\.)\s/)[0];
+  const items=S0.order.map(k=>{const f=FIELDS.find(z=>z[0]===k);return{n:S0.num[k],b:f[1],r:` (${f[2]}): ${mode==='met'?short(f[3]):f[3]}`};});
+  function legend(x,x0,y0,w,h,cols,maxPt,minPt,lh,gap,draw){for(let sz=maxPt;sz>=minPt;sz-=0.25){const fs=P2(sz),L=fs*lh,ind=fs*1.7,cw=(w-(cols-1)*5*PX)/cols;
+      const lay=items.map(it=>{const words=[[it.b,1],...it.r.trim().split(/\s+/).map(z=>[z,0])];const lines=[[]];let cx=ind;for(const [wd,b] of words){x.font=F(b,sz);const ww=x.measureText(wd+' ').width;if(cx+ww>cw&&lines[lines.length-1].length){lines.push([]);cx=ind;}lines[lines.length-1].push([wd,b,cx]);cx+=ww;}return{it,lines,h:lines.length*L+gap*PX};});
+      let col=0,yy=0,ok=true;const pos=[];for(const l of lay){if(yy+l.h>h){col++;yy=0;}if(col>=cols){ok=false;break;}pos.push([l,x0+col*(cw+5*PX),y0+yy]);yy+=l.h;}
+      if(!ok)continue;if(draw)for(const [l,px,py] of pos){const fs2=fs;x.fillStyle='#f5c518';x.beginPath();x.arc(px+fs2*0.6,py+fs2*0.65,fs2*0.62,0,7);x.fill();x.strokeStyle='#1d1b16';x.lineWidth=1;x.stroke();x.fillStyle='#1d1b16';x.font=F(1,sz*0.8);x.textAlign='center';x.fillText(String(l.it.n),px+fs2*0.6,py+fs2*0.95);x.textAlign='left';
+        l.lines.forEach((ln,i)=>{for(const [wd,b,cx] of ln){x.font=F(b,sz);x.fillText(wd,px+cx,py+fs2*0.95+i*L);}});}
+      return sz;}return null;}
+  function para(x,txt,x0,y0,w,sz,color){x.font=F(0,sz);x.fillStyle=color||'#444';const words=txt.split(/\s+/);let line='',y=y0;for(const wd of words){const tst=line?line+' '+wd:wd;if(x.measureText(tst).width>w&&line){x.fillText(line,x0,y);line=wd;y+=P2(sz)*1.35;}else line=tst;}if(line)x.fillText(line,x0,y);x.fillStyle='#1d1b16';return y+P2(sz)*1.35;}
+  const title=q?q.name:'Meetblad';const sub=q?`Meetblad · ${TYPE[t]}${fill?' · met de gemeten maten':''}`:TYPE[t];
+  const pages=[];let [c,x]=mk();head(x,title,sub);
+  const svg=S0.svg.replace(/width="190mm" height="([\d.]+)mm"/,(m0,hh)=>`width="${Math.round(190*PX)}" height="${Math.round(+hh*PX)}"`);
+  const im=await svgImg(svg,Math.round(190*PX),Math.round(figH*PX));x.drawImage(im,M,M+19*PX,190*PX,figH*PX);
+  const yL=M+19*PX+figH*PX+3*PX;
+  if(mode==='met'){x.fillStyle='#ccc';x.fillRect(M,yL,W-2*M,1);x.fillStyle='#1d1b16';x.font=F(1,10.5);x.fillText('Zo meet je (de nummers horen bij de vakjes; uitgebreide uitleg: kies "uitleg op een apart blad")',M,yL+P2(13));
+    const avail=H-M-yL-P2(13)-P2(18);legend(x,M,yL+P2(18),W-2*M,avail,3,9,5.5,1.22,1.1,true);para(x,'Soepel lint op de huid, niet strak trekken. Twijfel je? Meet twee keer en neem het gemiddelde.',M,H-M-2*PX,W-2*M,8);}
+  else para(x,mode==='apart'?'De uitleg bij elk nummer staat op het tweede blad.':SHEET_TIP,M,H-M-P2(8)*1.35*(mode==='apart'?0:2),W-2*M,8);
+  pages.push(c);
+  if(mode==='apart'){[c,x]=mk();head(x,q?`Zo meet je · ${q.name}`:'Zo meet je',`${TYPE[t]} · de nummers horen bij de vakjes op het meetblad`);
+    const tipH=P2(10)*1.35*3+8*PX;legend(x,M,M+22*PX,W-2*M,H-2*M-22*PX-tipH,2,13,8,1.45,4.2,true);
+    x.fillStyle='#fdf4cf';x.fillRect(M,H-M-tipH,W-2*M,tipH);para(x,SHEET_TIP,M+4*PX,H-M-tipH+4*PX+P2(10),W-2*M-8*PX,10,'#333');pages.push(c);}
+  return pages;}
+function b64Bytes(b){const s0=atob(b);const u=new Uint8Array(s0.length);for(let i=0;i<s0.length;i++)u[i]=s0.charCodeAt(i);return u;}
+function jpegPdf(cs){const enc=new TextEncoder();const parts=[];let off=0;const offs=[];const push=v=>{const u=typeof v==='string'?enc.encode(v):v;parts.push(u);off+=u.length;};
+  const obj=(id,fn)=>{offs[id]=off;push(`${id} 0 obj\n`);fn();push('\nendobj\n');};const n=cs.length,N=3+3*n;push('%PDF-1.4\n');
+  obj(1,()=>push('<< /Type /Catalog /Pages 2 0 R >>'));obj(2,()=>push(`<< /Type /Pages /Kids [${cs.map((_,i)=>`${3+3*i} 0 R`).join(' ')}] /Count ${n} >>`));
+  cs.forEach((c,i)=>{const jpg=b64Bytes(c.toDataURL('image/jpeg',0.9).split(',')[1]);const p=3+3*i;const st=`q 595.28 0 0 841.89 0 0 cm /Im${i} Do Q`;
+    obj(p,()=>push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im${i} ${p+2} 0 R >> >> /Contents ${p+1} 0 R >>`));
+    obj(p+1,()=>push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`));
+    obj(p+2,()=>{push(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);push(jpg);push('\nendstream');});});
+  const xr=off;push(`xref\n0 ${N}\n0000000000 65535 f \n`);for(let i=1;i<N;i++)push(String(offs[i]).padStart(10,'0')+' 00000 n \n');push(`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(parts,{type:'application/pdf'});}
+async function sheetPdf(t,q,mode,fill){return jpegPdf(await sheetCanvases(t,q,mode,fill));}
+async function shareSheetPdf(t,q,mode,fill,msgEl){try{if(msgEl)msgEl.textContent='Pdf maken…';const b=await sheetPdf(t,q,mode,fill);const nm=`meetblad-${(q?q.name:TYPE[t]).toLowerCase().replace(/[^a-z0-9]+/g,'-')}.pdf`;
+  const m=await shareBlob(b,nm,'Meetblad');if(msgEl)msgEl.textContent=m?(isNative()?'Kies in het deelvenster een app om af te drukken of te bewaren (bv. Bestanden, Drive of je printer-app).':m):'';}catch(e){if(msgEl)msgEl.textContent='Pdf maken lukte niet: '+(e.message||e);}}
+
 const SHEETM={met:'met uitleg',zonder:'zonder uitleg',apart:'uitleg apart'};
 async function openSheet(t,q,msgEl,mode='met',fill=false){if(isNative()){const PR=window.Capacitor.Plugins&&window.Capacitor.Plugins.Print;
-  if(PR){const to=setTimeout(()=>{if(msgEl)msgEl.textContent='Er verschijnt geen afdrukvenster. Probeer nog eens, of zet de app volledig af en weer aan.';},10000);try{await PR.print({html:printSheet(t,q,mode,fill),name:`Meetblad ${q?q.name:TYPE[t]}`});clearTimeout(to);if(msgEl)msgEl.textContent='Kies in het venster een printer of "Opslaan als pdf".';}catch(e){clearTimeout(to);if(msgEl)msgEl.textContent='Afdrukken lukte niet: '+(e.message||e);}return;}
-  try{const r=await fetch(`invulblad-${t}-${mode}.pdf`);if(!r.ok)throw new Error('HTTP '+r.status);const m=await shareBlob(await r.blob(),`meetblad-${({h:'man',d:'vrouw',m:'meisje'})[t]}-${mode}.pdf`,'Meetblad');if(msgEl)msgEl.textContent=m||'';}catch(e){if(msgEl)msgEl.textContent='Meetblad openen lukte niet: '+(e.message||e);}return;}
+  if(PR){const r=await Promise.race([PR.print({html:printSheet(t,q,mode,fill),name:`Meetblad ${q?q.name:TYPE[t]}`}).then(()=>'ok',e=>'fout: '+((e&&e.message)||e)),new Promise(res=>setTimeout(()=>res('tijd'),7000))]);
+    if(r==='ok'){if(msgEl)msgEl.textContent='Kies in het venster een printer of "Opslaan als pdf".';return;}}
+  await shareSheetPdf(t,q,mode,fill,msgEl);return;}
   const w=window.open('','_blank');if(!w){if(msgEl)msgEl.innerHTML=`Je browser blokkeert nieuwe vensters. <a href="invulblad-${t}-${mode}.pdf" download>Download de pdf</a>.`;return;}
   w.document.open();w.document.write(printSheet(t,q,mode,fill));w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);}
-window.MK={printSheet,parseLabel,parseTable,mergeS,parseImport,impNum,checkVals:(...a)=>checkVals(...a),notifPlan};
+window.MK={sheetPdf,printSheet,parseLabel,parseTable,mergeS,parseImport,impNum,checkVals:(...a)=>checkVals(...a),notifPlan};
 
 /* ---------- stappenplan ---------- */
 let wz=null;
@@ -1377,6 +1428,7 @@ document.addEventListener('click',e=>{
     const r=mergeS(S,n);S=r.S;normS();if(!S.people.find(q=>q.id===ui.pid))ui.pid=S.people[0].id;ui.bkOpen=true;touch();render();schedNotif();const m=$('#bkmsg');if(m)m.textContent=`Samengevoegd: ${r.st.people} nieuwe personen, ${r.st.hist} nieuwe maten, ${r.st.items} nieuwe aankopen of kledingstukken.`;return;}
   if(d.img){shareImage(d.img==='all'?S.people:[S.people.find(q=>q.id===d.img)],$('#copied'));return;}
   if(d.sheet){const m=$('#sheetmsg');if(m)m.textContent=isNative()?'Afdrukvenster openen…':'';openSheet(d.sheet,p,m,d.sm||ui.smode||'met',!!ui.sfill);return;}
+  if(d.sheetpdf){shareSheetPdf(d.sheetpdf,p,$('#sheetmsg'),ui.smode||'met',!!ui.sfill);return;}
   if(d.smode){ui.smode=d.smode;saveUi();document.querySelectorAll('[data-smode]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.smode===d.smode)));return;}
   if(d.sfill!=null){ui.sfill=d.sfill==='1';saveUi();document.querySelectorAll('[data-sfill]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.sfill===d.sfill)));return;}
   if(b.id==='notifbtn'){if(S.set.notif){S.set.notif=false;touch();const L=LN();if(L)L.getPending().then(pd=>{const ids=(pd.notifications||[]).map(x=>({id:x.id}));if(ids.length)L.cancel({notifications:ids});}).catch(()=>{});render();}else notifOn($('#notifbox'));return;}
