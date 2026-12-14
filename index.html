@@ -373,6 +373,47 @@ const SRC_SHOE=[['Nike schoenen','https://www.nike.com/in/size-fit/mens-footwear
 /* schoenmerken: [EU, UK, US heren, US dames, max. voetlengte cm] */
 const ADI_EU=['36','36⅔','37⅓','38','38⅔','39⅓','40','40⅔','41⅓','42','42⅔','43⅓','44','44⅔','45⅓','46','46⅔','47⅓','48','48⅔','49⅓','50'];
 const ADI_CM=[22.1,22.5,22.9,23.3,23.8,24.2,24.6,25,25.5,25.9,26.3,26.7,27.1,27.6,28,28.4,28.8,29.3,29.7,30.1,30.5,31];
+/* EXTRA MERKEN (december 2026) */
+C('ca_d','C&A (Yessica, Canda, Clockhouse)','d',['boven','onder'],pts([
+ {l:'XS',eu:'34',v:{borst:82,taille:66,heup:90}},{l:'S',eu:'36',v:{borst:86,taille:70,heup:94}},{l:'M',eu:'38',v:{borst:90,taille:74,heup:98}},{l:'M',eu:'40',v:{borst:95,taille:79,heup:103}},{l:'L',eu:'42',v:{borst:100,taille:84,heup:108}},{l:'L',eu:'44',v:{borst:105,taille:89,heup:113}},{l:'XL',eu:'46',v:{borst:110,taille:94,heup:118}},{l:'XL',eu:'48',v:{borst:115,taille:100,heup:123}},{l:'XXL',eu:'50',v:{borst:120,taille:106,heup:128}},{l:'XXL',eu:'52',v:{borst:125,taille:112,heup:133}},{l:'3XL',eu:'54',v:{borst:130,taille:118,heup:138}},{l:'3XL',eu:'56',v:{borst:135,taille:124,heup:143}},{l:'4XL',eu:'58',v:{borst:140,taille:130,heup:148}},{l:'4XL',eu:'60',v:{borst:145,taille:136,heup:153}},{l:'5XL',eu:'62',v:{borst:150,taille:142,heup:158}}]),
+ 'https://www.c-and-a.com/nl/nl/shop/service/producten-voorraad/tabel-met-maten','Officiële tabel van C&A; geldt voor de eigen merken zoals Yessica, Canda, Clockhouse en Here+There. C&A zegt: kies op borstomtrek, niet op taille.');
+C('ca_h','C&A (Angelo Litrico, Canda, Westbury)','h',['boven','onder'],pts([
+ {l:'S',eu:'44',v:{nek:37,borst:90,taille:75}},{l:'S',eu:'46',v:{nek:38,borst:94,taille:79}},{l:'M',eu:'48',v:{nek:39,borst:98,taille:84}},{l:'M',eu:'50',v:{nek:40,borst:102,taille:89}},{l:'L',eu:'52',v:{nek:41,borst:106,taille:93}},{l:'L',eu:'54',v:{nek:42,borst:110,taille:97}},{l:'XL',eu:'56',v:{nek:43,borst:114,taille:102}},{l:'XL',eu:'58',v:{nek:44,borst:118,taille:107}},{l:'XXL',eu:'60',v:{nek:45,borst:123,taille:113}},{l:'XXL',eu:'62',v:{nek:46,borst:128,taille:119}},{l:'3XL',eu:'64',v:{nek:47,borst:133,taille:125}},{l:'3XL',eu:'66',v:{nek:48,borst:138,taille:131}},{l:'4XL',eu:'68',v:{nek:49,borst:143,taille:137}},{l:'4XL',eu:'70',v:{nek:50,borst:148,taille:143}},{l:'5XL',eu:'72',v:{nek:51,borst:153,taille:149}},{l:'5XL',eu:'74',v:{nek:52,borst:158,taille:155}},{l:'6XL',eu:'76',v:{nek:53,borst:163,taille:161}},{l:'6XL',eu:'78',v:{nek:54,borst:168,taille:167}}]),
+ 'https://www.quicksize.fr/nl/marques/c-and-a/','Officiële herentabel van C&A (ook Angelo Litrico, dat C&A intussen niet meer verkoopt, en Canda). Grote maten tot 6XL; de hals is meteen je hemdmaat.');
+C('ca_m','C&A meisjes','m',['boven','onder'],pts([
+ {l:'134',eu:'9 j',v:{lengte:134,borst:69,taille:61.5,heup:73}},{l:'140',eu:'10 j',v:{lengte:140,borst:72,taille:63.5,heup:76.5}},{l:'146',eu:'11 j',v:{lengte:146,borst:75.5,taille:65.5,heup:80}},{l:'152',eu:'12 j',v:{lengte:152,borst:79,taille:67.5,heup:83.5}},{l:'158',eu:'13 j',v:{lengte:158,borst:82,taille:69.5,heup:87}},{l:'164',eu:'14 j',v:{lengte:164,borst:85,taille:71.5,heup:90}},{l:'170',eu:'15 j',v:{lengte:170,borst:87,taille:72.5,heup:93}}]),
+ 'https://www.quicksize.fr/nl/marques/c-and-a/','Binnenbeen volgens C&A: 71,5 cm bij 152, 77 cm bij 164, 80 cm bij 170.');
+C('paprika_d','Paprika','d',['boven','onder'],pts([
+ {l:'42',eu:'0 / XS',v:{borst:104,taille:84,heup:112}},{l:'44',eu:'1 / S',v:{borst:108,taille:88,heup:116}},{l:'46',eu:'2 / M',v:{borst:112,taille:92,heup:120}},{l:'48',eu:'3 / L',v:{borst:116,taille:96,heup:124}},{l:'50',eu:'4 / XL',v:{borst:120,taille:100,heup:128}},{l:'52',eu:'5 / XXL',v:{borst:124,taille:104,heup:132}},{l:'54',eu:'6 / 3XL',v:{borst:128,taille:108,heup:136}}]),
+ 'https://www.paprika-shopping.be/nl/maattabel/content-size-guide_paprika.html','Belgisch merk voor grote maten. Op het label staat de Paprika-maat 0 tot 6; de Europese maat is 42 tot 54 (Franse maat = Europees + 2).');
+C('kiabi_h','Kiabi','h',['boven'],pts([
+ {l:'XS',eu:'40',v:{borst:80,taille:63,heup:76}},{l:'XS',eu:'42',v:{borst:84,taille:67,heup:80}},{l:'S',eu:'44',v:{borst:88,taille:71,heup:84}},{l:'S',eu:'46',v:{borst:92,taille:75,heup:88}},{l:'M',eu:'48',v:{borst:96,taille:79,heup:92}},{l:'M',eu:'50',v:{borst:100,taille:83,heup:96}},{l:'L',eu:'52',v:{borst:104,taille:87,heup:100}},{l:'L',eu:'54',v:{borst:108,taille:91,heup:104}},{l:'XL',eu:'56',v:{borst:112,taille:95,heup:108}},{l:'XL',eu:'58',v:{borst:116,taille:99,heup:112}},{l:'XXL',eu:'60',v:{borst:120,taille:103,heup:116}},{l:'XXL',eu:'62',v:{borst:124,taille:107,heup:120}},{l:'3XL',eu:'64',v:{borst:128,taille:111,heup:124}}]),
+ 'https://www.kiabi.nl/diensten/maatgidsheren.html','Truien, T-shirts en jassen. Kiabi gebruikt Franse maten; grote maten tot 7XL in de collectie grote maten.');
+C('kiabi_m','Kiabi meisjes','m',['boven','onder'],pts([
+ {l:'134',eu:'9 j',v:{lengte:134.5,borst:67,taille:59,heup:73}},{l:'140',eu:'10 j',v:{lengte:140.5,borst:70,taille:61,heup:76}},{l:'152',eu:'12 j',v:{lengte:149,borst:78,taille:65,heup:84}},{l:'158',eu:'14 j / XS',v:{lengte:155,borst:82,taille:68,heup:89}},{l:'164',eu:'16 j / S',v:{lengte:161,borst:86,taille:70,heup:94}}]),
+ 'https://www.kiabi.nl/diensten/maatgidsmeisjes.html','Er is ook een plus-size-lijn (9+ tot 16+), zie Kiabi meisjes (plus).');
+C('kiabi_mp','Kiabi meisjes (plus)','m',['boven','onder'],pts([
+ {l:'134+',eu:'9+ j',v:{borst:73,taille:66,heup:79}},{l:'140+',eu:'10+ j',v:{borst:76,taille:68,heup:82}},{l:'152+',eu:'12+ j',v:{borst:84,taille:72,heup:90}},{l:'158+',eu:'14+ j',v:{borst:88,taille:75,heup:95}},{l:'164+',eu:'16+ j',v:{borst:92,taille:77,heup:100}}]),
+ 'https://www.kiabi.nl/diensten/maatgidsmeisjes.html','Ruimer gesneden voor meisjes met meer rondingen, met dezelfde lengte als de gewone maat.');
+C('hema_d','HEMA','d',['boven','onder'],rng([
+ ['XS','34',{borst:R(80,86),taille:R(65,71),heup:R(86,92)}],['S','36/38',{borst:R(86,94),taille:R(71,79),heup:R(92,100)}],['M','40/42',{borst:R(94,102),taille:R(79,87),heup:R(100,108)}],['L','44/46',{borst:R(102,112),taille:R(87,96),heup:R(108,116)}],['XL','48/50',{borst:R(112,122),taille:R(96,107),heup:R(116,126)}],['XXL','52/54',{borst:R(122,130),taille:R(107,118),heup:R(126,136)}]]),
+ 'https://www.hema.com/nl-be/inspiratie/maattabellen','Ondergoed, nachtkleding en basics.');
+C('hema_h','HEMA','h',['boven','onder'],rng([
+ ['S','42-46',{borst:R(86,93),taille:R(74,81),heup:R(85,92)}],['M','46-50',{borst:R(93,101),taille:R(81,89),heup:R(92,100)}],['L','50-54',{borst:R(101,109),taille:R(89,97),heup:R(100,108)}],['XL','54-58',{borst:R(109,117),taille:R(97,106),heup:R(108,116)}],['XXL','58-62',{borst:R(117,126),taille:R(106,115),heup:R(116,124)}]]),
+ 'https://www.hema.com/nl-be/inspiratie/maattabellen','Ondergoed, nachtkleding en basics. HEMA-jeans: W32 = taille 80,5-85,5 cm, W40 = 100,5-105,5 cm.');
+C('hema_m','HEMA meisjes','m',['boven','onder'],rng([
+ ['128','',{lengte:R(125,131),borst:R(64,67.5),heup:R(68,71.5)}],['134','',{lengte:R(131,137),borst:R(67.5,70.5),heup:R(71.5,75)}],['140','',{lengte:R(137,143),borst:R(70.5,74),heup:R(75,78)}],['146','',{lengte:R(143,149),borst:R(74,77),heup:R(78,82)}],['152','',{lengte:R(149,155),borst:R(77,80),heup:R(82,85)}],['158','',{lengte:R(155,161),borst:R(80,83),heup:R(85,88.5)}],['164','',{lengte:R(161,167),borst:R(83,86),heup:R(88.5,91.5)}],['170','',{lengte:R(167,173),borst:R(86,88),heup:R(91.5,93.5)}],['176','',{lengte:R(173,179),borst:R(88,90),heup:R(93.5,95.5)}]]),
+ 'https://www.hema.com/nl-be/inspiratie/maattabellen','De maat is de lichaamslengte in cm.');
+C('soliver_d','s.Oliver','d',['boven','onder'],pts([
+ {l:'XXS',eu:'32',v:{borst:80,taille:61,heup:87}},{l:'XS',eu:'34',v:{borst:84,taille:65,heup:91}},{l:'S',eu:'36',v:{borst:88,taille:69,heup:95}},{l:'M',eu:'38',v:{borst:92,taille:73,heup:99}},{l:'L',eu:'40',v:{borst:96,taille:77,heup:103}},{l:'XL',eu:'42',v:{borst:101,taille:82,heup:108}},{l:'XXL',eu:'44',v:{borst:106,taille:87,heup:113}},{l:'3XL',eu:'46',v:{borst:111,taille:92,heup:118}},{l:'4XL',eu:'48',v:{borst:116,taille:97,heup:123}}]),
+ 'https://www.soliver.de/groessenberatung/groessentabelle-damen/','Tops, jurken en jassen. Grotere maten bij de lijn s.Oliver Triangle.');
+C('nb_h','New Balance','h',['boven','onder'],rng([
+ ['XS','',{borst:R(84,89),taille:R(69,74),heup:R(81,86)}],['S','',{borst:R(89,97),taille:R(74,79),heup:R(86,94)}],['M','',{borst:R(97,104),taille:R(79,86),heup:R(94,102)}],['L','',{borst:R(104,112),taille:R(86,94),heup:R(102,109)}],['XL','',{borst:R(112,122),taille:R(94,104),heup:R(109,117)}],['XXL','',{borst:R(122,135),taille:R(104,117),heup:R(117,127)}],['3XL','',{borst:R(135,145),taille:R(117,127),heup:R(127,137)}],['4XL','',{borst:R(145,155),taille:R(127,137),heup:R(137,147)}],['5XL','',{borst:R(155,165),taille:R(137,147),heup:R(147,158)}]]),
+ 'https://nl.newbalance.eu/nl/sizechart-apparel.html','Sportkleding; ruime maten tot 5XL.');
+C('nb_d','New Balance','d',['boven','onder'],rng([
+ ['XS','',{borst:R(76,81),taille:R(61,66),heup:R(84,89)}],['S','',{borst:R(81,89),taille:R(66,71),heup:R(89,97)}],['M','',{borst:R(89,94),taille:R(71,79),heup:R(97,102)}],['L','',{borst:R(94,102),taille:R(79,86),heup:R(102,109)}],['XL','',{borst:R(102,112),taille:R(86,97),heup:R(109,119)}],['XXL','',{borst:R(112,119),taille:R(97,107),heup:R(119,127)}],['2X','',{borst:R(119,132),taille:R(112,122),heup:R(127,137)}],['3X','',{borst:R(132,142),taille:R(122,132),heup:R(137,147)}]]),
+ 'https://nl.newbalance.eu/nl/sizechart-apparel.html','Sportkleding. De 1X-3X-lijn is voor grote maten.');
+
 const SHOES=[
  {b:'Nike',who:'hdm',rows:NIKE_EU.map((e,i)=>[e,NIKE_UK[i],3.5+i*.5,5+i*.5,NIKE_CM[i]]),note:'Zit je ertussen, neem groter.'},
  {b:'Adidas',who:'hdm',rows:ADI_EU.map((e,i)=>[e,3.5+i*.5,4+i*.5,5+i*.5,ADI_CM[i]]),note:'Adidas werkt met derde maten (42⅔).'},
@@ -420,7 +461,8 @@ const knownOf=(p,t)=>(p.known||[]).filter(x=>x.t===t&&x.f);
 const KEX={h:[['Jeans','W36 / L36'],['Schoenen','EU 47'],['Hemd','boord 43'],['T-shirt','XL'],['Trui','L'],['Jas','52'],['Ondergoed','L'],['Sokken','47-50']],
  d:[['Jeans','W28 / L32'],['Schoenen','EU 39'],['Bh','75C'],['Kleding','M of 38'],['Jurk','38'],['Jas','40'],['Ondergoed','M'],['Sokken','39-42']],
  m:[['Kindermaat','158'],['Schoenen','EU 38'],['Jeans','164'],['Jas','164'],['T-shirt','S of 164'],['Ondergoed','158'],['Sokken','35-38']]};
-const brandKey=b=>b.replace(/ kids| teen| tieners| meisjes|\s*\(.*\)/g,'');
+const BALIAS={'angelo litrico':'C&A','canda':'C&A','canada':'C&A','yessica':'C&A','jessica':'C&A','clockhouse':'C&A','westbury':'C&A','here+there':'C&A','here & there':'C&A','palomino':'C&A','c en a':'C&A','c&a':'C&A','hema':'HEMA','s.oliver':'s.Oliver','soliver':'s.Oliver'};
+const brandKey=b=>{const k=String(b).replace(/ kids| teen| tieners| meisjes|\s*\(.*\)/g,'');return BALIAS[k.trim().toLowerCase()]||k;};
 const BRA_SRC='https://www.c-and-a.com/be/nl/shop/maat-bepalen-bh';
 const CATS=[['boven','Bovenkleding'],['onder','Broeken & rokken'],['jeans','Jeans'],['schoen','Schoenen'],['bh','Bh'],['acc','Accessoires'],['extra','Ondergoed, zwem & riem'],['werk','Werkkleding'],['intl','Omrekenen & kostuum']];
 const W={boven:{borst:1,taille:.4,heup:.2,nek:.3,lengte:.7},onder:{taille:1,heup:.8,lengte:.7},jeans:{taille:1,heup:.5}};
@@ -1128,7 +1170,7 @@ function vWinkel(){const ps=ui.wall?S.people:[P()];const sel=ui.wb||'';
     return `<h3 style="margin:18px 0 8px;border-left:5px solid ${esc(p.color)};padding-left:8px">${esc(p.name)}</h3>${inner}`;}).join('');
   const note=sel&&S.bnotes[bk(sel)]&&S.bnotes[bk(sel)].txt;
   return `<section class="band shop"><h2>In de winkel</h2><p class="muted small" style="margin-top:0">Kies het merk van de winkel en je ziet meteen de maat, groot genoeg om in de paskamer af te lezen.</p>
-  <label for="wq">Merk of winkel</label><input id="wq" type="search" list="wqlist" value="${esc(sel)}" placeholder="bv. Zara, JBC, Nike" autocomplete="off"><datalist id="wqlist">${allBrands().map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
+  <label for="wq">Merk of winkel</label><input id="wq" type="search" list="wqlist" value="${esc(sel)}" placeholder="bv. Zara, JBC, Nike" autocomplete="off"><datalist id="wqlist">${[...allBrands(),'Angelo Litrico','Canda','Yessica','Clockhouse'].map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
   <div class="chips">${favs.map(b=>`<button type="button" class="chip" data-wb="${esc(b)}" aria-pressed="${bk(b)===bk(sel)}">${esc(b)}</button>`).join('')}${sel?`<button type="button" class="chip" data-wb="">✕ Geen merk</button>`:''}<button type="button" class="chip" data-wall="1" aria-pressed="${!!ui.wall}">Hele gezin</button></div>
   ${note?`<div class="alert small">Merknotitie ${esc(sel)}: ${esc(note)}</div>`:''}${body}
   ${!sel?'<p class="small muted" style="margin-top:14px">Dit zijn de algemene maten. Kies een merk voor de maat volgens de tabel van dat merk.</p>':''}</section>`;}
@@ -1499,7 +1541,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{if(['cw','cwt','ctw','cl','clen','cmo'].includes(e.target.id))runCheck();
   if(e.target.id==='ptab')ui.ptab=e.target.value;
-  if(e.target.id==='wq'){const v=e.target.value.trim();const hit=allBrands().find(b=>b.toLowerCase()===v.toLowerCase());const nv=hit||(v?ui.wb:'');if(nv!==ui.wb&&(hit||!v)){ui.wb=nv;saveUi();render();const n=$('#wq');if(n){n.focus();const L=n.value.length;try{n.setSelectionRange(L,L);}catch(x){}}}}
+  if(e.target.id==='wq'){const v=e.target.value.trim();const hit=allBrands().find(b=>b.toLowerCase()===v.toLowerCase())||BALIAS[v.toLowerCase()];const nv=hit||(v?ui.wb:'');if(nv!==ui.wb&&(hit||!v)){ui.wb=nv;saveUi();render();const n=$('#wq');if(n){n.focus();const L=n.value.length;try{n.setSelectionRange(L,L);}catch(x){}}}}
   if(e.target.id==='bq'){ui.q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#bq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}}});
 document.addEventListener('toggle',e=>{const t=e.target;if(t.id==='impbox'){ui.impOpen=t.open;if(!t.open)ui.impMsg='';}else if(t.id==='bkcard')ui.bkOpen=t.open;else if(t.id==='cvbox')ui.cvOpen=t.open;else if(t.id==='scbox')ui.scOpen=t.open;},true);
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.find(x=>x[0]===v)&&v!==ui.view){ui.view=v;render();}});
