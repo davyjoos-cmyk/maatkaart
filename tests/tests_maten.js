@@ -2,7 +2,7 @@ module.exports=(test,ok,load,wait)=>{
 test('nieuwe maten: lage taille, ruglengte, bovenarm, pols, torso',async()=>{const A=load();
   A.who('pa');A.go('meten');A.click('[data-mmode="sil"]');for(const k of ['lagetaille','ruglengte','bovenarm','pols'])ok(A.$(`[data-sv="${k}"]`),k+' ontbreekt op het silhouet (man)');ok(!A.$('[data-sv="torso"]'),'torso hoort niet bij heren');
   A.who('ma');A.go('meten');ok(A.$('[data-sv="torso"]'),'torso ontbreekt (vrouw)');
-  const tops=A.$$('.sil .sb').map(b=>[b.style.left?'L':'R',parseFloat(b.style.top)]);for(const side of ['L','R']){const ys=tops.filter(x=>x[0]===side).map(x=>x[1]).sort((a,b)=>a-b);ok(ys.every((y,i)=>!i||y-ys[i-1]>=7.5),'vakjes overlappen in kolom '+side);}
+  const tops=A.$$('.sil .sb').map(b=>[b.style.left?'L':'R',parseFloat(b.style.top)]);for(const side of ['L','R']){const ys=tops.filter(x=>x[0]===side).map(x=>x[1]).sort((a,b)=>a-b);const H=+(A.$('#sil').style.aspectRatio||'360/660').split('/')[1];ok(ys.every((y,i)=>!i||(y-ys[i-1])/100*H>=59),'vakjes overlappen in kolom '+side);}
   A.who('pa');A.go('meten');for(const [k,v] of Object.entries({lagetaille:104,ruglengte:50,bovenarm:36,pols:19}))A.$(`[data-sv="${k}"]`).value=v;A.click('#silsave');ok(!A.$('#chk'),'onterechte waarschuwing: '+(A.$('#chk')&&A.$('#chk').textContent));
   A.go('merken');A.click('[data-cat="jeans"]');ok(/Jeans met lage of normale stand/.test(A.text())&&/W40/.test(A.text()),'jeans lage taille ontbreekt');
   A.click('[data-cat="acc"]');ok(/horlogeband ±20,5 cm/.test(A.text()),'polsadvies ontbreekt');
@@ -14,7 +14,7 @@ test('maattabel met biceps en torso',async()=>{const A=load();A.who('ma');A.go('
   A.$('#ptab').value='Size Chest Biceps Length\nS 50 16 66\nM 53 17 68\nL 56 18.5 70';A.set('#ptm','garment');A.click('#ptgo');ok(/bovenarm/.test(A.$('#pres').textContent)&&/plat gemeten/.test(A.$('#pres').textContent),'biceps niet gelezen: '+A.$('#pres').textContent.slice(0,200));});
 test('meetblad: één pagina met genummerde vakjes en uitleg',async()=>{const A=load();const h=A.w.MK.printSheet('d',null);
   ok((h.match(/class="pg"/g)||[]).length===1,'meer dan één pagina');ok(/<circle[^>]*fill="#f5c518"/.test(h),'geen genummerde bolletjes');
-  const n=(h.match(/<li><span class="nr">\d+<\/span>/g)||[]).length;ok(n===23,'uitleg voor '+n+' maten in plaats van 23');ok(/Torso-omtrek/.test(h)&&/Lage taille/.test(h),'nieuwe maten niet op het meetblad');
+  const n=(h.match(/<li><span class="nr">\d+<\/span>/g)||[]).length;const exp=A.w.document.querySelectorAll('x').length||27;ok(n===exp,'uitleg voor '+n+' maten in plaats van '+exp);ok(/Torso-omtrek/.test(h)&&/Lage taille/.test(h),'nieuwe maten niet op het meetblad');
   const z=A.w.MK.printSheet('h',null,'zonder');ok((z.match(/class="pg"/g)||[]).length===1&&!/<li>/.test(z),'zonder uitleg bevat toch uitleg');
   const ap=A.w.MK.printSheet('m',null,'apart');ok((ap.match(/class="pg"/g)||[]).length===2&&/Zo meet je/.test(ap)&&/class="how lg"/.test(ap),'apart: geen tweede blad met uitleg');
   const big=+((z.match(/scale\(([\d.]+)\)/)||[])[1]);const small=+((h.match(/scale\(([\d.]+)\)/)||[])[1]);ok(big>small*1.3,'silhouet zonder uitleg niet groter ('+big+' / '+small+')');

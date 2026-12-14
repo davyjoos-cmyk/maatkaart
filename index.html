@@ -97,6 +97,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .stile span{font-weight:700;font-size:15px}.stile b{font:800 clamp(36px,9vw,48px)/1 Archivo,sans-serif;margin:6px 0 2px;overflow-wrap:anywhere}.stile b.sm{font-size:clamp(22px,5.5vw,28px)}.stile small{font-size:14px}
 .shop #wq{font-size:20px;min-height:52px}
 tr.hl td{background:color-mix(in srgb,var(--tape) 30%,transparent);font-weight:700}
+.imrow{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.imrow select{grid-column:1/-1;min-height:40px}.imrows{margin-top:8px}
 .twijfel{margin-top:6px;background:color-mix(in srgb,var(--tape) 12%,transparent);border-radius:8px;padding:6px 10px}
 .sil .ml.on,.wzsil .ml.on{stroke-dasharray:100;animation:tape 1.8s ease-in-out infinite}
 @keyframes tape{0%{stroke-dashoffset:100}60%,100%{stroke-dashoffset:0}}
@@ -161,6 +162,10 @@ const FIELDS=[
  ['mouwnek','Mouwlengte vanaf nek','cm','Vanaf het midden achteraan je nek, over de schouder en de licht gebogen elleboog tot aan je pols. Zo meten hemdenmerken de mouw.','hdm'],
  ['kuit','Kuitomtrek','cm','Rond het breedste deel van de kuit, staand. Voor laarzen: de schacht moet minstens even wijd zijn.','hdm'],
  ['hand','Handomtrek','cm','Rond de handpalm net onder de knokkels, zonder duim, aan je schrijfhand. Voor handschoenen.','hdm'],
+ ['schouderomtrek','Schouderomtrek','cm','Rond beide schouders en bovenarmen op het breedste punt, armen ontspannen langs het lichaam. Niet hetzelfde als schouderbreedte (over de rug).','hdm'],
+ ['buik','Buikomtrek','cm','Rond het dikste deel van de buik, meestal ter hoogte van de navel. Niet intrekken. Voor broeken en hemden die op de buik moeten passen.','hdm'],
+ ['buitenbeen','Buitenbeenlengte','cm','Van de taille langs de buitenkant van het been tot de vloer, staand en zonder schoenen. De broeklengte zoals veel tabellen ze noemen (outseam).','hdm'],
+ ['enkel','Enkelomtrek','cm','Rond het smalste deel net boven de enkelknobbel. Voor sokken, laarzen en de pijpopening van skinny broeken.','hdm'],
  ['lagetaille','Lage taille / heupband','cm','Rond de plek waar je broek echt zit, meestal 5 à 8 cm onder de navel. Lint horizontaal, niet intrekken. Handig voor jeans met een lage of normale stand.','hdm'],
  ['ruglengte','Ruglengte','cm','Buig je hoofd voorover en voel de uitstekende nekwervel. Meet van daar recht naar beneden over de rug tot de taille. Laat iemand anders meten.','hdm'],
  ['bovenarm','Bovenarmomtrek','cm','Rond het dikste deel van de bovenarm, arm ontspannen langs het lichaam. Belangrijk bij slim-fit hemden en T-shirts.','hdm'],
@@ -560,7 +565,7 @@ function vMeten(){
   const p=P();const {m,d}=latest(p);const rel=FIELDS.filter(f=>f[4].includes(p.type));
   const hist=[...p.hist].sort((a,b)=>a.d<b.d?1:-1);const cols=rel.filter(f=>p.hist.some(h=>h.m[f[0]]!=null));
   return `<section class="band"><div class="split"><div>
-  <h2>Afmetingen van ${esc(p.name)}</h2>${lastDiffBox(p)}<p class="muted small" style="margin-top:0">Vul in wat je kent; lege velden mogen. ${ui.mmode==='lijst'?'Tik op ⓘ voor hoe je juist meet.':'Tik op een vakje: de meetlijn licht op en je ziet hoe je meet.'} De laatste waarden staan al ingevuld.</p>
+  ${vImport()}<h2>Afmetingen van ${esc(p.name)}</h2>${lastDiffBox(p)}<p class="muted small" style="margin-top:0">Vul in wat je kent; lege velden mogen. ${ui.mmode==='lijst'?'Tik op ⓘ voor hoe je juist meet.':'Tik op een vakje: de meetlijn licht op en je ziet hoe je meet.'} De laatste waarden staan al ingevuld.</p>
   <details class="card" style="margin:0 0 10px;padding:10px 14px"><summary>Meetblad afdrukken (A4) om met pen in te vullen</summary><p class="small muted" style="margin:6px 0">Kies hoe de uitleg bij de genummerde vakjes erbij komt:</p><div class="chips" style="margin:0">${Object.entries(SHEETM).map(([k,l])=>`<button type="button" class="chip" data-sheet="${esc(p.type)}" data-sm="${k}">${({met:'Met uitleg op hetzelfde blad',zonder:'Zonder uitleg',apart:'Uitleg op een apart blad'})[k]}</button>`).join('')}</div><span id="sheetmsg" class="small muted" aria-live="polite"></span></details>
   <div class="chips" role="group" aria-label="Weergave"><button type="button" class="chip" data-mmode="sil" aria-pressed="${ui.mmode!=='lijst'}">Invulblad met silhouet</button><button type="button" class="chip" data-mmode="lijst" aria-pressed="${ui.mmode==='lijst'}">Lijst</button></div>
   ${ui.mmode==='lijst'?`  <form id="mform"><div class="inline" style="margin-bottom:12px"><div><label for="mdate">Datum van meting</label><input type="date" id="mdate" value="${today()}"></div></div>
@@ -643,7 +648,18 @@ function withKnown(p,m0){const m={...m0};const est=[];
     if(m.binnenbeen==null&&l){m.binnenbeen=r1(l*IN);est.push(`binnenbeen ±${fc(m.binnenbeen)} cm (uit L${b.f.l})`);}}
   const h=knownOf(p,'hemd').find(x=>parseFloat(x.f.boord));if(h&&m.nek==null){m.nek=parseFloat(h.f.boord);est.push(`hals ${fc(m.nek)} cm (uit boordmaat)`);}
   const bh=knownOf(p,'bh').find(x=>parseFloat(x.f.band));if(bh&&m.onderborst==null){m.onderborst=parseFloat(bh.f.band);est.push(`onderborst ±${m.onderborst} cm (uit bh-maat)`);}
+  const ld=latest(p).d;const own=legOffset(p,m);
+  if(m.binnenbeen!=null&&m.buitenbeen&&own.own&&ld.buitenbeen&&ld.binnenbeen&&ld.buitenbeen>ld.binnenbeen&&m0.binnenbeen===latest(p).m.binnenbeen){m.binnenbeen=r1(m.buitenbeen-own.v);est.push(`binnenbeen ±${fc(m.binnenbeen)} cm (nieuwere buitenbeen ${fc(m.buitenbeen)} − jouw eigen kruishoogte ${fc(own.v)})`);}
+  if(m.binnenbeen==null&&m.buitenbeen){const o=own;m.binnenbeen=r1(m.buitenbeen-o.v);est.push(`binnenbeen ±${fc(m.binnenbeen)} cm (buitenbeen ${fc(m.buitenbeen)} − ${o.own?'jouw eigen kruishoogte':'geschatte kruishoogte'} ${fc(o.v)})`);}
+  if(m.mouwnek==null&&m.schouder&&m.arm){m.mouwnek=r1(m.schouder/2+m.arm);est.push(`mouwlengte vanaf nek ${fc(m.mouwnek)} cm (halve schouder + arm)`);}
+  else if(m.arm==null&&m.mouwnek&&m.schouder){m.arm=r1(m.mouwnek-m.schouder/2);est.push(`armlengte ${fc(m.arm)} cm (mouw vanaf nek − halve schouder)`);}
+  else if(m.schouder==null&&m.mouwnek&&m.arm&&m.mouwnek>m.arm){m.schouder=r1(2*(m.mouwnek-m.arm));est.push(`schouderbreedte ${fc(m.schouder)} cm (uit mouw vanaf nek en arm)`);}
+  if(m.arm==null&&m.mouwnek==null&&m.lengte&&p.type!=='m'){m.arm=r1(m.lengte*0.33);est.push(`armlengte ±${fc(m.arm)} cm (ruwe vuistregel: een derde van je lengte)`);}
   return {m,est};}
+/* kruishoogte = buitenbeen − binnenbeen: eerst uit eigen metingen, dan uit L van een gekende broek, anders vuistregel */
+function legOffset(p,mm){for(const h of [...p.hist].sort((a,b)=>a.d<b.d?1:-1))if(h.m.buitenbeen&&h.m.binnenbeen)return{v:r1(h.m.buitenbeen-h.m.binnenbeen),own:true};
+  const m=mm||latest(p).m;const b=knownOf(p,'broek').find(x=>parseFloat(x.f.l));if(b&&m.buitenbeen){const v=r1(m.buitenbeen-parseFloat(b.f.l)*IN);if(v>8&&v<40)return{v,own:true};}
+  return{v:r1(m.lengte?m.lengte*(p.type==='m'?0.1:0.105):p.type==='m'?16:19),own:false};}
 /* ---------- invulblad met silhouet ---------- */
 /* profiel: [y, halve breedte] torso; benen: [y, halve breedte] per been */
 const SIL={
@@ -689,6 +705,10 @@ function silSpots(t,B){const {T,L,C,hy,head,sh,aw,legX}=B;const w=y=>pt(T,y);con
    ['ruglengte','R',sh+20,`M${C},${T[0][0]+2} L${C},${ys.taille}`,[C,ys.taille-40]],
    ['bovenarm','R',sh+75,`M${C+aw-8},${sh+52} Q${C+aw+2},${sh+59} ${C+aw+12},${sh+52}`,[C+aw+12,sh+52]],
    ['pols','R',sh+168,`M${C+aw+7},${sh+172} Q${C+aw+16},${sh+178} ${C+aw+25},${sh+172}`,[C+aw+25,sh+172]],
+   ['schouderomtrek','L',sh+14,`M${C-aw-12},${sh+16} Q${C},${sh+30} ${C+aw+12},${sh+16}`,[C-aw-12,sh+16]],
+   ['buik','L',ys.taille+60,ring(ys.taille+22,w(ys.taille+22)+3),[C-w(ys.taille+22)-3,ys.taille+22]],
+   ['enkel','L',B.foot-40,`M${C-legX-11},${B.foot-24} Q${C-legX},${B.foot-19} ${C-legX+10},${B.foot-24}`,[C-legX-11,B.foot-24]],
+   ['buitenbeen','R',crotch+60,`M${C+w(ys.taille)+3},${ys.taille} Q${C+legX+26},${crotch+40} ${C+legX+14},${B.foot}`,[C+legX+22,crotch+60]],
    ['torso','L',ys.onder+60,`M${C+w(sh)-12},${sh} Q${C-8},${ys.taille} ${C},${crotch}`,[C-4,ys.taille+10]]];}
 const dblChip=()=>`<div class="chips"><button type="button" class="chip" data-dbl="1" aria-pressed="${!!ui.dbl}">Twee keer meten (gemiddelde)</button></div>`;
 function vSil(p,m,d){const B=silBody(p.type);const sp=silSpots(p.type,B).filter(([k])=>{const f=FIELDS.find(x=>x[0]===k);return f&&f[4].includes(p.type);});
@@ -697,7 +717,7 @@ function vSil(p,m,d){const B=silBody(p.type);const sp=silSpots(p.type,B).filter(
   const all=[...col.L,...col.R];const H=Math.max(660,...all.map(a=>a[2]+40));
   const lines=all.map(([k,side,y,path])=>path?`<path class="ml" data-ml="${k}" id="ml-${k}" pathLength="100" d="${path}"/>`:'').join('');
   const leads=all.map(([k,side,y,path,anc])=>anc?`<line class="ld" data-ld="${k}" x1="${side==='L'?96:264}" y1="${y}" x2="${anc[0]}" y2="${anc[1]}"/>`:'').join('');
-  const boxes=all.map(([k,side,y])=>{const f=FIELDS.find(x=>x[0]===k);return `<div class="sb" data-sb="${k}" style="${side==='L'?'left:0':'right:0'};top:${(y/H*100).toFixed(2)}%"><label for="sv-${k}">${esc(f[1].replace('Mouwlengte vanaf nek','Mouw (nek)').replace('Binnenbeenlengte','Binnenbeen').replace('Lichaamslengte','Lengte').replace('Onderborstomtrek','Onderborst').replace('Borstomtrek','Borst').replace('Halsomtrek','Hals').replace('Hoofdomtrek','Hoofd').replace('Schouderbreedte','Schouder').replace('Heup / zitvlak','Heup').replace('Dijomtrek','Dij').replace('Kuitomtrek','Kuit').replace('Handomtrek','Hand').replace('Vingeromtrek','Vinger').replace('Voetbreedte','Voetbreedte').replace('Armlengte','Arm').replace('Lage taille / heupband','Lage taille').replace('Bovenarmomtrek','Bovenarm').replace('Polsomtrek','Pols').replace('Torso-omtrek','Torso'))}</label>${ui.dbl?`<div class="two"><input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 1" placeholder="${m[k]!=null?fc(m[k]):'1'}"><input id="sv2-${k}" data-sv2="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 2" placeholder="2"></div>`:`<input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" value="${m[k]??''}"><span class="u">${f[2]}</span>`}</div>`;}).join('');
+  const boxes=all.map(([k,side,y])=>{const f=FIELDS.find(x=>x[0]===k);return `<div class="sb" data-sb="${k}" style="${side==='L'?'left:0':'right:0'};top:${(y/H*100).toFixed(2)}%"><label for="sv-${k}">${esc(f[1].replace('Mouwlengte vanaf nek','Mouw (nek)').replace('Binnenbeenlengte','Binnenbeen').replace('Lichaamslengte','Lengte').replace('Onderborstomtrek','Onderborst').replace('Borstomtrek','Borst').replace('Halsomtrek','Hals').replace('Hoofdomtrek','Hoofd').replace('Schouderbreedte','Schouder').replace('Heup / zitvlak','Heup').replace('Dijomtrek','Dij').replace('Kuitomtrek','Kuit').replace('Handomtrek','Hand').replace('Vingeromtrek','Vinger').replace('Voetbreedte','Voetbreedte').replace('Armlengte','Arm').replace('Lage taille / heupband','Lage taille').replace('Bovenarmomtrek','Bovenarm').replace('Polsomtrek','Pols').replace('Torso-omtrek','Torso').replace('Buitenbeenlengte','Buitenbeen').replace('Enkelomtrek','Enkel').replace('Buikomtrek','Buik'))}</label>${ui.dbl?`<div class="two"><input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 1" placeholder="${m[k]!=null?fc(m[k]):'1'}"><input id="sv2-${k}" data-sv2="${k}" type="number" inputmode="decimal" step="0.1" min="0" aria-label="${esc(f[1])}, meting 2" placeholder="2"></div>`:`<input id="sv-${k}" data-sv="${k}" type="number" inputmode="decimal" step="0.1" min="0" value="${m[k]??''}"><span class="u">${f[2]}</span>`}</div>`;}).join('');
   return `<div class="inline" style="margin-bottom:8px"><div><label for="sdate">Datum van meting</label><input type="date" id="sdate" value="${today()}"></div></div>
   ${dblChip()}<div class="sil${ui.dbl?' dbl':''}" id="sil" style="aspect-ratio:360/${Math.round(H)}"><svg viewBox="0 0 360 ${Math.round(H)}" role="img" aria-label="Silhouet met meetpunten">${B.svg}${lines}${leads}</svg>${boxes}</div>
   <div class="card silinfo" id="silinfo" aria-live="polite"><p class="muted small" style="margin:0">Tik op een vakje om te zien hoe je die maat meet. Meet op de blote huid of over dun ondergoed, met een soepel lint dat niet knelt.</p></div>
@@ -730,8 +750,9 @@ function jeansGeneric(m){
   if(m.taille==null&&m.binnenbeen==null)return `<div class="brand"><div><h3>Jeans algemeen (W/L)</h3><div class="small muted">Vul taille en binnenbeenlengte in.</div></div><div class="size">–</div></div>`;
   const W0=m.taille!=null?m.taille/IN:null,L0=m.binnenbeen!=null?m.binnenbeen/IN:null;
   const Ls=[28,30,32,34,36,38];const L=L0!=null?Ls.reduce((a,b)=>Math.abs(b-L0)<Math.abs(a-L0)?b:a):null;
+  const bk2=m.buik&&m.taille&&m.buik-m.taille>=5?`<div class="brand"><div><h3>Broek die op de buik zit</h3><div class="small muted">Je buikomtrek (${fc(m.buik)} cm) is ${fc(r1(m.buik-m.taille))} cm groter dan je taille. Voor broeken met een hoge stand of chino's op de navel: W op de buik. Jeans met een normale stand zitten eronder; dan geldt je gewone W.</div></div><div class="size">W${evenW(m.buik/IN)}</div></div>`:'';
   const lw=m.lagetaille?`<div class="brand"><div><h3>Jeans met lage of normale stand</h3><div class="small muted">Op je lage taille (${fc(m.lagetaille)} cm ÷ 2,54 = ${r1(m.lagetaille/IN)}). Veel jeans zitten onder de taille; dan past deze W beter dan die op je gewone taille.</div></div><div class="size">W${evenW(m.lagetaille/IN)}${L!=null?' / L'+L:''}</div></div>`:'';
-  return lw+`<div class="brand"><div><h3>Jeans algemeen (W/L)</h3><div class="small muted">W = taille in inch (${m.taille??'?'} cm ÷ 2,54 = ${W0!=null?r1(W0):'?'}), L = binnenbeen in inch (${m.binnenbeen??'?'} cm ÷ 2,54 = ${L0!=null?r1(L0):'?'}). Stretchjeans: eerder de kleinere W.</div></div><div class="size">${W0!=null?'W'+evenW(W0):''}${W0!=null&&L!=null?' / ':''}${L!=null?'L'+L:''}</div></div>`;
+  return bk2+lw+`<div class="brand"><div><h3>Jeans algemeen (W/L)</h3><div class="small muted">W = taille in inch (${m.taille??'?'} cm ÷ 2,54 = ${W0!=null?r1(W0):'?'}), L = binnenbeen in inch (${m.binnenbeen??'?'} cm ÷ 2,54 = ${L0!=null?r1(L0):'?'}). Stretchjeans: eerder de kleinere W.</div></div><div class="size">${W0!=null?'W'+evenW(W0):''}${W0!=null&&L!=null?' / ':''}${L!=null?'L'+L:''}</div></div>`;
 }
 function vShoes(p,m){
   const known=(p.known||[]).map(k=>String(k.f?kfmt(k):k.v).match(/EU\s*(\d{2}(?:[.,]5)?)/i)).find(Boolean);
@@ -947,9 +968,60 @@ async function doScan(file){const tg=scanTarget;const msg=$(tg==='k'?'#kscanmsg'
     if(msg)msg.textContent=got.length?`Gevonden: ${got.join(', ')}. Controleer even.${tg==='n'?' De foto wordt mee bewaard.':''}`:`Geen maat herkend${txt.trim()?` in "${txt.trim().replace(/\s+/g,' ').slice(0,60)}"`:''}. Vul ze zelf in of probeer een scherpere foto.`;}
   catch(e){if(msg)msg.textContent='Scannen lukte niet: '+(e.message||e);}}
 
+/* ---------- lijst met maten importeren ---------- */
+const IMAP=[[/onderborst|underbust/,'onderborst'],[/taille op (de )?buik|buikomtrek|^buik|belly|abdomen/,'buik'],[/lage taille|heupband|low waist/,'lagetaille'],[/schouderomtrek|omtrek schouder/,'schouderomtrek'],[/schouderbreedte|breedte schouder|^schouders?$|shoulder/,'schouder'],
+ [/ruglengte|^rug|back length/,'ruglengte'],[/mouw.*nek|nek.*mouw|sleeve.*neck/,'mouwnek'],[/bovenarm|biceps|upper arm/,'bovenarm'],[/arm ?lengte|mouwlengte|^arm$|sleeve|arm length/,'arm'],[/pols|wrist/,'pols'],[/handomtrek|^hand|hand/,'hand'],[/vinger|ringmaat|finger/,'vinger'],[/torso/,'torso'],
+ [/borst|bust|chest/,'borst'],[/buitenbeen|outseam|taille tot (de )?(schoen|vloer|grond)|outside leg/,'buitenbeen'],[/binnenbeen|inseam|kruis tot|inside leg/,'binnenbeen'],[/taille|waist/,'taille'],[/heup|zitvlak|hip/,'heup'],[/bovenbeen|\bdij|thigh/,'dij'],[/onderbeen|kuit|calf/,'kuit'],[/enkel|ankle/,'enkel'],
+ [/voetbreedte|breedte voet|foot width/,'voetbreed'],[/voet|foot/,'voet'],[/hoofd|head/,'hoofd'],[/hals|nek|boord|neck|collar/,'nek'],[/gewicht|weight/,'gewicht'],[/lengte|grootte|height|hoogte/,'lengte']];
+function impNum(val,k){const t=String(val).toLowerCase().replace(/\([^)]*\)/g,' ').replace(/,/g,'.');let x;
+  if((x=t.match(/(\d)\s*m\s*(\d{1,2})(?!\d)/)))return{v:+x[1]*100+ +x[2].padEnd(2,'0')};
+  if((x=t.match(/(\d+(?:\.\d+)?)\s*[-–\/]\s*(\d+(?:\.\d+)?)/))){const a=+x[1],b=+x[2];return{v:r1((a+b)/2),note:`gemiddelde van ${fc(a)} en ${fc(b)}`};}
+  if(!(x=t.match(/(\d+(?:\.\d+)?)/)))return null;let n=+x[1],note='';const after=t.slice(x.index+x[0].length);
+  if(n<3&&(/^\s*m\b/.test(after)||k==='lengte'))n*=100;
+  else if(/^\s*mm\b/.test(after)&&k!=='vinger')n/=10;
+  else if(/^\s*(inch|in\b|"|″)/.test(after)){n*=IN;note='inch omgerekend';}
+  return{v:r1(n),note};}
+function parseImport(txt){const blocks=[];let cur=null;
+  for(const raw of String(txt||'').split(/\r?\n/)){const line=raw.trim();if(!line)continue;const ci=line.indexOf(':');
+    if(!/\d/.test(line)){cur={name:line.replace(/[:\-–=*#]+/g,' ').trim(),rows:[]};blocks.push(cur);continue;}
+    let lab,val;if(ci>=0){lab=line.slice(0,ci);val=line.slice(ci+1);}else{const x=line.match(/^(.*?)(\d.*)$/);if(!x||!x[1].trim())continue;lab=x[1];val=x[2];}
+    if(!cur){cur={name:'',rows:[]};blocks.push(cur);}
+    const hint=(val.match(/\(([^)]*)\)/)||['',''])[1];const L=(lab+' '+hint).toLowerCase().replace(/\s+/g,' ').trim();const hit=IMAP.find(([re])=>re.test(L));
+    const k=hit?hit[1]:'';const n=impNum(val,k);cur.rows.push({lab:lab.trim(),raw:val.trim(),k:n?k:'',v:n?n.v:null,note:n&&n.note||''});}
+  const out=blocks.filter(b=>b.rows.length);
+  for(const b of out){const nm=b.name.toLowerCase();const q=nm?S.people.find(x=>x.name.toLowerCase()===nm)||S.people.find(x=>x.name.toLowerCase().startsWith(nm)||nm.startsWith(x.name.toLowerCase())):P();b.pid=q?q.id:'new:d';}
+  return out;}
+let imp=null;
+function impPerson(b){if(b.pid==='skip')return null;if(String(b.pid).startsWith('new:'))return{id:'tmp',name:b.name||'Nieuw',type:b.pid.slice(4),hist:[],known:[]};return S.people.find(q=>q.id===b.pid)||null;}
+function impVals(b){const v={};for(const r of b.rows)if(r.k&&r.v!=null)v[r.k]=r.v;return v;}
+function impDraw(){const box=$('#imres');if(!box)return;if(!imp){box.innerHTML='';return;}
+  if(!imp.length){box.innerHTML='<p class="small" style="color:var(--bad)">Ik vind geen maten. Zet elke maat op een eigen regel, bv. "Taille: 86 cm".</p>';return;}
+  const date=($('#imdate')&&$('#imdate').value)||today();const fopt=k=>`<option value="">— overslaan</option>`+FIELDS.map(f=>`<option value="${f[0]}" ${f[0]===k?'selected':''}>${esc(f[1])}</option>`).join('');
+  const same={};imp.forEach(b=>{if(b.pid==='skip')return;for(const[k,v]of Object.entries(impVals(b)))(same[k+'|'+v]=same[k+'|'+v]||[]).push(b.name||'?');});
+  const dupW=Object.entries(same).filter(([kv,ns])=>ns.length>=3&&!/^(lengte|gewicht)\|/.test(kv)).map(([kv,ns])=>`${FL[kv.split('|')[0]]} is bij ${ns.join(', ')} precies ${fc(+kv.split('|')[1])} cm. Gekopieerd?`);
+  box.innerHTML=(dupW.length?`<div class="alert small">${dupW.map(esc).join('<br>')}</div>`:'')+imp.map((b,bi)=>{const q=impPerson(b);const vals=impVals(b);
+    const seen={};const dups=new Set();b.rows.forEach(r=>{if(r.k){if(seen[r.k])dups.add(r.k);seen[r.k]=1;}});
+    const warn=q?checkVals(q,date,vals,{}):[];let est=[];if(q){const merged={...latest(q).m,...vals};est=withKnown(q,merged).est.filter(e=>!/\(uit (W|L|boordmaat|bh)/.test(e));}
+    return `<div class="card" style="margin-top:10px"><label for="imp-${bi}" class="small">Uit de lijst: <b>${esc(b.name||'(zonder naam)')}</b> → bewaren bij</label><select id="imp-${bi}" data-imp="${bi}">${S.people.map(x=>`<option value="${esc(x.id)}" ${x.id===b.pid?'selected':''}>${esc(x.name)}</option>`).join('')}${['h','d','m'].map(t=>`<option value="new:${t}" ${b.pid==='new:'+t?'selected':''}>Nieuw profiel (${TYPE[t].toLowerCase()})</option>`).join('')}<option value="skip" ${b.pid==='skip'?'selected':''}>Niet importeren</option></select>
+    ${b.pid==='skip'?'':`<div class="imrows">${b.rows.map((r,ri)=>{const f=FIELDS.find(z=>z[0]===r.k);return `<div class="imrow"><div><b>${esc(r.lab)}</b> <span class="small muted">${esc(r.raw)}</span></div><div class="n"><b>${r.v!=null?fc(r.v)+' '+(f?f[2]:''):'?'}</b></div><select data-imf="${bi}|${ri}" aria-label="Veld voor ${esc(r.lab)}">${fopt(r.k)}</select>${r.note||dups.has(r.k)?`<div class="small ${dups.has(r.k)?'':'muted'}" style="grid-column:1/-1;${dups.has(r.k)?'color:var(--bad)':''}">${esc([r.note,dups.has(r.k)?'dubbel: de laatste telt':''].filter(Boolean).join(' · '))}</div>`:''}</div>`;}).join('')}</div>
+    ${warn.length?`<div class="alert small" style="margin-top:8px"><b>Controleer:</b><br>${warn.map(w=>esc(w.t)).join('<br>')}</div>`:''}
+    ${est.length?`<p class="small muted" style="margin:8px 0 0"><b>Afgeleid (geschat, niet bewaard als meting):</b> ${est.map(esc).join('; ')}.</p>`:''}`}</div>`;}).join('')+
+    `<p style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="imgo">Importeer ${imp.filter(b=>b.pid!=='skip').reduce((a,b)=>a+Object.keys(impVals(b)).length,0)} maten</button><span class="small muted">Waarschuwingen houden het importeren niet tegen.</span></p>`;}
+function impApply(){const date=$('#imdate').value||today();const cols=['#2f6fdb','#c2410c','#7a5cc2','#15803d','#b45309','#be185d'];const done=[];
+  imp.forEach((b,bi)=>{if(b.pid==='skip')return;const vals=impVals(b);if(!Object.keys(vals).length)return;let q;
+    if(String(b.pid).startsWith('new:')){q={id:'p'+Date.now().toString(36)+bi,name:b.name||'Nieuw',type:b.pid.slice(4),born:'',color:cols[S.people.length%cols.length],pref:'normaal',known:[],hist:[]};S.people.push(q);}else q=S.people.find(x=>x.id===b.pid);
+    if(!q)return;const ex=q.hist.find(h=>h.d===date);if(ex)Object.assign(ex.m,vals);else q.hist.push({d:date,m:{...vals}});done.push(`${q.name}: ${Object.keys(vals).length}`);});
+  imp=null;ui.impOpen=true;ui.impMsg=done.length?`Geïmporteerd op ${fmtD(date)}: ${done.join(', ')} maten.`:'Niets geïmporteerd.';$('#imtxt')&&($('#imtxt').value='');touch();render();schedNotif();}
+function vImport(){return `<details class="card" id="impbox" style="margin:0 0 10px;padding:10px 14px" ${ui.impOpen?'open':''}><summary>Lijst met maten importeren (ook voor meerdere personen)</summary>
+  <p class="small muted" style="margin:6px 0">Plak een lijst zoals uit een notitie of bericht: een regel met de naam, daaronder één maat per regel ("Taille: 86 cm", "Totale lengte: 1m68", "Buitenbeen: 112-110"). De app herkent de namen en maten, ook als ze anders heten. Je ziet eerst een voorbeeld.</p>
+  ${ui.impMsg?`<div class="alert small">${esc(ui.impMsg)}</div>`:''}
+  <label for="imtxt" class="small">Lijst</label><textarea id="imtxt" rows="6" placeholder="NANCY&#10;Totale lengte: 1m68&#10;Taille: 108 cm&#10;&#10;DAVY&#10;Taille: 93 cm"></textarea>
+  <div class="fields" style="margin-top:8px"><div><label for="imdate" class="small">Gemeten op</label><input id="imdate" type="date" value="${today()}"></div></div>
+  <p style="margin:8px 0 0"><button type="button" id="imread">Lees de lijst</button></p><div id="imres" aria-live="polite"></div></details>`;}
+
 /* ---------- maattabel plakken ---------- */
 W.paste={borst:1,taille:.8,heup:.8,nek:.3,lengte:.7,binnenbeen:.6,schouder:.3,lagetaille:.8,torso:.8,bovenarm:.4,pols:.2,ruglengte:.3};
-const PK=[['lagetaille',/low ?waist|lage taille|heupband|hip ?band|taille basse/i],['torso',/torso/i],['bovenarm',/bicep|upper ?arm|bovenarm|arm ?width|tour de bras|oberarm/i],['pols',/wrist|\bpols|poignet|cuff|manchet/i],['ruglengte',/back ?length|ruglengte|nape/i],['lengte',/height|lichaamslengte|lengte lichaam|k[öo]rpergr|stature|hauteur|body ?length|leeftijd.*cm/i],
+const PK=[['buitenbeen',/outseam|buitenbeen|outside ?leg/i],['buik',/belly|buik|abdomen/i],['lagetaille',/low ?waist|lage taille|heupband|hip ?band|taille basse/i],['torso',/torso/i],['bovenarm',/bicep|upper ?arm|bovenarm|arm ?width|tour de bras|oberarm/i],['pols',/wrist|\bpols|poignet|cuff|manchet/i],['ruglengte',/back ?length|ruglengte|nape/i],['lengte',/height|lichaamslengte|lengte lichaam|k[öo]rpergr|stature|hauteur|body ?length|leeftijd.*cm/i],
  ['binnenbeen',/inseam|binnenbeen|binnennaad|inner ?leg|entrejambe|innenbein/i],
  ['borst',/bust|chest|borst|poitrine|brust|pit ?to ?pit/i],
  ['taille',/waist|taille|bund|cintura|tour de taille/i],
@@ -985,7 +1057,7 @@ function pMode(T,sel,m){if(sel==='body'||sel==='garment')return sel;const raw=T.
   if(T.anyRange)return 'body';const ch=T.rows.map(o=>o.v.borst&&o.v.borst[0]).filter(Boolean).sort((a,b)=>a-b);
   if(ch.length&&m.borst){const md=ch[ch.length>>1];if(md<m.borst*0.75||md>m.borst+6)return 'garment';}
   if(T.keys.some(k=>k==='glen'||k==='mouw')&&!T.keys.includes('heup'))return 'garment';return 'body';}
-const EASE={borst:{strak:[4,10],normaal:[8,18],ruim:[16,28],w:1,b:'borst'},taille:{all:[-1,4],w:1,b:'taille'},heup:{all:[2,10],w:.8,b:'heup'},binnenbeen:{all:[-1,3],w:.6,b:'binnenbeen'},mouw:{all:[-1,4],w:.4,b:'arm'},schouder:{all:[-1,3],w:.5,b:'schouder'},nek:{all:[0,3],w:.5,b:'nek'},bovenarm:{all:[4,10],w:.5,b:'bovenarm'},pols:{all:[2,6],w:.2,b:'pols'},lagetaille:{all:[-1,4],w:1,b:'lagetaille'},ruglengte:{all:[0,4],w:.3,b:'ruglengte'}};
+const EASE={borst:{strak:[4,10],normaal:[8,18],ruim:[16,28],w:1,b:'borst'},taille:{all:[-1,4],w:1,b:'taille'},heup:{all:[2,10],w:.8,b:'heup'},binnenbeen:{all:[-1,3],w:.6,b:'binnenbeen'},mouw:{all:[-1,4],w:.4,b:'arm'},schouder:{all:[-1,3],w:.5,b:'schouder'},nek:{all:[0,3],w:.5,b:'nek'},bovenarm:{all:[4,10],w:.5,b:'bovenarm'},pols:{all:[2,6],w:.2,b:'pols'},lagetaille:{all:[-1,4],w:1,b:'lagetaille'},buitenbeen:{all:[-2,2],w:.6,b:'buitenbeen'},buik:{all:[0,6],w:.8,b:'buik'},ruglengte:{all:[0,4],w:.3,b:'ruglengte'}};
 function evalGarment(T,p,m){const pr=p.pref||'normaal';const flat=new Set();
   const res=T.rows.map(o=>{let pen=0,n=0;const cells={};
     for(const k of T.keys){if(!o.v[k])continue;let g=(o.v[k][0]+o.v[k][1])/2;const E=EASE[k];
@@ -996,7 +1068,7 @@ function evalGarment(T,p,m){const pr=p.pref||'normaal';const flat=new Set();
       cells[k]={t:`${e>=0?'+':''}${fc(e)}`,c:off===0?'ok':off<=3?'warn':'bad'};}
     return{l:o.l,pen,n,cells};});
   const ok=res.filter(r=>r.n);return{res,best:ok.length?ok.reduce((a,b)=>b.pen<a.pen?b:a):null,flat};}
-const PKL={lagetaille:'Lage taille',torso:'Torso',bovenarm:'Bovenarm',pols:'Pols',ruglengte:'Ruglengte',lengte:'Lengte',binnenbeen:'Binnenbeen',borst:'Borst',taille:'Taille',heup:'Heup',schouder:'Schouder',mouw:'Mouw',nek:'Hals',glen:'Lengte stuk'};
+const PKL={buitenbeen:'Buitenbeen',buik:'Buik',lagetaille:'Lage taille',torso:'Torso',bovenarm:'Bovenarm',pols:'Pols',ruglengte:'Ruglengte',lengte:'Lengte',binnenbeen:'Binnenbeen',borst:'Borst',taille:'Taille',heup:'Heup',schouder:'Schouder',mouw:'Mouw',nek:'Hals',glen:'Lengte stuk'};
 function runPaste(){const p=P();const {m:m0}=latest(p);const {m}=withKnown(p,m0);const box=$('#pres');if(!box)return;
   const T=parseTable($('#ptab').value,ui.ptu||'auto');if(T.err){box.innerHTML=`<p class="small" style="color:var(--bad)">${esc(T.err)}</p>`;return;}
   const mode=pMode(T,ui.ptm||'auto',m);let h=`<p class="small muted">Gelezen: ${T.rows.length} maten met ${T.keys.map(k=>PKL[k].toLowerCase()).join(', ')}${T.inch?' (inch omgerekend naar cm)':''}. Herkend als <b>${mode==='body'?'lichaamsmaten':'maten van het kledingstuk'}</b>; klopt dat niet, kies het hierboven.</p>`;
@@ -1048,8 +1120,8 @@ function vBnotes(){const ks=[...new Set([...Object.keys(S.bnotes),...S.notes.map
   <form id="bnform" class="inline" style="margin-top:10px"><div><label for="bnb" class="small">Merk toevoegen</label><input id="bnb" list="brandlist" required placeholder="bv. Zara"></div><div style="flex:0 0 auto"><button type="submit">Toevoegen</button></div></form></div>`;}
 
 /* ---------- controle, verschil en dubbel meten ---------- */
-const PLAUS={lagetaille:[35,185],ruglengte:[18,62],bovenarm:[12,60],pols:[9,26],torso:[80,205],lengte:[45,230],gewicht:[3,250],borst:[40,170],onderborst:[40,160],taille:[35,180],heup:[40,180],nek:[20,60],schouder:[20,65],arm:[25,95],mouwnek:[40,105],binnenbeen:[25,110],dij:[25,100],kuit:[18,65],hoofd:[40,66],hand:[10,32],vinger:[35,85],voet:[9,36],voetbreed:[4,14]};
-const PLAUS_A={lagetaille:[50,185],ruglengte:[33,62],bovenarm:[20,60],pols:[12,26],torso:[120,205],lengte:[120,230],gewicht:[30,250],borst:[65,170],onderborst:[55,160],taille:[45,180],heup:[65,180],nek:[26,60],schouder:[28,65],arm:[45,95],mouwnek:[65,105],binnenbeen:[55,110],dij:[35,100],kuit:[25,65],hoofd:[50,66],hand:[15,32],vinger:[40,85],voet:[18,36],voetbreed:[6,14]};
+const PLAUS={schouderomtrek:[50,180],buik:[40,200],buitenbeen:[40,135],enkel:[12,40],lagetaille:[35,185],ruglengte:[18,62],bovenarm:[12,60],pols:[9,26],torso:[80,205],lengte:[45,230],gewicht:[3,250],borst:[40,170],onderborst:[40,160],taille:[35,180],heup:[40,180],nek:[20,60],schouder:[20,65],arm:[25,95],mouwnek:[40,105],binnenbeen:[25,110],dij:[25,100],kuit:[18,65],hoofd:[40,66],hand:[10,32],vinger:[35,85],voet:[9,36],voetbreed:[4,14]};
+const PLAUS_A={schouderomtrek:[80,180],buik:[55,200],buitenbeen:[75,135],enkel:[17,40],lagetaille:[50,185],ruglengte:[33,62],bovenarm:[20,60],pols:[12,26],torso:[120,205],lengte:[120,230],gewicht:[30,250],borst:[65,170],onderborst:[55,160],taille:[45,180],heup:[65,180],nek:[26,60],schouder:[28,65],arm:[45,95],mouwnek:[65,105],binnenbeen:[55,110],dij:[35,100],kuit:[25,65],hoofd:[50,66],hand:[15,32],vinger:[40,85],voet:[18,36],voetbreed:[6,14]};
 const TOL=k=>k==='vinger'?3:['voet','voetbreed','hand'].includes(k)?0.5:k==='gewicht'?0.5:1;
 function prevVals(p,date){const o={},d={};for(const h of [...p.hist].filter(h=>h.d<date).sort((a,b)=>a.d<b.d?-1:1))for(const[k,v]of Object.entries(h.m))if(v!=null&&v!==''){o[k]=+v;d[k]=h.d;}return{m:o,d};}
 function checkVals(p,date,vals,pairs){const W0=[];const L=k=>FL[k]||k;const u=k=>(FIELDS.find(f=>f[0]===k)||[])[2]||'cm';
@@ -1062,6 +1134,8 @@ function checkVals(p,date,vals,pairs){const W0=[];const L=k=>FL[k]||k;const u=k=
   rel('voetbreed','voet',(a,b)=>a>b*0.6,'Voetbreedte is erg groot tegenover je voetlengte. Omgewisseld?');
   rel('binnenbeen','lengte',(a,b)=>a>b*0.56,'Binnenbeen is meer dan 56% van je lengte. Gemeten vanaf de taille in plaats van het kruis?');
   rel('ruglengte','lengte',(a,b)=>a>b*0.33,'Ruglengte is erg lang tegenover je lengte. Tot aan de taille gemeten, niet tot aan de heup?');
+  rel('buitenbeen','binnenbeen',(a,b)=>a<=b,'Buitenbeen is korter dan je binnenbeen. Omgewisseld?');
+  rel('enkel','kuit',(a,b)=>a>=b,'Enkel is dikker dan je kuit. Omgewisseld?');
   rel('pols','bovenarm',(a,b)=>a>=b,'Pols is dikker dan je bovenarm. Omgewisseld?');
   rel('arm','lengte',(a,b)=>a>b*0.45,'Armlengte is erg lang tegenover je lengte. Misschien vanaf de nek gemeten? Dat is de mouwlengte vanaf de nek.');
   const {m:pv,d:pd}=prevVals(p,date);const kid=p.type==='m';
@@ -1161,44 +1235,51 @@ async function shareImage(ps,msgEl){const cv=cardImage(ps);if(!cv){if(msgEl)msgE
   try{if(document.fonts&&document.fonts.ready)await document.fonts.ready;}catch(e){}const cv2=cardImage(ps);
   cv2.toBlob(async b=>{if(!b){if(msgEl)msgEl.textContent='Afbeelding maken lukte niet.';return;}try{const m=await shareBlob(b,`maatkaart-${ps.length>1?'gezin':ps[0].name.toLowerCase().replace(/\W+/g,'-')}.png`,'Maatkaart');if(msgEl)msgEl.textContent=m;}catch(e){if(msgEl)msgEl.textContent='Delen lukte niet.';}},'image/png');}
 /* ---------- afdrukbaar meetblad (A4) ---------- */
-const SHORT={lagetaille:'Lage taille',ruglengte:'Ruglengte',bovenarm:'Bovenarm',pols:'Pols',torso:'Torso',lengte:'Lengte',gewicht:'Gewicht',borst:'Borst',onderborst:'Onderborst',taille:'Taille',heup:'Heup',nek:'Hals',schouder:'Schouder',arm:'Arm',binnenbeen:'Binnenbeen',dij:'Dij',hoofd:'Hoofd',voet:'Voet',voetbreed:'Voetbreedte',mouwnek:'Mouw (nek)',kuit:'Kuit',hand:'Hand',vinger:'Vinger'};
+const SHORT={schouderomtrek:'Schouderomtrek',buik:'Buik',buitenbeen:'Buitenbeen',enkel:'Enkel',lagetaille:'Lage taille',ruglengte:'Ruglengte',bovenarm:'Bovenarm',pols:'Pols',torso:'Torso',lengte:'Lengte',gewicht:'Gewicht',borst:'Borst',onderborst:'Onderborst',taille:'Taille',heup:'Heup',nek:'Hals',schouder:'Schouder',arm:'Arm',binnenbeen:'Binnenbeen',dij:'Dij',hoofd:'Hoofd',voet:'Voet',voetbreed:'Voetbreedte',mouwnek:'Mouw (nek)',kuit:'Kuit',hand:'Hand',vinger:'Vinger'};
 /* silhouet in mm, bladvullend voor een vak van Wmm x Hmm */
 function sheetSvg(t,q,Wmm,Hmm){const B=silBody(t);const sp=silSpots(t,B).filter(([k])=>{const f=FIELDS.find(x=>x[0]===k);return f&&f[4].includes(t);});const pv=q?latest(q).m:{};
   const colW=44,top=6,bot=3;const k=Math.min((Hmm-top-bot)/655,(Wmm-2*(colW+8))/170);const ox=Wmm/2-180*k,oy=top+(Hmm-top-bot-655*k)/2+4*k;
   const col={L:[],R:[]};for(const s0 of [...sp].sort((a,b)=>a[2]-b[2]))col[s0[1]].push({k:s0[0],y:oy+s0[2]*k-4,path:s0[3],anc:s0[4]?[ox+s0[4][0]*k,oy+s0[4][1]*k]:null});
-  const nMax=Math.max(col.L.length,col.R.length);const gap=Math.min(17,(Hmm-top-bot-8-4)/Math.max(1,nMax-1));
+  const nMax=Math.max(col.L.length,col.R.length);const gap=Math.min(17,(Hmm-top-bot-8-4)/Math.max(1,nMax-1));const cp=gap<13;const bh=cp?6.8:8,lf=cp?2.9:3.3;
   for(const c of Object.values(col)){for(let i=0;i<c.length;i++){c[i].y=Math.max(c[i].y,i?c[i-1].y+gap:top+4);}const lim=Hmm-bot-8;for(let i=c.length-1;i>=0;i--){c[i].y=Math.min(c[i].y,i<c.length-1?c[i+1].y-gap:lim);}for(let i=0;i<c.length;i++)c[i].y=Math.max(c[i].y,top+4+i*gap);}
   const all=[...col.L.map(x=>({...x,side:'L'})),...col.R.map(x=>({...x,side:'R'}))];const num={};all.forEach((a,i)=>num[a.k]=i+1);
   const sw=v=>(v/k).toFixed(2);
   const body=`<g transform="translate(${ox.toFixed(2)},${oy.toFixed(2)}) scale(${k.toFixed(4)})">${B.svg.replace(/var\(--line\)/g,'#e4e0d6')}${all.map(a=>a.path?`<path d="${a.path}" fill="none" stroke="#1d1b16" stroke-width="${sw(0.45)}" stroke-dasharray="${sw(1.6)} ${sw(1)}"/>`:'').join('')}</g>`;
-  const boxes=all.map(a=>{const f=FIELDS.find(z=>z[0]===a.k);const L=a.side==='L';const rx=L?8:Wmm-colW;const rw=colW-8;const cx=L?3.6:Wmm-colW-4.4;const ly=a.y+4;
-    return `${a.anc?`<line x1="${L?rx+rw:rx-8.4}" y1="${ly}" x2="${a.anc[0].toFixed(2)}" y2="${a.anc[1].toFixed(2)}" stroke="#999" stroke-width="0.25"/>`:''}<circle cx="${cx}" cy="${ly}" r="3.4" fill="#f5c518" stroke="#1d1b16" stroke-width="0.3"/><text x="${cx}" y="${ly+1.35}" font-size="3.8" font-weight="700" text-anchor="middle">${num[a.k]}</text><text x="${rx}" y="${a.y-1.1}" font-size="3.3" font-weight="700">${esc(SHORT[a.k]||f[1])} <tspan font-weight="400" fill="#555">(${f[2]})</tspan></text><rect x="${rx}" y="${a.y}" width="${rw}" height="8" rx="1.2" fill="#fff" stroke="#1d1b16" stroke-width="0.35"/>${pv[a.k]!=null?`<text x="${rx+rw-1}" y="${a.y+6.8}" font-size="2.6" text-anchor="end" fill="#888" data-v="1">vorige ${fc(pv[a.k])}</text>`:''}`;}).join('');
+  const boxes=all.map(a=>{const f=FIELDS.find(z=>z[0]===a.k);const L=a.side==='L';const rx=L?8:Wmm-colW;const rw=colW-8;const cx=L?3.6:Wmm-colW-4.4;const ly=a.y+bh/2;
+    return `${a.anc?`<line x1="${L?rx+rw:rx-8.4}" y1="${ly}" x2="${a.anc[0].toFixed(2)}" y2="${a.anc[1].toFixed(2)}" stroke="#999" stroke-width="0.25"/>`:''}<circle cx="${cx}" cy="${ly}" r="3.4" fill="#f5c518" stroke="#1d1b16" stroke-width="0.3"/><text x="${cx}" y="${ly+1.35}" font-size="3.8" font-weight="700" text-anchor="middle">${num[a.k]}</text><text x="${rx}" y="${a.y-0.9}" font-size="${lf}" font-weight="700">${esc(SHORT[a.k]||f[1])} <tspan font-weight="400" fill="#555">(${f[2]})</tspan></text><rect x="${rx}" y="${a.y}" width="${rw}" height="${bh}" rx="1.2" fill="#fff" stroke="#1d1b16" stroke-width="0.35"/>${pv[a.k]!=null?`<text x="${rx+rw-1}" y="${a.y+6.8}" font-size="2.6" text-anchor="end" fill="#888" data-v="1">vorige ${fc(pv[a.k])}</text>`:''}`;}).join('');
   return {svg:`<svg viewBox="0 0 ${Wmm} ${Hmm}" width="${Wmm}mm" height="${Hmm}mm" xmlns="http://www.w3.org/2000/svg" style="display:block;font-family:Arial,sans-serif">${body}${boxes}</svg>`,order:all.map(a=>a.k),num};}
 /* mode: met (uitleg op hetzelfde blad), zonder, apart (uitleg op een tweede blad) */
-function printSheet(t,q,mode='met'){const W0=190,PH=276,HD=17;const figH=mode==='met'?PH-HD-105:PH-HD-12;const S0=sheetSvg(t,q,W0,figH);
-  const items=S0.order.map(k=>{const f=FIELDS.find(z=>z[0]===k);return `<li><span class="nr">${S0.num[k]}</span><b>${esc(f[1])}</b> (${f[2]}): ${esc(f[3])}</li>`;}).join('');
+/* lettergrootte zoeken zodat de uitleg in het vak past (schatting, ruim genomen) */
+function fitText(texts,colW,cols,availH,maxPt,minPt,lh,gapMm,indent){for(let pt=maxPt;pt>=minPt;pt-=0.25){const cw=pt*0.3528*0.5;const cpl=Math.floor((colW-indent)/cw);const lines=texts.reduce((a,t)=>a+Math.ceil(t.length/cpl),0);
+    const h=(lines*pt*0.3528*lh+texts.length*gapMm)/cols*1.12;if(h<=availH)return{pt,h};}return{pt:minPt,h:availH};}
+function printSheet(t,q,mode='met'){const W0=190,PH=271,HD=17;const ks=FIELDS.filter(f=>f[4].includes(t));
+  const short=x=>x.split(/(?<=\.)\s/)[0];const txt=f=>`${f[1]} (${f[2]}): ${mode==='met'?short(f[3]):f[3]}`;
+  const fm=null;const nSide=Math.max(...['L','R'].map(sd=>silSpots(t,silBody(t)).filter(([k,sd2])=>sd2===sd&&ks.some(f=>f[0]===k)).length));
+  const figH=mode==='met'?Math.min(PH-HD-62,Math.max(PH-HD-100,11.4*(nSide-1)+20)):PH-HD-12;const S0=sheetSvg(t,q,W0,figH);
+  const items=S0.order.map(k=>{const f=FIELDS.find(z=>z[0]===k);return `<li><span class="nr">${S0.num[k]}</span><b>${esc(f[1])}</b> (${f[2]}): ${esc(mode==='met'?short(f[3]):f[3])}</li>`;}).join('');
+  const fa=mode==='apart'?fitText(ks.map(txt),(W0-8)/2,2,PH-HD-40,12.5,8.5,1.45,4.2,8):null;
   const tip='Meet met een soepel lint op de blote huid of over dun ondergoed. Sta recht en ontspannen, adem normaal en trek het lint niet strak. Laat iemand anders meten als dat kan; twijfel je, meet twee keer en neem het gemiddelde. Tik de getallen daarna over in de Maatkaart (Afmetingen › Invulblad met silhouet).';
   const head=(h,sub)=>`<div class="hd"><div><h1>${h}</h1><div>${sub}</div></div><div>Naam <span class="ln">${q?esc(q.name):''}</span><br><br>Datum <span class="ln"></span></div></div>`;
-  const p1=`<div class="pg">${head('Meetblad',esc(TYPE[t]))}<div class="fig">${S0.svg}</div>${mode==='met'?`<div class="how sm"><h2>Zo meet je (de nummers horen bij de vakjes)</h2><ol>${items}</ol><p class="tip">${tip}</p></div>`:mode==='zonder'?`<p class="tip" style="margin-top:auto">${tip}</p>`:'<p class="tip" style="margin-top:auto">De uitleg bij elk nummer staat op het tweede blad.</p>'}</div>`;
+  const p1=`<div class="pg">${head('Meetblad',esc(TYPE[t]))}<div class="fig">${S0.svg}</div>${mode==='met'?`<div class="how sm"><h2>Zo meet je (de nummers horen bij de vakjes; uitgebreide uitleg: kies "uitleg op een apart blad")</h2><ol>${items}</ol><p class="tip">Soepel lint op de huid, niet strak trekken. Twijfel je? Meet twee keer en neem het gemiddelde.</p></div>`:mode==='zonder'?`<p class="tip" style="margin-top:auto">${tip}</p>`:'<p class="tip" style="margin-top:auto">De uitleg bij elk nummer staat op het tweede blad.</p>'}</div>`;
   const p2=mode==='apart'?`<div class="pg">${head('Zo meet je',esc(TYPE[t])+' · de nummers horen bij de vakjes op het meetblad')}<div class="how lg"><ol>${items}</ol><p class="tip">${tip}</p></div></div>`:'';
   return `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Meetblad ${esc(q?q.name:TYPE[t])}</title><style>@page{size:A4;margin:10mm}*{box-sizing:border-box}body{font:10pt Arial,sans-serif;color:#1d1b16;margin:0}
   .pg{height:${PH}mm;display:flex;flex-direction:column;overflow:hidden;break-after:page}.pg:last-child{break-after:auto}h1{font-size:18pt;margin:0}h2{font-size:11pt;margin:0 0 1.5mm}
   .hd{height:${HD}mm;flex:none;display:flex;justify-content:space-between;align-items:end;border-bottom:3px solid #f5c518;padding-bottom:2mm}.ln{display:inline-block;border-bottom:1px solid #1d1b16;min-width:45mm;margin-left:2mm}
-  .fig{flex:none;height:${figH}mm;margin-top:2mm}.how{flex:1;min-height:0;border-top:1px solid #ccc;padding-top:2mm;display:flex;flex-direction:column}
+  .fig{flex:none;height:${figH}mm;margin-top:2mm}.how{flex:1;min-height:0;overflow:hidden;border-top:1px solid #ccc;padding-top:2mm;display:flex;flex-direction:column}
   ol{list-style:none;padding:0;margin:0}li{break-inside:avoid;position:relative}.nr{display:inline-block;background:#f5c518;border:1px solid #1d1b16;border-radius:50%;text-align:center;font-weight:700;margin-right:1.5mm}
-  .sm ol{columns:3;column-gap:5mm;font-size:7.5pt;line-height:1.22}.sm li{margin:0 0 1.1mm}.sm .nr{width:4mm;height:4mm;line-height:3.6mm;font-size:6.5pt}
-  .lg{border:0;padding-top:5mm}.lg ol{columns:2;column-gap:8mm;font-size:${S0.order.length>20?11.5:12.5}pt;line-height:1.45;column-fill:balance}.lg li{margin:0 0 4.2mm;padding-left:8mm}.lg .nr{position:absolute;left:0;top:.3mm;width:6mm;height:6mm;line-height:5.6mm;font-size:9pt}
+  .sm ol{columns:3;column-gap:5mm;font-size:${fm?fm.pt:7.5}pt;line-height:1.22}.sm li{margin:0 0 1.1mm}.sm .nr{width:4mm;height:4mm;line-height:3.6mm;font-size:6.5pt}
+  .lg{border:0;padding-top:5mm}.lg ol{columns:2;column-gap:8mm;font-size:${fa?fa.pt:11}pt;line-height:1.45;column-fill:balance}.lg li{margin:0 0 4.2mm;padding-left:8mm}.lg .nr{position:absolute;left:0;top:.3mm;width:6mm;height:6mm;line-height:5.6mm;font-size:9pt}
   .tip{font-size:7.8pt;color:#444;margin:1.5mm 0 0}.lg .tip{font-size:10pt;margin-top:auto;background:#fdf4cf;padding:3mm 4mm;border-radius:2mm}
-  @media screen{body{background:#eee}.pg{background:#fff;width:210mm;margin:8mm auto;padding:10mm;height:297mm}}</style></head><body>${p1}${p2}</body></html>`;}
+  @media screen{body{background:#eee}.pg{background:#fff;width:210mm;margin:8mm auto;padding:10mm;height:297mm}}</style></head><body>${p1}${p2}<script>(function(){document.querySelectorAll('.how').forEach(function(h){var ol=h.querySelector('ol');if(!ol)return;var lg=h.classList.contains('lg');var f=lg?13:9;ol.style.fontSize=f+'pt';while(f>(lg?8:5.8)&&h.scrollHeight>h.clientHeight-2){f-=0.25;ol.style.fontSize=f+'pt';}});})();<\/script></body></html>`;}
 const SHEETM={met:'met uitleg',zonder:'zonder uitleg',apart:'uitleg apart'};
 async function openSheet(t,q,msgEl,mode='met'){if(isNative()){try{const r=await fetch(`invulblad-${t}-${mode}.pdf`);if(!r.ok)throw new Error('HTTP '+r.status);const m=await shareBlob(await r.blob(),`meetblad-${({h:'man',d:'vrouw',m:'meisje'})[t]}-${mode}.pdf`,'Meetblad');if(msgEl)msgEl.textContent=m||'';}catch(e){if(msgEl)msgEl.textContent='Meetblad openen lukte niet: '+(e.message||e);}return;}
   const w=window.open('','_blank');if(!w){if(msgEl)msgEl.innerHTML=`Je browser blokkeert nieuwe vensters. <a href="invulblad-${t}-${mode}.pdf" download>Download de pdf</a>.`;return;}
   w.document.open();w.document.write(printSheet(t,q,mode));w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);}
-window.MK={printSheet,parseLabel,parseTable,mergeS,checkVals:(...a)=>checkVals(...a),notifPlan};
+window.MK={printSheet,parseLabel,parseTable,mergeS,parseImport,impNum,checkVals:(...a)=>checkVals(...a),notifPlan};
 
 /* ---------- stappenplan ---------- */
 let wz=null;
-function wizOpen(){const p=P();const order=['lengte','borst','onderborst','taille','lagetaille','heup','binnenbeen','nek','ruglengte','torso','voet','voetbreed','schouder','arm','mouwnek','bovenarm','pols','dij','kuit','hoofd','hand','vinger','gewicht'];
+function wizOpen(){const p=P();const order=['lengte','borst','onderborst','taille','buik','lagetaille','heup','buitenbeen','binnenbeen','nek','ruglengte','torso','voet','voetbreed','schouder','arm','mouwnek','bovenarm','pols','dij','kuit','enkel','schouderomtrek','hoofd','hand','vinger','gewicht'];
   const fl=order.map(k=>FIELDS.find(f=>f[0]===k)).filter(f=>f&&f[4].includes(p.type));wz={i:0,fl,vals:{},pairs:{}};wizDraw();}
 function wizDraw(){let el=$('#wiz');if(!wz){if(el)el.remove();return;}
   if(!el){el=document.createElement('div');el.id='wiz';el.className='wiz';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);}
@@ -1234,6 +1315,8 @@ document.addEventListener('click',e=>{
   if(d.wall){ui.wall=!ui.wall;saveUi();render();return;}
   if(d.scan){scanTarget=d.scan;let i=$('#scanin');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.setAttribute('capture','environment');i.id='scanin';i.hidden=true;document.body.appendChild(i);}i.value='';i.click();return;}
   if(d.nret){const n=S.notes.find(x=>x.id===d.nret);if(n){n.rs='terug';touch();render();}return;}
+  if(b.id==='imread'){imp=parseImport($('#imtxt').value);ui.impMsg='';impDraw();return;}
+  if(b.id==='imgo'){if(imp)impApply();return;}
   if(b.id==='ptgo'){ui.ptab=$('#ptab').value;runPaste();return;}
   if(b.id==='ptclr'){ui.ptab='';$('#ptab').value='';$('#pres').innerHTML='';return;}
   if(d.goto){if(d.pid2)ui.pid=d.pid2;go(d.goto);return;}
@@ -1327,6 +1410,9 @@ document.addEventListener('change',e=>{
   else if(t.id==='ppref'){p.pref=t.value;touch();}
   else if(['cvA','cvS','cvB'].includes(t.id)){if(t.id==='cvA')ui.cvS=0;ui[t.id]=t.value;ui.cvOpen=true;saveUi();render();}
   else if(['scA','scS','scB'].includes(t.id)){if(t.id==='scA')ui.scS=null;ui[t.id]=t.value;ui.scOpen=true;saveUi();render();}
+  else if(t.dataset.imp!=null&&imp){imp[+t.dataset.imp].pid=t.value;impDraw();}
+  else if(t.dataset.imf!=null&&imp){const [bi,ri]=t.dataset.imf.split('|').map(Number);const r=imp[bi].rows[ri];r.k=t.value;if(r.k&&r.v==null){const n=impNum(r.raw,r.k);if(n){r.v=n.v;r.note=n.note||'';}}impDraw();}
+  else if(t.id==='imdate'&&imp){impDraw();}
   else if(t.id==='ptm'||t.id==='ptu'){ui[t.id]=t.value;saveUi();if($('#pres').innerHTML)runPaste();}
   else if(t.dataset.bnf!=null){const k=t.dataset.bnf;S.bnotes[k]={...(S.bnotes[k]||{}),fit:t.value};touch();}
   else if(t.dataset.bnt!=null){const k=t.dataset.bnt;S.bnotes[k]={...(S.bnotes[k]||{}),txt:t.value.trim()};touch();}
@@ -1340,7 +1426,7 @@ document.addEventListener('input',e=>{if(['cw','cwt','ctw','cl','clen','cmo'].in
   if(e.target.id==='ptab')ui.ptab=e.target.value;
   if(e.target.id==='wq'){const v=e.target.value.trim();const hit=allBrands().find(b=>b.toLowerCase()===v.toLowerCase());const nv=hit||(v?ui.wb:'');if(nv!==ui.wb&&(hit||!v)){ui.wb=nv;saveUi();render();const n=$('#wq');if(n){n.focus();const L=n.value.length;try{n.setSelectionRange(L,L);}catch(x){}}}}
   if(e.target.id==='bq'){ui.q=e.target.value;const pos=e.target.selectionStart;render();const n=$('#bq');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(x){}}}});
-document.addEventListener('toggle',e=>{const t=e.target;if(t.id==='bkcard')ui.bkOpen=t.open;else if(t.id==='cvbox')ui.cvOpen=t.open;else if(t.id==='scbox')ui.scOpen=t.open;},true);
+document.addEventListener('toggle',e=>{const t=e.target;if(t.id==='impbox'){ui.impOpen=t.open;if(!t.open)ui.impMsg='';}else if(t.id==='bkcard')ui.bkOpen=t.open;else if(t.id==='cvbox')ui.cvOpen=t.open;else if(t.id==='scbox')ui.scOpen=t.open;},true);
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.find(x=>x[0]===v)&&v!==ui.view){ui.view=v;render();}});
 
 render();
