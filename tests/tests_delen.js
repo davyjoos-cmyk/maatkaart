@@ -24,6 +24,10 @@ test('back-upherinnering in de browser',async()=>{const A=load();A.go('overzicht
 test('afdrukbaar meetblad en afbeelding',async()=>{const A=load();const h=A.w.MK.printSheet('d',null);ok(/<svg/.test(h)&&/Zo meet je/.test(h)&&/Onderborst/.test(h),'meetblad onvolledig');
   const h2=A.w.MK.printSheet('h',A.w.document&&null);ok(!/Onderborst/.test(h2),'onderborst op herenblad');
   let opened=null;A.w.open=()=>{opened={document:{open(){},write(x){opened.html=x;},close(){}},focus(){},print(){}};return opened;};
-  A.who('ma');A.go('meten');A.click('[data-sheet="d"]');ok(opened&&/Mama/.test(opened.html)&&/vorige 96/.test(opened.html),'persoonlijk meetblad niet geopend');
+  A.who('ma');A.go('meten');A.click('[data-sheet="d"]');ok(opened&&/<h1>Mama<\/h1>/.test(opened.html)&&!/data-v="1"/.test(opened.html),'leeg meetblad met naam niet geopend');
+  A.click('[data-sfill="1"]');ok(A.$('[data-sfill="1"]').getAttribute('aria-pressed')==='true','keuze ingevuld niet aangeduid');A.click('[data-sheet="d"]');
+  ok(/data-v="1">96</.test(opened.html)&&/Laatste meting: 10\/0?6\/2026/.test(opened.html),'ingevulde maten of datum ontbreken');
+  const calls=[];const B=load({before:w=>{w.Capacitor={isNativePlatform:()=>true,Plugins:{Print:{print:async o=>{calls.push(o);}}}};}});B.who('ma');B.go('meten');B.click('[data-sfill="1"]');B.click('[data-sm="apart"]');await wait(20);
+  ok(calls[0]&&/<h1>Mama<\/h1>/.test(calls[0].html)&&/data-v="1">96</.test(calls[0].html)&&(calls[0].html.match(/class="pg"/g)||[]).length===2,'apk: afdrukken via Android niet aangeroepen');
   A.go('overzicht');A.click('[data-img="all"]');await wait(30);ok(/kan hier niet|Gedeeld|Gedownload/.test(A.$('#copied').textContent),'geen reactie op afbeelding delen');});
 };

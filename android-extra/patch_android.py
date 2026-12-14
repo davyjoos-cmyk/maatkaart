@@ -1,7 +1,7 @@
 # Voegt de eigen plugins (update, tekstherkenning) en permissies toe aan het Capacitor-Android-project.
 import os, re, shutil
 J = 'android/app/src/main/java/be/maatkaart/app/'
-for f in ['MainActivity', 'AppUpdatePlugin', 'OcrPlugin']:
+for f in ['MainActivity', 'AppUpdatePlugin', 'OcrPlugin', 'PrintPlugin']:
     shutil.copy('android-extra/%s.java' % f, J + f + '.java')
 for root, _, files in os.walk('android-extra/res'):
     for f in files:
