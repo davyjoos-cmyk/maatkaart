@@ -19,5 +19,5 @@ test('meetblad: één pagina met genummerde vakjes en uitleg',async()=>{const A=
   const ap=A.w.MK.printSheet('m',null,'apart');ok((ap.match(/class="pg"/g)||[]).length===2&&/Zo meet je/.test(ap)&&/class="how lg"/.test(ap),'apart: geen tweede blad met uitleg');
   const big=+((z.match(/scale\(([\d.]+)\)/)||[])[1]);const small=+((h.match(/scale\(([\d.]+)\)/)||[])[1]);ok(big>small*1.3,'silhouet zonder uitleg niet groter ('+big+' / '+small+')');
   let html=null;A.w.open=()=>{const o={document:{open(){},write(x){html=x;},close(){}},focus(){},print(){}};return o;};
-  A.who('pa');A.go('meten');ok(A.$$('[data-smode]').length===3,'drie keuzes ontbreken');A.click('[data-smode="apart"]');A.click('#sheetgo');ok(html&&(html.match(/class="pg"/g)||[]).length===2&&/Papa/.test(html),'keuze apart opent niet het juiste blad');});
+  A.who('pa');A.go('afdrukken');ok(A.$$('[data-smode]').length===3,'drie keuzes ontbreken');A.click('[data-smode="apart"]');A.click('#sheetgo');ok(html&&(html.match(/class="pg"/g)||[]).length===2&&/Papa/.test(html),'keuze apart opent niet het juiste blad');});
 };

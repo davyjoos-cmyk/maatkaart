@@ -1,6 +1,6 @@
 module.exports=(test,ok,load,wait)=>{
 test('app start zonder fouten op elk tabblad',async()=>{const A=load();
-  for(const v of ['overzicht','winkel','meten','merken','kast','groei','notities']){A.go(v);ok(A.$('#app').innerHTML.length>200,'tabblad '+v+' is leeg');}
+  for(const v of ['overzicht','winkel','meten','merken','kast','groei','notities','afdrukken','instellingen']){A.go(v);ok(A.$('#app').innerHTML.length>200,'tabblad '+v+' is leeg');}
   ok(A.errs.length===0,'scriptfouten: '+A.errs.join('; '));});
 test('merk naar merk omrekenen (kleding en schoenen)',async()=>{const A=load();A.who('ma');A.go('merken');
   ok(A.$('#cvbox'),'omrekenkaart ontbreekt');const opts=[...A.$('#cvA').options].map(o=>o.textContent);
