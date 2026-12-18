@@ -20,7 +20,7 @@ function load(opts={}){
   const click=s=>el(s).dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
   const set=(s,v,ev='change')=>{const e=el(s);e.value=v;e.dispatchEvent(new w.Event(ev,{bubbles:true}));};
   const submit=s=>el(s).dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
-  const go=v=>click(`[data-view="${v}"]`);const who=id=>click(`[data-pid="${id}"]`);
+  const go=v=>{if(!d.querySelector(`[data-view="${v}"]`))click('#tabs [data-view="meer"]');click(`[data-view="${v}"]`);};const who=id=>click(`[data-pid="${id}"]`);
   const S=()=>JSON.parse(w.localStorage.getItem('maatkaart-v1')||'null');
   const text=()=>$('#app').textContent.replace(/\s+/g,' ');
   return {w,d,$,$$,click,set,submit,go,who,S,errs,text};}
