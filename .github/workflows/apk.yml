@@ -51,7 +51,7 @@ jobs:
           # APP_VER hier zelf berekenen: via GITHUB_ENV is hij pas in de volgende stappen beschikbaar
           APP_VER=$(grep -o 'maatkaart-v[0-9.]*' sw.js | head -1 | sed 's/maatkaart-v//')
           echo "APP_VER=$APP_VER" >> "$GITHUB_ENV"
-          cp index.html manifest.webmanifest icon-*.png invulblad-*.pdf www/
+          cp index.html manifest.webmanifest icon-*.png invulblad-*.pdf www/ && cp -r fonts www/
           # In de apk is een service worker niet nodig: de bestanden zitten al in de app.
           echo "// uitgeschakeld in de apk" > www/sw.js
           # Versienummer en datum in de app zetten (voor de updateknop)

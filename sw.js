@@ -1,6 +1,6 @@
 // Maatkaart service worker: app werkt offline. Verhoog VERSIE bij een update.
 const VERSIE = 'maatkaart-v2';
-const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './fonts/archivo-latin-500-normal.woff2', './fonts/archivo-latin-700-normal.woff2', './fonts/archivo-latin-800-normal.woff2', './fonts/source-sans-3-latin-400-normal.woff2', './fonts/source-sans-3-latin-600-normal.woff2', './fonts/source-sans-3-latin-700-normal.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIE).then(c => c.addAll(APP)).then(() => self.skipWaiting()));
 });
