@@ -15,7 +15,7 @@ test('overzicht staat boven de namen; tabbladen per persoon',async()=>{const A=l
 test('navigatie onderaan met Meer',async()=>{const A=load();A.who('pa');
   const nav=A.$('nav#tabs.bnav');ok(nav&&!nav.closest('header'),'navigatie staat niet onderaan');
   ok(A.$$('#tabs .bn').map(b=>b.dataset.view).join()==='meten,merken,winkel,notities,meer','verkeerde knoppen in de navigatie');
-  A.click('#tabs [data-view="meer"]');ok(/Meer voor Papa/.test(A.text())&&A.$$('.mtile').length===4,'Meer-scherm onvolledig');
+  A.click('#tabs [data-view="meer"]');ok(/Meer voor Papa/.test(A.text())&&A.$$('.mtile').length===5,'Meer-scherm onvolledig');
   A.click('.mtile[data-view="groei"]');ok(A.$('#tabs [data-view="meer"][aria-current="page"]'),'Meer niet actief bij Groei');
   A.go('afdrukken');ok(A.$('#sheetgo'),'afdrukken niet bereikbaar via Meer');});
 test('maat per merk toont eerst eigen merken',async()=>{const A=load();A.who('pa');A.go('merken');
@@ -26,6 +26,6 @@ test('maat per merk toont eerst eigen merken',async()=>{const A=load();A.who('pa
 test('opslaanknop schuift mee na invullen',async()=>{const A=load();A.who('pa');A.go('meten');
   const sp=A.$('.savep');ok(sp&&!sp.classList.contains('stk'),'opslaanbalk al vast voor invullen');
   const i=A.$('[data-sv="borst"]');i.value=100;i.dispatchEvent(new A.w.Event('input',{bubbles:true}));ok(A.$('.savep').classList.contains('stk'),'opslaanbalk schuift niet mee');});
-test('duidelijkere namen',async()=>{const A=load();A.who('pa');A.go('notities');const t=A.text();
+test('duidelijkere namen',async()=>{const A=load();A.who('pa');A.go('notities');let t=A.text();A.go('check');t+=A.text();
   ok(/Past dit kledingstuk\?/.test(t)&&/Kleren die goed passen/.test(t)&&!/Kledingstuk-check|Referentiekledingstukken/.test(t),'oude namen nog zichtbaar');});
 };

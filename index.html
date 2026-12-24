@@ -30,7 +30,9 @@ h1{font-size:clamp(28px,5vw,44px);font-weight:800;margin:0;text-wrap:balance}
 h2{font-size:24px;font-weight:800;margin:0 0 10px}
 h3{font-size:18px;font-weight:700;margin:0}
 a{color:var(--acc)}
-.top{background:var(--tape);color:#1d1b16;padding:18px max(5vw,16px) 0}
+.top{background:var(--tape);color:#1d1b16;padding:10px max(5vw,16px) 0}
+.top .hrow{margin-bottom:8px}
+@media(max-width:600px){.top h1{font-size:24px}.top .pchip{padding:6px 13px;font-size:15px;min-height:40px}.top .people{gap:6px;padding-bottom:10px}}
 .top p{margin:4px 0 14px;max-width:62ch}
 .people{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:14px}
 .tabs[hidden]{display:none!important}
@@ -42,6 +44,9 @@ a{color:var(--acc)}
 .star{font-size:24px;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;margin:-10px -6px -10px -4px}
 #app a{overflow-wrap:anywhere}
 .bnav{justify-content:center}.bn{max-width:132px}
+.conf{margin-top:6px;font-weight:600}.conf.hi{color:var(--ok)}.conf.mid{color:var(--ink)}.conf.est{color:light-dark(#8a5a00,#f0c060)}
+.addsum{cursor:pointer;font:700 18px Archivo,sans-serif;min-height:44px;display:flex;align-items:center;list-style:none}.addsum::-webkit-details-marker{display:none}.addbox[open] .addsum{margin-bottom:10px}
+.swl{font-size:14px}.chk{display:flex;gap:8px;align-items:center;min-height:40px}.chk input{width:22px;height:22px;min-height:0}
 .bn .bi{font-size:21px;line-height:1.1}
 .bn[aria-current=page]{opacity:1;background:var(--tape);color:#1d1b16}
 .bn:focus-visible,.mtile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -142,7 +147,6 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 <body>
 <header class="top">
   <div class="hrow" data-updwrap><h1>Maatkaart</h1><div class="hbtns"><button type="button" class="hbtn" data-upd="check" aria-label="Zoek update">⟳<span class="hl"> Update</span><span class="dot" id="upddot" hidden></span></button><button type="button" class="hbtn" data-view="instellingen" aria-label="Instellingen">⚙<span class="hl"> Instellingen</span></button></div><div class="updbox small" hidden aria-live="polite"></div></div>
-  <p>Jullie lichaamsmaten op één plek, met de maat die bij elk merk past.</p>
   <div class="people" id="people"></div>
 </header>
 <main id="app"></main>
@@ -428,6 +432,15 @@ C('hema_m','HEMA meisjes','m',['boven','onder'],rng([
 C('soliver_d','s.Oliver','d',['boven','onder'],pts([
  {l:'XXS',eu:'32',v:{borst:80,taille:61,heup:87}},{l:'XS',eu:'34',v:{borst:84,taille:65,heup:91}},{l:'S',eu:'36',v:{borst:88,taille:69,heup:95}},{l:'M',eu:'38',v:{borst:92,taille:73,heup:99}},{l:'L',eu:'40',v:{borst:96,taille:77,heup:103}},{l:'XL',eu:'42',v:{borst:101,taille:82,heup:108}},{l:'XXL',eu:'44',v:{borst:106,taille:87,heup:113}},{l:'3XL',eu:'46',v:{borst:111,taille:92,heup:118}},{l:'4XL',eu:'48',v:{borst:116,taille:97,heup:123}}]),
  'https://www.soliver.de/groessenberatung/groessentabelle-damen/','Tops, jurken en jassen. Grotere maten bij de lijn s.Oliver Triangle.');
+C('we_h','WE Fashion','h',['boven'],rng([
+ ['XS','42-44',{borst:R(82,88)}],['S','44-46',{borst:R(88,94)}],['M','48-50',{borst:R(94,100)}],['L','50-52',{borst:R(100,106)}],['XL','52-54',{borst:R(106,112)}],['2XL','56',{borst:R(112,118)}],['3XL','58',{borst:R(118,124)}]]),
+ 'https://www.wefashion.nl/nl_NL/size-chart-men-tops.html','Officiële tabel van WE voor tops, truien en jassen (WE heette vroeger HIM voor heren). WE kiest de maat op borstomtrek.');
+C('we_d','WE Fashion','d',['boven'],rng([
+ ['XS','34-36',{borst:R(77,82)}],['S','36-38',{borst:R(82,88)}],['M','38-40',{borst:R(88,94)}],['L','40-42',{borst:R(94,100)}],['XL','42-44',{borst:R(100,106)}]]),
+ 'https://www.wefashion.be/nl_BE/maattabel/women-maatadvies/size-chart-women-tops.html','Officiële tabel van WE voor tops. Voor grotere maten: zie WE Fashion (grote maten).');
+C('we_dp','WE Fashion (grote maten)','d',['boven','onder'],pts([
+ {l:'XL',eu:'44',v:{borst:104}},{l:'2XL',eu:'46',v:{borst:109,taille:95,heup:115}},{l:'3XL',eu:'48',v:{borst:114,taille:100,heup:120}},{l:'4XL',eu:'50',v:{taille:106,heup:126}},{l:'5XL',eu:'52',v:{taille:112,heup:132}}]),
+ 'https://www.wefashion.be/nl_BE/size-chart-women-trousers.html','Curve-lijn van WE. Borstmaten van de tops, taille en heup van de broeken.');
 C('nb_h','New Balance','h',['boven','onder'],rng([
  ['XS','',{borst:R(84,89),taille:R(69,74),heup:R(81,86)}],['S','',{borst:R(89,97),taille:R(74,79),heup:R(86,94)}],['M','',{borst:R(97,104),taille:R(79,86),heup:R(94,102)}],['L','',{borst:R(104,112),taille:R(86,94),heup:R(102,109)}],['XL','',{borst:R(112,122),taille:R(94,104),heup:R(109,117)}],['XXL','',{borst:R(122,135),taille:R(104,117),heup:R(117,127)}],['3XL','',{borst:R(135,145),taille:R(117,127),heup:R(127,137)}],['4XL','',{borst:R(145,155),taille:R(127,137),heup:R(137,147)}],['5XL','',{borst:R(155,165),taille:R(137,147),heup:R(147,158)}]]),
  'https://nl.newbalance.eu/nl/sizechart-apparel.html','Sportkleding; ruime maten tot 5XL.');
@@ -482,7 +495,7 @@ const knownOf=(p,t)=>(p.known||[]).filter(x=>x.t===t&&x.f);
 const KEX={h:[['Jeans','W36 / L36'],['Schoenen','EU 47'],['Hemd','boord 43'],['T-shirt','XL'],['Trui','L'],['Jas','52'],['Ondergoed','L'],['Sokken','47-50']],
  d:[['Jeans','W28 / L32'],['Schoenen','EU 39'],['Bh','75C'],['Kleding','M of 38'],['Jurk','38'],['Jas','40'],['Ondergoed','M'],['Sokken','39-42']],
  m:[['Kindermaat','158'],['Schoenen','EU 38'],['Jeans','164'],['Jas','164'],['T-shirt','S of 164'],['Ondergoed','158'],['Sokken','35-38']]};
-const BALIAS={'angelo litrico':'C&A','canda':'C&A','canada':'C&A','yessica':'C&A','jessica':'C&A','clockhouse':'C&A','westbury':'C&A','here+there':'C&A','here & there':'C&A','palomino':'C&A','c en a':'C&A','c&a':'C&A','hema':'HEMA','s.oliver':'s.Oliver','soliver':'s.Oliver'};
+const BALIAS={'angelo litrico':'C&A','canda':'C&A','canada':'C&A','yessica':'C&A','jessica':'C&A','clockhouse':'C&A','westbury':'C&A','here+there':'C&A','here & there':'C&A','palomino':'C&A','c en a':'C&A','c&a':'C&A','hema':'HEMA','s.oliver':'s.Oliver','soliver':'s.Oliver','we':'WE Fashion','we fashion':'WE Fashion','wefashion':'WE Fashion','him':'WE Fashion'};
 const brandKey=b=>{const k=String(b).replace(/ kids| teen| tieners| meisjes|\s*\(.*\)/g,'');return BALIAS[k.trim().toLowerCase()]||k;};
 const BRA_SRC='https://www.c-and-a.com/be/nl/shop/maat-bepalen-bh';
 const CATS=[['boven','Bovenkleding'],['onder','Broeken & rokken'],['jeans','Jeans'],['schoen','Schoenen'],['bh','Bh'],['acc','Accessoires'],['extra','Ondergoed, zwem & riem'],['werk','Werkkleding'],['intl','Omrekenen & kostuum']];
@@ -510,9 +523,9 @@ normS();
 let ui={view:'overzicht',pid:S.people[0].id,cat:'boven',q:''};
 try{Object.assign(ui,JSON.parse(localStorage.getItem(LS+'-ui')||'{}'));}catch(e){}
 if(!S.people.find(p=>p.id===ui.pid))ui.pid=S.people[0].id;
-const VIEWS=[['meten','Afmetingen'],['merken','Maat per merk'],['winkel','In de winkel'],['notities','Aankopen & check'],['kast','Kleerkast'],['groei','Groei'],['afdrukken','Afdrukken']];
+const VIEWS=[['meten','Afmetingen'],['merken','Maat per merk'],['winkel','In de winkel'],['notities','Aankopen'],['check','Past het?'],['kast','Kleerkast'],['groei','Groei'],['afdrukken','Afdrukken']];
 const NAV=[['meten','📏','Meten'],['merken','🏷️','Maten'],['winkel','🛍️','Winkel'],['notities','🧾','Aankopen'],['meer','☰','Meer']];
-const MEER=[['kast','👕','Kleerkast','Wat er in de kast hangt en wanneer het te klein wordt'],['groei','📈','Groei','Metingen door de tijd'],['afdrukken','🖨️','Afdrukken','Invulblad met silhouet, met of zonder maten'],['instellingen','⚙️','Instellingen','Back-up, samenvoegen, meldingen, update']];
+const MEER=[['check','🔎','Past het?','Webshoptabel nakijken, maattabel plakken, kleren die goed passen, merknotities'],['kast','👕','Kleerkast','Wat er in de kast hangt en wanneer het te klein wordt'],['groei','📈','Groei','Metingen door de tijd'],['afdrukken','🖨️','Afdrukken','Invulblad met silhouet, met of zonder maten'],['instellingen','⚙️','Instellingen','Back-up, samenvoegen, meldingen, update']];
 const VALID=v=>v==='overzicht'||v==='instellingen'||v==='meer'||VIEWS.some(x=>x[0]===v);
 if(location.hash&&VALID(location.hash.slice(1)))ui.view=location.hash.slice(1);
 
@@ -527,16 +540,23 @@ function fit(chart,m,cat){
   const w=W[cat]||W.boven;const keys=Object.keys(w).filter(k=>chart.sizes.some(s=>s.r[k]));
   const have=keys.filter(k=>m[k]!=null);
   if(!have.length)return{missing:keys};
+  const core=have.filter(k=>chart.sizes.every(s=>s.r[k]));const use=core.length?core:have;
   let best=-1,bd=1e9;
-  chart.sizes.forEach((s,i)=>{let d=0,n=0;for(const k of have){const r=s.r[k];if(!r)continue;n++;const v=m[k];d+=w[k]*(v<r[0]?r[0]-v:v>r[1]?v-r[1]:0);}if(n&&d<bd){bd=d;best=i;}});
+  chart.sizes.forEach((s,i)=>{let d=0,n=0;for(const k of use){const r=s.r[k];if(!r)continue;n++;const v=m[k];d+=w[k]*(v<r[0]?r[0]-v:v>r[1]?v-r[1]:0);}if(n&&d<bd){bd=d;best=i;}});
   if(best<0)return{missing:keys};
   const s=chart.sizes[best];const det=[];
   for(const k of have){const r=s.r[k];if(!r)continue;const v=m[k];const df=r1(v<r[0]?r[0]-v:v>r[1]?v-r[1]:0);det.push({k,st:df<=1?'past':v<r[0]?'ruim':'krap',diff:df,r});}
   const tight=det.some(x=>x.st==='krap'),loose=det.some(x=>x.st==='ruim');
   let alt=null;if(tight&&chart.sizes[best+1])alt=chart.sizes[best+1];else if(loose&&!tight&&chart.sizes[best-1])alt=chart.sizes[best-1];
   const out=det.some(x=>x.st==='krap'&&x.diff>4)&&best===chart.sizes.length-1?'groter':det.some(x=>x.st==='ruim'&&x.diff>4)&&best===0?'kleiner':null;
-  return{i:best,s,det,alt,tight,loose,out,missing:keys.filter(k=>m[k]==null)};
+  return{i:best,s,det,alt,tight,loose,out,missing:keys.filter(k=>m[k]==null),use,conf:conf(use,w,keys,m)};
 }
+function conf(use,w,keys,m){const est=m._est||new Set();const real=use.filter(k=>!est.has(k));const main=keys.slice().sort((a,b)=>w[b]-w[a])[0];
+  const names=use.map(k=>FL[k].toLowerCase());
+  if(!real.length)return{lv:'est',txt:`Schatting: alleen ${names.join(', ')}, afgeleid uit andere maten`};
+  if(real.length>=2&&real.includes(main))return{lv:'hi',txt:`Zeker: ${real.length} maten vergeleken`};
+  if(real.includes(main))return{lv:'mid',txt:`Redelijk zeker: op ${FL[main].toLowerCase()}`};
+  return{lv:'est',txt:`Schatting: alleen ${names.join(', ')}${main&&m[main]==null?`; ${FL[main].toLowerCase()} ontbreekt`:''}`};}
 function experience(p,brand,cat){const ns=S.notes.filter(n=>n.p===p.id&&bk(n.brand)===bk(brand)&&(!n.cat||n.cat===cat));let sc=0;for(const n of ns)sc+=n.fit==='klein'||n.ret==='te klein'?1:n.fit==='groot'||n.ret==='te groot'?-1:0;return{n:ns.length,shift:Math.sign(sc)};}
 function shoeFromFoot(cm){let i=NIKE_CM.findIndex(c=>c>=cm-0.05);if(i<0)i=NIKE_CM.length-1;let j=SAU.findIndex(r=>r[3]>=cm-0.05);if(j<0)j=SAU.length-1;return{nike:i,sau:j};}
 const GROW=1.2;
@@ -581,7 +601,7 @@ function buildDoc(){
   const json=JSON.stringify(S).replace(/</g,'\\u003c');
   return '<!DOCTYPE html>\n<html lang="nl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Maatkaart familie</title>\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">\n<style id="css">'+$('#css').textContent+'</style>\n</head>\n<body>\n'+BODY+'\n<script id="data" type="application/json">'+json+'<\/script>\n<script id="app-js">'+$('#app-js').textContent+'<\/script>\n</body>\n</html>\n';
 }
-const BODY='<header class="top">\n  <div class="hrow" data-updwrap><h1>Maatkaart</h1><div class="hbtns"><button type="button" class="hbtn" data-upd="check" aria-label="Zoek update">⟳<span class="hl"> Update</span><span class="dot" id="upddot" hidden></span></button><button type="button" class="hbtn" data-view="instellingen" aria-label="Instellingen">⚙<span class="hl"> Instellingen</span></button></div><div class="updbox small" hidden aria-live="polite"></div></div>\n  <p>Jullie lichaamsmaten op één plek, met de maat die bij elk merk past.</p>\n  <div class="people" id="people"></div>\n  </header>\n<main id="app"></main>\n<nav class="bnav" id="tabs" aria-label="Schermen"></nav>\n<div class="savebar" id="savebar" hidden><span id="savemsg">Niet bewaarde wijzigingen</span><button id="savebtn" type="button">Bewaren</button></div>';
+const BODY='<header class="top">\n  <div class="hrow" data-updwrap><h1>Maatkaart</h1><div class="hbtns"><button type="button" class="hbtn" data-upd="check" aria-label="Zoek update">⟳<span class="hl"> Update</span><span class="dot" id="upddot" hidden></span></button><button type="button" class="hbtn" data-view="instellingen" aria-label="Instellingen">⚙<span class="hl"> Instellingen</span></button></div><div class="updbox small" hidden aria-live="polite"></div></div>\n  <div class="people" id="people"></div>\n  </header>\n<main id="app"></main>\n<nav class="bnav" id="tabs" aria-label="Schermen"></nav>\n<div class="savebar" id="savebar" hidden><span id="savemsg">Niet bewaarde wijzigingen</span><button id="savebtn" type="button">Bewaren</button></div>';
 async function publish(){
   if(!art||readOnly||!dirty)return;
   $('#savemsg').textContent='Bezig met bewaren…';
@@ -594,10 +614,10 @@ function go(v){ui.view=v;if(v!=='overzicht'&&v!=='instellingen'&&v!=='meer')ui.p
 function head(){
   const ov=ui.view==='overzicht';
   $('#people').innerHTML=`<button class="pchip fam" data-view="overzicht" aria-pressed="${ov}">👪 Overzicht</button><span class="psep" aria-hidden="true"></span>`+S.people.map(p=>{const on=!ov&&p.id===ui.pid;return `<button class="pchip" data-pid="${esc(p.id)}" aria-pressed="${on}" style="${on?'':'border-color:'+esc(p.color)}">${esc(p.name)}</button>`;}).join('')+`<button class="pchip" data-add="1" aria-label="Persoon toevoegen">+</button>`;
-  const inMeer=['meer','kast','groei','afdrukken'].includes(ui.view);$('#tabs').innerHTML=NAV.map(([k,i,l])=>{const on=!ov&&(ui.view===k||(k==='meer'&&inMeer));return `<button type="button" class="bn" data-view="${k}" aria-current="${on?'page':'false'}"><span class="bi" aria-hidden="true">${i}</span>${l}</button>`;}).join('');
+  const inMeer=['meer','kast','groei','afdrukken','check'].includes(ui.view);$('#tabs').innerHTML=NAV.map(([k,i,l])=>{const on=!ov&&(ui.view===k||(k==='meer'&&inMeer));return `<button type="button" class="bn" data-view="${k}" aria-current="${on?'page':'false'}"><span class="bi" aria-hidden="true">${i}</span>${l}</button>`;}).join('');
   const dot=$('#upddot');if(dot)dot.hidden=!(updInfo&&updInfo.newer);const ib=document.querySelector('.hbtn[data-view="instellingen"]');if(ib)ib.setAttribute('aria-pressed',String(ui.view==='instellingen'));
 }
-function render(){head();const f={overzicht:vOverzicht,afdrukken:vPrint,instellingen:vInst,winkel:vWinkel,meer:vMeer,meten:vMeten,merken:vMerken,kast:vKast,groei:vGroei,notities:vNotities}[ui.view]||vOverzicht;$('#app').innerHTML=f();after();bar();}
+function render(){head();const f={overzicht:vOverzicht,afdrukken:vPrint,instellingen:vInst,winkel:vWinkel,meer:vMeer,meten:vMeten,merken:vMerken,kast:vKast,groei:vGroei,notities:vNotities,check:vCheckView}[ui.view]||vOverzicht;$('#app').innerHTML=f();after();bar();}
 
 function tapeSVG(){
   const s=$('#tape');if(!s)return;const W0=s.clientWidth,H=s.clientHeight;const min=100,max=200;const x=v=>16+(v-min)/(max-min)*(W0-32);
@@ -706,6 +726,7 @@ function sizeCard(c,p,m,cat){
     body+=sizeDet(s,m,f.det.map(x=>x.k)).map(x=>`<span class="tag ${x.st==='past'?'ok':x.st==='krap'?'bad':''}">${esc(FL[x.k])}: ${x.st==='past'?'past':`${fc(x.diff)} cm ${x.st}`}</span>`).join('');
     if(R.tw)body+=R.tw.html;
     if(f.out)body+=`<div class="small" style="color:var(--bad)">Je valt ${f.out} dan deze tabel; deze maat is de dichtstbijzijnde.</div>`;
+    if(f.conf)body+=`<div class="small conf ${f.conf.lv}">${f.conf.lv==='hi'?'●●●':f.conf.lv==='mid'?'●●○':'●○○'} ${esc(f.conf.txt)}</div>`;
     if(f.missing.length)body+=`<div class="small muted">Nauwkeuriger met: ${f.missing.map(k=>esc(FL[k].toLowerCase())).join(', ')}.</div>`;
     if(R.bn.txt)body+=`<div class="small muted">Merknotitie: ${esc(R.bn.txt)}</div>`;
   }
@@ -746,6 +767,7 @@ function withKnown(p,m0){const m={...m0};const est=[];
   else if(m.arm==null&&m.mouwnek&&m.schouder){m.arm=r1(m.mouwnek-m.schouder/2);est.push(`armlengte ${fc(m.arm)} cm (mouw vanaf nek − halve schouder)`);}
   else if(m.schouder==null&&m.mouwnek&&m.arm&&m.mouwnek>m.arm){m.schouder=r1(2*(m.mouwnek-m.arm));est.push(`schouderbreedte ${fc(m.schouder)} cm (uit mouw vanaf nek en arm)`);}
   if(m.arm==null&&m.mouwnek==null&&m.lengte&&p.type!=='m'){m.arm=r1(m.lengte*0.33);est.push(`armlengte ±${fc(m.arm)} cm (ruwe vuistregel: een derde van je lengte)`);}
+  Object.defineProperty(m,'_est',{value:new Set(Object.keys(m).filter(k=>m[k]!=null&&m0[k]==null||k==='binnenbeen'&&m[k]!==m0[k])),enumerable:false});
   return {m,est};}
 /* kruishoogte = buitenbeen − binnenbeen: eerst uit eigen metingen, dan uit L van een gekende broek, anders vuistregel */
 function legOffset(p,mm){for(const h of [...p.hist].sort((a,b)=>a.d<b.d?1:-1))if(h.m.buitenbeen&&h.m.binnenbeen)return{v:r1(h.m.buitenbeen-h.m.binnenbeen),own:true};
@@ -974,15 +996,16 @@ function vNotities(){
   const p=P();const ns=S.notes.filter(n=>n.p===p.id).sort((a,b)=>a.d<b.d?1:-1);
   const brands=[...new Set([...CH.map(c=>brandKey(c.brand)),...SHOES.map(x=>x.b)])].filter(b=>!/Aziatische/.test(b)).sort();
   return `<section class="band"><div class="split"><div>
-  <h2>Aankopen van ${esc(p.name)}</h2><p class="muted small" style="margin-top:0">Noteer hoe iets viel. Bij 🏷️ Maten past de app het voorstel voor dat merk dan aan.</p>
-  <form id="nform" class="card"><p style="margin-top:0"><button type="button" class="ghost" data-scan="n">📷 Scan het maatlabel</button> <span class="small muted" id="nscanmsg" aria-live="polite" style="display:block;margin-top:4px">Neem een foto van het label; de app vult merk en maat in.</span></p><div class="fields"><div><label for="nb">Merk / winkel</label><input id="nb" list="brandlist" required><datalist id="brandlist">${brands.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
+  <h2>Aankopen van ${esc(p.name)}</h2><p class="muted small" style="margin-top:0">Noteer hoe iets viel. Bij 🏷️ Maten past de app het voorstel voor dat merk dan aan.</p><p style="margin:0 0 12px"><button type="button" class="ghost" data-view="check">🔎 Twijfel je? Kijk bij Past het?</button></p>
+  
+  ${ns.length?`<div class="scroll" style="margin-top:4px"><table><thead><tr><th>Datum</th><th>Merk</th><th>Wat</th><th>Maat</th><th>Pasvorm</th><th>Retour</th><th>Opmerking</th><th></th></tr></thead><tbody>${ns.map(n=>`<tr><td>${fmtD(n.d)}</td><td>${esc(n.brand)}</td><td>${esc(n.item)}</td><td><b>${esc(n.size)}</b></td><td><span class="tag ${n.fit==='goed'?'ok':n.fit==='klein'?'bad':''}">${n.fit==='goed'?'goed':n.fit==='klein'?'viel klein':'viel groot'}</span></td><td>${n.rs==='open'?`<span class="tag warn">terug vóór ${fmtD(n.rd||n.d)}</span> <button class="link" data-nret="${esc(n.id)}">teruggestuurd</button>`:n.rs==='terug'?`<span class="tag">teruggestuurd${n.ret?': '+esc(n.ret):''}</span>`:''}</td><td>${esc(n.txt)}${n.img&&/^idb:/.test(n.img)?` <a href="#" target="_blank" rel="noopener"><img class="thumb" data-idb="${esc(n.img.slice(4))}" alt="Maatlabel"></a>`:''}</td><td><button class="link" data-ndel="${esc(n.id)}">wissen</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nog geen aankopen genoteerd.</p>'}
+  <details class="card addbox"${ns.length?'':' open'} style="margin-top:14px"><summary class="addsum">+ Aankoop toevoegen</summary><form id="nform"><p style="margin-top:0"><button type="button" class="ghost" data-scan="n">📷 Scan het maatlabel</button> <span class="small muted" id="nscanmsg" aria-live="polite" style="display:block;margin-top:4px">Neem een foto van het label; de app vult merk en maat in.</span></p><div class="fields"><div><label for="nb">Merk / winkel</label><input id="nb" list="brandlist" required><datalist id="brandlist">${brands.map(b=>`<option value="${esc(b)}">`).join('')}</datalist></div>
   <div><label for="ni">Wat</label><input id="ni" placeholder="bv. winterjas"></div><div><label for="nc">Soort</label><select id="nc">${CATS.slice(0,5).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div>
   <div><label for="ns" id="nsl-lab">Gekochte maat</label><input id="ns" required placeholder="bv. M of 38"></div><div id="nslw" hidden><label for="nsl">Lengte (L)</label><input id="nsl" inputmode="numeric" placeholder="bv. 34"></div><div><label for="nf">Pasvorm</label><select id="nf"><option value="goed">Paste goed</option><option value="klein">Viel klein</option><option value="groot">Viel groot</option></select></div><div><label for="nd">Datum</label><input id="nd" type="date" value="${today()}"></div>
   <div><label for="nrs">Gehouden?</label><select id="nrs"><option value="">Gehouden</option><option value="open">Nog terugsturen</option><option value="terug">Teruggestuurd</option></select></div><div class="retf" hidden><label for="nrr">Reden van retour</label><select id="nrr">${RETR.map(r=>`<option>${r}</option>`).join('')}</select></div><div class="retf" hidden><label for="nrd">Terugsturen vóór</label><input id="nrd" type="date" value="${addDays(today(),30)}"></div></div>
   <div style="margin-top:10px"><label for="nt">Opmerking</label><input id="nt" placeholder="bv. mouwen te kort"></div>
-  ${assets?`<div style="margin-top:10px"><label for="nimg">Foto van het maatlabel (optioneel)</label><input id="nimg" type="file" accept="image/*"></div>`:''}<p style="margin-bottom:0"><button type="submit">Aankoop toevoegen</button></p></form>
-  ${ns.length?`<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Datum</th><th>Merk</th><th>Wat</th><th>Maat</th><th>Pasvorm</th><th>Retour</th><th>Opmerking</th><th></th></tr></thead><tbody>${ns.map(n=>`<tr><td>${fmtD(n.d)}</td><td>${esc(n.brand)}</td><td>${esc(n.item)}</td><td><b>${esc(n.size)}</b></td><td><span class="tag ${n.fit==='goed'?'ok':n.fit==='klein'?'bad':''}">${n.fit==='goed'?'goed':n.fit==='klein'?'viel klein':'viel groot'}</span></td><td>${n.rs==='open'?`<span class="tag warn">terug vóór ${fmtD(n.rd||n.d)}</span> <button class="link" data-nret="${esc(n.id)}">teruggestuurd</button>`:n.rs==='terug'?`<span class="tag">teruggestuurd${n.ret?': '+esc(n.ret):''}</span>`:''}</td><td>${esc(n.txt)}${n.img&&/^idb:/.test(n.img)?` <a href="#" target="_blank" rel="noopener"><img class="thumb" data-idb="${esc(n.img.slice(4))}" alt="Maatlabel"></a>`:''}</td><td><button class="link" data-ndel="${esc(n.id)}">wissen</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nog geen aankopen genoteerd.</p>'}
-  ${vRetour(p)}</div><div>${vPaste(p)}${vCheck(p)}${vBnotes()}${vRefs(p)}${vWish(p)}</div></div></section>`;
+  ${assets?`<div style="margin-top:10px"><label for="nimg">Foto van het maatlabel (optioneel)</label><input id="nimg" type="file" accept="image/*"></div>`:''}<p style="margin-bottom:0"><button type="submit">Aankoop toevoegen</button></p></form></details>
+  ${vRetour(p)}</div><div>${vWish(p)}</div></div></section>`;
 }
 function sizeWL(a,b){const w=$(a).value.trim(),l=($(b)&&!$(b).closest('[hidden]'))?$(b).value.trim():'';return l?`W${w.replace(/^w/i,'')} / L${l.replace(/^l/i,'')}`:w;}
 function toggleWL(sel,box,lab,inp){const v=$(sel)?.value;const on=v==='jeans'||v==='onder';const bx=$(box);if(!bx)return;bx.hidden=!on;$(lab).textContent=on?'Breedte (W) of maat':'Maat';$(inp).placeholder=on?'bv. 36 of 52':'bv. M of 38';}
@@ -994,10 +1017,22 @@ function vRefs(p){const rs=S.refs.filter(r=>r.p===p.id);
 function suggestFor(p,brand,cat){const {m}=latest(p);if(!brand)return'';const k=brand.trim().toLowerCase();
   if(cat==='schoen'){const sh=SHOES.find(x=>x.b.toLowerCase()===k&&x.who.includes(p.type))||SHOES[0];if(!m.voet)return'';const r=sh.rows[shoeRow(sh.rows,m.voet)];return 'EU '+r[0];}
   const c=CH.find(c=>whoCharts(p).includes(c.who)&&c.cats.includes(cat)&&brandKey(c.brand).toLowerCase()===k);if(!c)return'';const f=fit(c,m,cat);return f.s?f.s.l+(f.s.eu?' ('+f.s.eu+')':''):'';}
+function soldenNext(now=new Date()){const y=now.getFullYear();const mk=(Y,mo,d,name)=>{let st=new Date(Y,mo,d);if(st.getDay()===0)st=new Date(Y,mo,d-1);return{name,start:st,end:new Date(Y,mo,31,23,59)};};
+  const list=[mk(y,0,3,'wintersolden'),mk(y,6,1,'zomersolden'),mk(y+1,0,3,'wintersolden')];return list.find(x=>x.end>=now);}
+function soldenTxt(now=new Date()){const z=soldenNext(now);const dd=Math.ceil((new Date(z.start.getFullYear(),z.start.getMonth(),z.start.getDate())-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);const ds=z.start.toLocaleDateString('nl-BE',{weekday:'short',day:'numeric',month:'long'});
+  return dd<=0?{now:true,txt:`Het zijn nu ${z.name}, nog tot 31 ${z.start.getMonth()?'juli':'januari'}.`}:{now:false,dd,txt:`De ${z.name} starten ${ds} (over ${dd} dag${dd===1?'':'en'}).`};}
+function wishSize(p,w){return suggestFor(p,w.brand,w.cat);}
+function swLinks(p,w){const q=[w.brand,w.item].filter(Boolean).join(' ');const sz=wishSize(p,w);const e=encodeURIComponent(q);
+  return `<span class="swl">Tweedehands: <a href="https://www.vinted.be/catalog?search_text=${e}" target="_blank" rel="noopener">Vinted</a> · <a href="https://www.2dehands.be/q/${e.replace(/%20/g,'+')}/" target="_blank" rel="noopener">2dehands</a>${sz?` <span class="small muted">(kies maat ${esc(sz)})</span>`:''}</span>`;}
+function koopTxt(){const z=soldenTxt();return 'Koopjeslijst solden\n'+S.people.map(p=>{const ws=S.wish.filter(w=>w.p===p.id&&w.solden);if(!ws.length)return'';return `\n${p.name}\n`+ws.map(w=>{const sz=wishSize(p,w);return `- ${w.item}${w.brand?' ('+w.brand+')':''}${sz?' – maat '+sz:''}`;}).join('\n');}).join('')+'\n\n'+z.txt;}
+function vKoop(){const items=S.people.flatMap(p=>S.wish.filter(w=>w.p===p.id&&w.solden).map(w=>({p,w})));const z=soldenTxt();
+  return `<div class="card koop" style="margin-top:18px"><h2>🏷️ Koopjeslijst solden</h2><p class="small" style="margin-top:0"><b>${esc(z.txt)}</b></p>
+  ${items.length?`<ul style="padding-left:18px;margin:8px 0 0">${items.map(({p,w})=>{const sz=wishSize(p,w);return `<li style="margin-bottom:8px"><b>${esc(w.item)}</b>${w.brand?` · ${esc(w.brand)}`:''} · <span class="muted">${esc(p.name)}</span>${sz?` · <span class="tag ok">maat ${esc(sz)}</span>`:''}</li>`;}).join('')}</ul><p><button type="button" class="ghost" id="koopcopy">Kopieer koopjeslijst</button> <span id="koopmsg" class="small muted" aria-live="polite"></span></p>`:`<p class="small muted">Nog leeg. Zet bij Aankopen › Verlanglijst een vinkje bij "Wacht op de solden".</p>`}</div>`;}
 function vWish(p){const ws=S.wish.filter(w=>w.p===p.id);
   return `<div class="card" style="margin-top:14px"><h2>Verlanglijst</h2><p class="small muted" style="margin-top:0">Cadeau-ideeën met de juiste maat erbij. Handig om door te sturen.</p>
-  <form id="wform"><div class="fields"><div><label for="wi">Wat</label><input id="wi" required placeholder="bv. regenjas"></div><div><label for="wb">Merk</label><input id="wb" list="brandlist"></div><div><label for="wc">Soort</label><select id="wc">${CATS.slice(0,4).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div><div><label for="wl">Link (optioneel)</label><input id="wl" type="url" placeholder="https://"></div></div><p style="margin-bottom:0"><button type="submit">Op de lijst zetten</button></p></form>
-  ${ws.length?`<ul style="padding-left:18px;margin:14px 0 0">${ws.map(w=>{const sz=suggestFor(p,w.brand,w.cat);return `<li style="margin-bottom:8px"><b>${esc(w.item)}</b>${w.brand?` · ${esc(w.brand)}`:''}${sz?` · <span class="tag ok">maat ${esc(sz)}</span>`:''}${/^https:\/\//.test(w.link||'')?` · <a href="${esc(w.link)}" target="_blank" rel="noopener">link</a>`:''} <button class="link" data-wdel="${esc(w.id)}">wissen</button></li>`;}).join('')}</ul><p><button type="button" class="ghost" id="wcopy">Kopieer verlanglijst</button> <span id="wmsg" class="small muted" aria-live="polite"></span></p>`:'<p class="muted small">Nog niets op de lijst.</p>'}</div>`;}
+  <form id="wform"><div class="fields"><div><label for="wi">Wat</label><input id="wi" required placeholder="bv. regenjas"></div><div><label for="wb">Merk</label><input id="wb" list="brandlist"></div><div><label for="wc">Soort</label><select id="wc">${CATS.slice(0,4).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></div><div><label for="wl">Link (optioneel)</label><input id="wl" type="url" placeholder="https://"></div></div><label class="chk" style="margin-top:10px"><input type="checkbox" id="wsol"> Wacht op de solden</label><p style="margin-bottom:0"><button type="submit">Op de lijst zetten</button></p></form>
+  ${ws.length?`<ul style="padding-left:18px;margin:14px 0 0">${ws.map(w=>{const sz=suggestFor(p,w.brand,w.cat);return `<li style="margin-bottom:8px"><b>${esc(w.item)}</b>${w.brand?` · ${esc(w.brand)}`:''}${sz?` · <span class="tag ok">maat ${esc(sz)}</span>`:''}${/^https:\/\//.test(w.link||'')?` · <a href="${esc(w.link)}" target="_blank" rel="noopener">link</a>`:''}<br>${swLinks(p,w)}<br><button class="link" data-wsol="${esc(w.id)}" aria-pressed="${!!w.solden}">${w.solden?'🏷️ Wacht op de solden ✓':'🏷️ Wacht op de solden'}</button> <button class="link" data-wdel="${esc(w.id)}">wissen</button></li>`;}).join('')}</ul><p><button type="button" class="ghost" id="wcopy">Kopieer verlanglijst</button> <span id="wmsg" class="small muted" aria-live="polite"></span></p>`:'<p class="muted small">Nog niets op de lijst.</p>'}</div>`;}
+function vCheckView(){const p=P();return `<section class="band"><h2>Past het? (${esc(p.name)})</h2><p class="muted small" style="margin-top:0">Hulpmiddelen voor als je twijfelt over één kledingstuk.</p><div class="split"><div>${vCheck(p)}${vPaste(p)}</div><div>${vRefs(p)}${vBnotes()}</div></div></section>`;}
 function vCheck(p){
   const {m}=latest(p);
   return `<div class="card"><h2>Past dit kledingstuk?</h2><p class="small muted" style="margin-top:0">Voor Temu, AliExpress, Shein en webshops met een tabel van het <b>kledingstuk</b> (vaak "borstbreedte" of "½ borst", plat gemeten). Vul in wat op de productpagina staat.</p>
@@ -1204,7 +1239,7 @@ function vWinkel(){const ps=ui.wall?S.people:[P()];const sel=ui.wb||'';
   <label for="wq">Merk of winkel</label><input id="wq" type="search" list="wqlist" value="${esc(sel)}" placeholder="bv. Zara, JBC, Nike" autocomplete="off"><datalist id="wqlist">${[...allBrands(),'Angelo Litrico','Canda','Yessica','Clockhouse'].map(b=>`<option value="${esc(b)}">`).join('')}</datalist>
   <div class="chips">${favs.map(b=>`<button type="button" class="chip" data-wb="${esc(b)}" aria-pressed="${bk(b)===bk(sel)}">${esc(b)}</button>`).join('')}${sel?`<button type="button" class="chip" data-wb="">✕ Geen merk</button>`:''}<button type="button" class="chip" data-wall="1" aria-pressed="${!!ui.wall}">Hele gezin</button></div>
   ${note?`<div class="alert small">Merknotitie ${esc(sel)}: ${esc(note)}</div>`:''}${body}
-  ${!sel?'<p class="small muted" style="margin-top:14px">Dit zijn de algemene maten. Kies een merk voor de maat volgens de tabel van dat merk.</p>':''}</section>`;}
+  ${!sel?'<p class="small muted" style="margin-top:14px">Dit zijn de algemene maten. Kies een merk voor de maat volgens de tabel van dat merk.</p>':''}${vKoop()}</section>`;}
 function vBnotes(){const ks=[...new Set([...Object.keys(S.bnotes),...S.notes.map(n=>bk(n.brand)).filter(Boolean)])].sort();
   const nameOf=k=>allBrands().find(b=>b.toLowerCase()===k)||(S.bnotes[k]&&S.bnotes[k].n)||(S.notes.find(n=>bk(n.brand)===k)||{}).brand||k;
   return `<div class="card" style="margin-top:14px"><h2>Merknotities</h2><p class="small muted" style="margin-top:0">Valt een merk klein of groot? Dat geldt voor het hele gezin. De app leidt het ook af uit jullie aankopen en retours, en houdt er rekening mee bij 🏷️ Maten en 🛍️ Winkel.</p>
@@ -1300,6 +1335,10 @@ function notifPlan(now=new Date()){const out=[];const at=(d,h)=>{const x=new Dat
   openReturns().forEach((n,i)=>{if(!n.rd)return;const a=at(addDays(n.rd,-2),18),b=at(n.rd,9);const nm=(n.item||'kledingstuk')+' '+n.brand;
     if(a>now)out.push({id:2000+i*2,title:'Retour: nog 2 dagen',body:`${nm} moet ten laatste ${fmtD(n.rd)} terug.`,at:a});
     if(b>now)out.push({id:2001+i*2,title:'Retour: laatste dag',body:`Vandaag ${nm} terugsturen.`,at:b});});
+  const kw=S.wish.filter(w=>w.solden);if(kw.length){const z=soldenNext(now);const a=new Date(z.start);a.setDate(a.getDate()-2);a.setHours(19,0,0,0);const b=new Date(z.start);b.setHours(9,0,0,0);
+    if(a>now)out.push({id:3000,title:'Solden over 2 dagen',body:`${kw.length} item${kw.length>1?'s':''} op je koopjeslijst. De juiste maten staan bij 🛍️ Winkel.`,at:a});
+    if(b>now)out.push({id:3001,title:`De ${z.name} zijn begonnen`,body:`Je koopjeslijst: ${kw.slice(0,3).map(w=>w.item).join(', ')}${kw.length>3?'…':''}`,at:b});}
+  if(S.set.tw&&S.wish.length){const t=new Date(now);t.setDate(t.getDate()+((6-t.getDay()+7)%7||7));t.setHours(10,0,0,0);out.push({id:3100,title:'Tweedehands kijken?',body:`${S.wish.length} item${S.wish.length>1?'s':''} op de verlanglijst. Tik op Vinted of 2dehands bij elk item.`,at:t});}
   return out;}
 async function schedNotif(){const L=LN();if(!L||!S.set.notif)return;
   try{const pd=await L.getPending();const ids=(pd.notifications||[]).map(x=>({id:x.id}));if(ids.length)await L.cancel({notifications:ids});
@@ -1309,7 +1348,7 @@ async function notifOn(box){const L=LN();if(!L){box.textContent='Meldingen werke
     S.set.notif=true;touch();await schedNotif();render();}catch(e){box.textContent='Meldingen aanzetten lukte niet: '+(e.message||e);}}
 function vNotifCard(){const pl=notifPlan().sort((a,b)=>a.at-b.at).slice(0,4);const nat=!!LN();
   return `<div class="card" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3>Meldingen</h3><div class="small muted">${nat?(S.set.notif?'Aan: je krijgt een melding om te meten en voor retours.':'Uit.'):'Werkt in de Android-app.'}</div></div>${nat?`<button type="button" ${S.set.notif?'class="ghost"':''} id="notifbtn">${S.set.notif?'Uitzetten':'Aanzetten'}</button>`:''}</div>
-  ${pl.length&&(S.set.notif||!nat)?`<ul class="small" style="padding-left:18px;margin:8px 0 0">${pl.map(x=>`<li>${x.at.getDate()}/${x.at.getMonth()+1}: ${esc(x.title)}</li>`).join('')}</ul>`:''}<div id="notifbox" class="small" aria-live="polite"></div></div>`;}
+  ${pl.length&&(S.set.notif||!nat)?`<ul class="small" style="padding-left:18px;margin:8px 0 0">${pl.map(x=>`<li>${x.at.getDate()}/${x.at.getMonth()+1}: ${esc(x.title)}</li>`).join('')}</ul>`:''}${nat&&S.set.notif?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="twbox" ${S.set.tw?'checked':''}> Elke zaterdag herinneren om tweedehands te zoeken naar items op de verlanglijst</label>`:''}<div id="notifbox" class="small" aria-live="polite"></div></div>`;}
 /* ---------- maatkaart als afbeelding ---------- */
 function cardImage(ps){const cv=document.createElement('canvas');const ctx=cv.getContext&&cv.getContext('2d');if(!ctx)return null;
   const Wd=1080,pad=56,rowH=64;const rows=ps.map(q=>({q,ks:keySizes(q)}));const H=210+rows.reduce((a,r)=>a+120+Math.max(1,r.ks.length)*rowH,0)+70;
@@ -1424,7 +1463,7 @@ async function openSheet(t,q,msgEl,mode='met',fill=false){if(isNative()){const P
   await shareSheetPdf(t,q,mode,fill,msgEl);return;}
   const w=window.open('','_blank');if(!w){if(msgEl)msgEl.innerHTML=`Je browser blokkeert nieuwe vensters. <a href="invulblad-${t}-${mode}.pdf" download>Download de pdf</a>.`;return;}
   w.document.open();w.document.write(printSheet(t,q,mode,fill));w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);}
-window.MK={sheetPdf,printSheet,parseLabel,parseTable,mergeS,parseImport,impNum,checkVals:(...a)=>checkVals(...a),notifPlan};
+window.MK={sheetPdf,printSheet,parseLabel,parseTable,mergeS,parseImport,impNum,checkVals:(...a)=>checkVals(...a),notifPlan,soldenNext,fit:(...a)=>fit(...a),CH};
 
 /* ---------- stappenplan ---------- */
 let wz=null;
@@ -1498,6 +1537,8 @@ document.addEventListener('click',e=>{const ab=e.target.closest('[data-allb]');i
   if(d.vinted){const it=S.closet.find(x=>x.id===d.vinted);copyText(vintedTxt(p,it)).then(()=>{$('#kmsg').textContent='Vinted-tekst gekopieerd.';},()=>{$('#kmsg').textContent='Kopiëren lukte niet.';});return;}
   if(b.id==='vintedAll'){const txt=S.closet.filter(x=>x.p===p.id&&x.status==='klein').map(x=>vintedTxt(p,x)).join('\n\n———\n\n');copyText(txt).then(()=>{$('#kmsg').textContent='Alle teksten gekopieerd.';},()=>{$('#kmsg').textContent='Kopiëren lukte niet.';});return;}
   if(d.fav){const i=S.fav.indexOf(d.fav);if(i<0)S.fav.push(d.fav);else S.fav.splice(i,1);touch();render();return;}
+  if(d.wsol){const w=S.wish.find(x=>x.id===d.wsol);if(w){w.solden=!w.solden;w.t=Date.now();touch();render();}return;}
+  if(b.id==='koopcopy'){copyText(koopTxt()).then(()=>{$('#koopmsg').textContent='Gekopieerd.';},()=>{$('#koopmsg').textContent='Kopiëren lukte niet.';});return;}
   if(d.wdel){tomb('w:'+d.wdel);S.wish=S.wish.filter(w=>w.id!==d.wdel);touch();render();return;}
   if(b.id==='wcopy'){const txt=`Verlanglijst ${p.name}\n`+S.wish.filter(w=>w.p===p.id).map(w=>{const sz=suggestFor(p,w.brand,w.cat);return `- ${w.item}${w.brand?' ('+w.brand+')':''}${sz?' – maat '+sz:''}${w.link?' '+w.link:''}`;}).join('\n');copyText(txt).then(()=>{$('#wmsg').textContent='Gekopieerd.';},()=>{$('#wmsg').textContent='Kopiëren lukte niet.';});return;}
   if(d.upd){const wrap=(!d.hdr&&b.closest('[data-updwrap]'))||document.querySelector('header [data-updwrap]');const box=wrap.querySelector('.updbox');box.hidden=false;if(d.hdr)try{window.scrollTo({top:0,behavior:'smooth'});}catch(x){}
@@ -1538,7 +1579,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='mform'){const date=$('#mdate').value||today();const {vals,pairs}=readPairs('[data-in]','#in2-K','in');
     if(!Object.keys(vals).length){$('#mok').textContent='Vul minstens één maat in.';return;}
     saveMeasure(p,date,vals,pairs);return;}
-  if(e.target.id==='wform'){const l=$('#wl').value.trim();S.wish.push({id:'w'+Date.now().toString(36),p:p.id,item:$('#wi').value.trim(),brand:$('#wb').value.trim(),cat:$('#wc').value,link:/^https:\/\//.test(l)?l:''});touch();render();return;}
+  if(e.target.id==='wform'){const l=$('#wl').value.trim();S.wish.push({id:'w'+Date.now().toString(36),p:p.id,item:$('#wi').value.trim(),brand:$('#wb').value.trim(),cat:$('#wc').value,link:/^https:\/\//.test(l)?l:'',solden:$('#wsol').checked});touch();render();return;}
   if(e.target.id==='nform'){const n={id:'n'+Date.now().toString(36),p:p.id,d:$('#nd').value||today(),brand:$('#nb').value.trim(),item:$('#ni').value.trim(),cat:$('#nc').value,size:sizeWL('#ns','#nsl'),fit:$('#nf').value,txt:$('#nt').value.trim()};
     const rs=$('#nrs').value;if(rs){n.rs=rs;n.ret=$('#nrr').value;if(rs==='open')n.rd=$('#nrd').value||addDays(n.d,30);}
     const file=$('#nimg')?.files?.[0]||scanBlob;scanBlob=null;
@@ -1549,7 +1590,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='kform'){S.closet.push({id:'k'+Date.now().toString(36),p:p.id,item:$('#ki').value.trim(),brand:$('#kb').value.trim(),size:sizeWL('#ks','#ksl'),cat:$('#kcat').value,season:$('#kse').value,status:$('#kst').value,cond:$('#kc').value});touch();render();return;}
   if(e.target.id==='rform'){const nv=id=>{const x=parseFloat($(id).value);return isNaN(x)?null:x;};S.refs.push({id:'r'+Date.now().toString(36),p:p.id,name:$('#rn').value.trim(),brand:$('#rb').value.trim(),size:$('#rs').value.trim(),cat:$('#rc').value,borst:nv('#rbo'),taille:nv('#rta'),lengte:nv('#rle'),mouw:nv('#rmo'),binnennaad:nv('#rbi')});touch();render();return;}
 });
-document.addEventListener('change',e=>{
+document.addEventListener('change',e=>{if(e.target.id==='twbox'){S.set.tw=e.target.checked;touch();schedNotif();return;}
   if(e.target.id==='scanin'&&e.target.files[0]){doScan(e.target.files[0]);return;}
   if(e.target.id==='nrs'){document.querySelectorAll('.retf').forEach(x=>x.hidden=!e.target.value);const r=$('#nrr');if(r&&e.target.value&&$('#nf').value!=='goed')r.value=$('#nf').value==='klein'?'te klein':'te groot';return;}
   if(e.target.id==='bkfile'&&e.target.files[0]){e.target.files[0].text().then(t=>{$('#bkin').value=t;$('#bkmsg').textContent='Bestand geladen. Tik op Samenvoegen (aanbevolen) of Vervangen.';});return;}

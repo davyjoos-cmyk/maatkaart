@@ -1,0 +1,24 @@
+module.exports=(test,ok,load,wait)=>{
+const H=require('./harness');const clone=x=>JSON.parse(JSON.stringify(x));
+test('WE Fashion en HIM',async()=>{const A=load();A.who('pa');A.go('winkel');A.set('#wq','HIM','input');A.click('[data-wall]');await wait(10);
+  const c=A.w.MK.CH.find(c=>c.id==='we_h');ok(c,'WE-tabel ontbreekt');const f=A.w.MK.fit(c,{borst:112},'boven');ok(f.s.l==='2XL'||f.s.l==='XL','borst 112 moet XL/2XL geven: '+(f.s&&f.s.l));});
+test('eerlijke maatkeuze en zekerheid',async()=>{const A=load();const ch={sizes:[{l:'S',r:{borst:[80,90],heup:[85,95]}},{l:'M',r:{borst:[90,100]}},{l:'L',r:{borst:[100,110],heup:[105,115]}}]};
+  const f=A.w.MK.fit(ch,{borst:104,heup:90},'boven');ok(f.s.l==='L','maat zonder heupgegevens mag niet bevoordeeld worden: '+f.s.l);ok(f.use.join()==='borst','alleen gemeenschappelijke maten tellen');
+  A.who('pa');A.go('merken');ok(/Zeker: \d maten vergeleken|Redelijk zeker/.test(A.text()),'zekerheidslabel ontbreekt');
+  const d=clone(H.FAM);d.people[0].hist=[{d:'2026-01-10',m:{taille:99}}];const B=load({data:d});B.who('pa');B.go('merken');ok(/Schatting/.test(B.text()),'schatting niet aangeduid');});
+test('soldendatum',async()=>{const A=load();const S=A.w.MK.soldenNext;
+  const a=S(new Date(2026,11,24));ok(a.start.getFullYear()===2027&&a.start.getMonth()===0&&a.start.getDate()===2,'wintersolden 2027 starten op 2 januari (3 jan is zondag)');
+  const b=S(new Date(2027,1,5));ok(b.start.getMonth()===6&&b.start.getDate()===1,'zomersolden 2027 op 1 juli');
+  const c=S(new Date(2029,3,1));ok(c.start.getMonth()===5&&c.start.getDate()===30,'1 juli 2029 is zondag → 30 juni');
+  const d=S(new Date(2027,0,15));ok(d.start.getMonth()===0&&d.name==='wintersolden','tijdens de solden blijft de huidige periode');});
+test('koopjeslijst, tweedehands en meldingen',async()=>{const d=clone(H.FAM);d.wish=[{id:'w1',p:'ma',item:'winterjas',brand:'Zara',cat:'boven'}];d.set={notif:true};const A=load({data:d});A.who('ma');A.go('notities');
+  ok(A.$('a[href*="vinted.be/catalog?search_text=Zara%20winterjas"]')&&A.$('a[href*="2dehands.be/q/Zara+winterjas"]'),'tweedehandslinks ontbreken');
+  A.click('[data-wsol="w1"]');ok(A.S().wish[0].solden===true,'solden-vinkje niet bewaard');
+  A.go('winkel');ok(/Koopjeslijst solden/.test(A.text())&&/winterjas/.test(A.$('.koop').textContent),'koopjeslijst toont item niet');
+  const pl=A.w.MK.notifPlan(new Date(2026,11,24,12));ok(pl.some(x=>x.id===3000)&&pl.some(x=>x.id===3001),'geen soldenmeldingen');
+  A.go('notities');A.set('#wi','sjaal');A.$('#wsol').checked=true;A.submit('#wform');ok(A.S().wish.find(w=>w.item==='sjaal').solden,'vinkje in formulier werkt niet');});
+test('aankopen: lijst eerst, hulpmiddelen apart, kleinere kop',async()=>{const d=clone(H.FAM);d.notes=[{id:'n1',p:'pa',d:'2026-05-01',brand:'Zara',size:'L',fit:'goed'}];const A=load({data:d});A.who('pa');A.go('notities');
+  const h=A.$('#app').innerHTML;ok(h.indexOf('<table')<h.indexOf('id="nform"')&&!A.$('.addbox').open,'lijst niet bovenaan of formulier open');ok(!A.$('#cw')&&!A.$('#ptab'),'hulpmiddelen staan nog bij Aankopen');
+  A.click('[data-view="check"]');ok(A.$('#cw')&&A.$('#ptab')&&A.$('#rform'),'Past het? onvolledig');ok(A.$('#tabs [data-view="meer"][aria-current="page"]'),'Meer niet actief');
+  ok(!/Jullie lichaamsmaten op één plek/.test(A.$('header').textContent),'ondertitel staat nog in de kop');});
+};

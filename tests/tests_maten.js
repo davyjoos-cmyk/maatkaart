@@ -9,7 +9,7 @@ test('nieuwe maten: lage taille, ruglengte, bovenarm, pols, torso',async()=>{con
   A.click('[data-cat="extra"]');ok(/Slim fit/.test(A.text())&&/Romplengte/.test(A.text()),'bovenarm/ruglengte-advies ontbreekt');
   A.go('overzicht');ok(/Jeans lage stand/.test(A.text()),'lage stand niet in overzicht');
   A.go('meten');A.$('[data-sv="pols"]').value=40;A.click('#silsave');ok(A.$('#chk')&&/Pols/.test(A.$('#chk').textContent),'pols 40 cm niet gemeld');A.click('[data-chkfix=""]');});
-test('maattabel met biceps en torso',async()=>{const A=load();A.who('ma');A.go('meten');A.$('[data-sv="torso"]').value=150;A.$('[data-sv="bovenarm"]').value=29;A.click('#silsave');A.go('notities');
+test('maattabel met biceps en torso',async()=>{const A=load();A.who('ma');A.go('meten');A.$('[data-sv="torso"]').value=150;A.$('[data-sv="bovenarm"]').value=29;A.click('#silsave');A.go('check');
   A.$('#ptab').value='Size\tBust\tWaist\tHip\tTorso\nS\t84-88\t66-70\t92-96\t140-146\nM\t92-96\t74-78\t100-104\t146-152\nL\t100-104\t82-86\t108-112\t152-158';A.click('#ptgo');ok(/torso/.test(A.$('#pres').textContent),'torso niet gelezen');
   A.$('#ptab').value='Size Chest Biceps Length\nS 50 16 66\nM 53 17 68\nL 56 18.5 70';A.set('#ptm','garment');A.click('#ptgo');ok(/bovenarm/.test(A.$('#pres').textContent)&&/plat gemeten/.test(A.$('#pres').textContent),'biceps niet gelezen: '+A.$('#pres').textContent.slice(0,200));});
 test('meetblad: één pagina met genummerde vakjes en uitleg',async()=>{const A=load();const h=A.w.MK.printSheet('d',null);

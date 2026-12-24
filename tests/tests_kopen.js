@@ -14,7 +14,7 @@ test('merk naar merk omrekenen (kleding en schoenen)',async()=>{const A=load();A
 test('twijfelmaat met uitleg',async()=>{const A=load();A.who('pa');A.go('merken');
   const tw=A.$$('.twijfel');ok(tw.length>0,'geen enkele twijfelkaart bij Papa');
   if(tw[0])ok(/Twijfel tussen .+ en .+: advies/.test(tw[0].textContent)&&/Waarom/.test(tw[0].textContent),'twijfeltekst onvolledig: '+tw[0].textContent.slice(0,120));});
-test('merknotitie stuurt het advies',async()=>{const A=load();A.who('ma');A.go('notities');
+test('merknotitie stuurt het advies',async()=>{const A=load();A.who('ma');A.go('check');
   A.set('#bnb','Zara','input');A.submit('#bnform');ok(A.S().bnotes.zara,'merknotitie niet bewaard');
   A.set('[data-bnf="zara"]','klein');A.set('[data-bnt="zara"]','mouwen kort');ok(A.S().bnotes.zara.fit==='klein','pasvorm niet bewaard');
   A.go('merken');const card=A.$$('.brand').find(b=>/^Zara/.test(b.querySelector('h3')?.textContent||''));ok(card&&/Valt klein volgens jullie merknotitie|Zara valt klein/.test(card.textContent),'merknotitie niet zichtbaar bij Zara');
@@ -27,7 +27,7 @@ test('winkelscherm: groot advies per merk, ook hele gezin',async()=>{const A=loa
   ok(t.some(x=>/Bovenkleding/.test(x.textContent)),'geen bovenkleding-tegel');
   A.click('[data-wall]');ok(A.$$('.shop h3').length===3,'hele gezin toont niet 3 personen');
   A.click('[data-wb=""]');ok(A.$('#wq').value==='','merk niet gewist');A.set('#wq','Nike','input');ok(A.$$('.stile').some(x=>/Schoenen/.test(x.textContent)&&/EU/.test(x.textContent)),'Nike-schoenmaat ontbreekt');});
-test('maattabel plakken: lichaamsmaten, kledingstuk, inch, gedraaid',async()=>{const A=load();A.who('ma');A.go('notities');
+test('maattabel plakken: lichaamsmaten, kledingstuk, inch, gedraaid',async()=>{const A=load();A.who('ma');A.go('check');
   const run=(txt,mode='auto')=>{A.set('#ptm',mode);A.$('#ptab').value=txt;A.click('#ptgo');return A.$('#pres').textContent.replace(/\s+/g,' ');};
   let r=run('Maat\tBorst\tTaille\tHeup\nS\t84-88\t66-70\t92-96\nM\t92-96\t74-78\t100-104\nL\t100-104\t82-86\t108-112');
   ok(/lichaamsmaten/.test(r)&&A.$('#pres .size').textContent==='M','lichaamstabel: '+r.slice(0,200));
