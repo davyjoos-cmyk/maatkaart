@@ -692,6 +692,7 @@ function vInst(){const p=P();
   </div><div>
   <details class="card" id="bkcard" ${ui.bkOpen?'open':''}><summary>Back-up, samenvoegen en delen met een tweede telefoon</summary>${bkStatus()}<p class="small muted"><b>Twee telefoons gelijk houden:</b> tik op "Deel back-up" en stuur het bestand naar de andere telefoon (bv. via WhatsApp). Daar kies je het bestand hieronder en tik je op <b>Samenvoegen</b>. Niets wordt overschreven: nieuwe metingen en aankopen van beide kanten komen samen, en wat je wist, blijft weg. Doe hetzelfde in de andere richting, dan hebben jullie allebei alles.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="bkshare">Deel back-up</button><button type="button" class="ghost" id="bkdl">Download back-up</button><button type="button" class="ghost" id="bkcopy">Kopieer als tekst</button></p><p class="small muted">Foto's van maatlabels blijven op dit toestel en zitten niet in de back-up.</p><label for="bkfile">Back-up uit bestand terugzetten</label><input id="bkfile" type="file" accept=".json,application/json" style="margin-bottom:12px"><label for="bkin">Back-up terugzetten</label><textarea id="bkin" rows="4" placeholder="Plak hier een back-up"></textarea><p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="bkmerge">Samenvoegen</button><button type="button" class="ghost" id="bkload">Vervangen</button> <span id="bkmsg" class="small muted" aria-live="polite"></span></p></details>
   ${vNotifCard()}
+  ${vAiCard()}
   <div class="card" style="margin-top:14px" data-updwrap><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3>App bijwerken</h3><div class="small muted">Jouw versie: ${BUILD.startsWith('__')?(isNative()?'onbekend':'webversie'):esc(BUILD)}. Je kunt ook bovenaan op ⟳ tikken.</div></div><button type="button" data-upd="check">Zoek update</button></div><div class="updbox small" aria-live="polite"></div></div>
   </div></div></section>`;}
 
@@ -1086,8 +1087,39 @@ function parseLabel(txt){const t=String(txt||'').replace(/\r/g,'');const U=t.toU
   const names=[...allBrands(),'Boss','Hugo','Lacoste','Tommy Hilfiger','Calvin Klein','Esprit','Only','Vero Moda','Name It','Primark','C&A','Kiabi','Bershka','Pull&Bear','Stradivarius','Massimo Dutti','Uniqlo','Superdry','Garcia','WE Fashion'];
   const hit=[...new Set(names)].sort((a,b)=>b.length-a.length).find(n=>new RegExp('(^|[^A-Z])'+n.toUpperCase().replace(/[.*+?^${}()|[\]\\&]/g,'\\$&')+'([^A-Z]|$)').test(U));if(hit)o.brand=hit;
   o.size=o.w?o.w:o.let&&o.eu?`${o.let} (${o.eu})`:o.let||o.eu||o.kid||'';return o;}
+/* ---------- Claude (optioneel, eigen sleutel, nooit in back-up) ---------- */
+const AIK='maatkaart-ai';
+function aiCfg(){try{return JSON.parse(localStorage.getItem(AIK)||'{}')||{};}catch(e){return{};}}
+function aiSave(c){try{if(c&&c.key)localStorage.setItem(AIK,JSON.stringify(c));else localStorage.removeItem(AIK);}catch(e){}}
+const aiOn=()=>!!aiCfg().key;
+const AIMOD={snel:['claude-haiku-5-5','Snel en goedkoop (Haiku)'],nauwkeurig:['claude-sonnet-5-5','Nauwkeuriger (Sonnet)']};
+async function askClaude(blob,prompt,maxTok=1500){const c=aiCfg();if(!c.key)throw new Error('Geen Claude-sleutel ingesteld.');
+  const content=[];if(blob)content.push({type:'image',source:{type:'base64',media_type:blob.type||'image/jpeg',data:await blobB64(blob)}});content.push({type:'text',text:prompt});
+  let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:(AIMOD[c.mod]||AIMOD.snel)[0],max_tokens:maxTok,messages:[{role:'user',content}]})});}
+  catch(e){throw new Error('Geen verbinding met Claude. Heb je internet?');}
+  let j={};try{j=await r.json();}catch(e){}
+  if(!r.ok){const t=(j.error&&j.error.type)||'';throw new Error(r.status===401?'De sleutel wordt niet aanvaard. Kijk hem na bij ⚙ Instellingen.':r.status===400&&/credit|balance/i.test(JSON.stringify(j))?'Je API-tegoed is op. Vul het aan in de Claude Console.':r.status===429||r.status===529||t==='overloaded_error'?'Claude is even te druk. Probeer zo opnieuw.':`Claude gaf een fout (${r.status}).`);}
+  return (j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n').trim();}
+const AI_TAB=`Op deze afbeelding staat een maattabel van kleding (foto of screenshot). Zet ze om naar JSON, zonder andere tekst, in dit formaat:
+{"kind":"body" of "garment" of "unknown","unit":"cm" of "in","table":"tabel als tekst"}
+- kind: "body" als het lichaamsmaten zijn (bust, chest, waist, hip van de persoon), "garment" als het maten van het kledingstuk zijn (plat gemeten, "1/2 chest", "pit to pit", lengte van het kledingstuk), "unknown" als het niet te zeggen is.
+- table: eerste regel de kolomnamen in het Engels (Size, Chest, Waist, Hip, Length, Shoulder, Sleeve, Inseam, Neck, Height, Foot), daarna één regel per maat, kolommen gescheiden door een tab. Neem getallen letterlijk over, ranges als 84-88. Laat kolommen weg die je niet kunt lezen.
+- Staan er zowel cm als inch, neem dan cm.`;
+async function aiTable(file){const box=$('#pres');if(box)box.innerHTML='<p class="small muted">Claude leest de maattabel…</p>';
+  try{const b=file._ready?file:await shrink(file,1568);const out=await askClaude(b,AI_TAB);const js=JSON.parse((out.match(/\{[\s\S]*\}/)||[''])[0]);
+    if(!js.table||!/\n/.test(js.table))throw new Error('Claude vond geen maattabel op de foto.');
+    $('#ptab').value=ui.ptab=js.table.trim();if(['body','garment'].includes(js.kind)){$('#ptm').value=ui.ptm=js.kind;}if(['cm','in'].includes(js.unit)){$('#ptu').value=ui.ptu=js.unit;}saveUi();runPaste();
+    const p2=$('#pres');if(p2)p2.insertAdjacentHTML('afterbegin','<p class="small muted">Gelezen door Claude. Kijk de tabel hierboven even na.</p>');}
+  catch(e){if(box)box.innerHTML=`<div class="alert small">${esc(e.message||String(e))}</div>`;}}
+async function labelText(b){if(aiOn()){try{return await askClaude(b,'Schrijf alle tekst op dit kledinglabel letterlijk over, regel per regel. Geen uitleg, alleen de tekst.',500);}catch(e){}}return ocrBlob(b);}
+function vAiCard(){const c=aiCfg();
+  return `<details class="card" style="margin-top:14px" ${ui.aiOpen?'open':''} id="aicard"><summary>Claude laten meelezen (optioneel)</summary>
+  <p class="small muted">Met een eigen API-sleutel van Anthropic kan de app een <b>foto of screenshot van een maattabel</b> lezen (bij 🔎 Past het?) en labels beter herkennen. Alleen die foto wordt verstuurd, nooit jullie maten. De sleutel blijft op deze telefoon en zit niet in back-ups. Je betaalt per gebruik via de Claude Console.</p>
+  <div class="fields"><div><label for="aikey">API-sleutel</label><input id="aikey" type="password" autocomplete="off" placeholder="${c.key?'•••• ingesteld ('+esc(c.key.slice(-4))+')':'sk-ant-…'}"></div>
+  <div><label for="aimod">Model</label><select id="aimod">${Object.entries(AIMOD).map(([k,v])=>`<option value="${k}" ${(c.mod||'snel')===k?'selected':''}>${v[1]}</option>`).join('')}</select></div></div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0"><button type="button" id="aisave">Bewaren</button>${c.key?'<button type="button" class="ghost" id="aitest">Test</button><button type="button" class="ghost" id="aidel">Sleutel wissen</button>':''}</p><div id="aimsg" class="small" aria-live="polite"></div></details>`;}
 async function doScan(file){const tg=scanTarget;const msg=$(tg==='k'?'#kscanmsg':'#nscanmsg');if(msg)msg.textContent='Label lezen…';
-  try{const b=await shrink(file,1800);scanBlob=tg==='n'?b:null;const txt=await ocrBlob(b);const o=parseLabel(txt);
+  try{const b=await shrink(file,1800);scanBlob=tg==='n'?b:null;const txt=await labelText(b);const o=parseLabel(txt);
     const F=tg==='k'?{b:'#kb',s:'#ks',l:'#ksl',c:'#kcat',w:['#kcat','#kslw','#ksl-lab','#ks']}:{b:'#nb',s:'#ns',l:'#nsl',c:'#nc',w:['#nc','#nslw','#nsl-lab','#ns']};
     const got=[];if(o.brand&&$(F.b)){$(F.b).value=o.brand;got.push('merk '+o.brand);}
     if(o.w&&$(F.c)){$(F.c).value='jeans';toggleWL(...F.w);$(F.s).value=o.w;$(F.l).value=o.l;got.push(`W${o.w} / L${o.l}`);}
@@ -1212,7 +1244,7 @@ function runPaste(){const p=P();const {m:m0}=latest(p);const {m}=withKnown(p,m0)
 function vPaste(p){return `<div class="card" style="margin-bottom:14px"><h2>Maattabel plakken</h2><p class="small muted" style="margin-top:0">Kopieer de maattabel van een productpagina (Zalando, Shein, Temu, AliExpress…) en plak ze hier. De app leest ze en zegt welke maat bij ${esc(p.name)} past.</p>
   <label for="ptab" class="small">Maattabel</label><textarea id="ptab" rows="5" placeholder="Maat  Borst  Taille  Heup&#10;S  84-88  68-72  92-96&#10;M  88-92  72-76  96-100">${esc(ui.ptab||'')}</textarea>
   <div class="fields" style="margin-top:8px"><div><label for="ptm" class="small">De tabel toont</label><select id="ptm">${[['auto','herken automatisch'],['body','lichaamsmaten'],['garment','maten van het kledingstuk']].map(([v,t])=>`<option value="${v}" ${(ui.ptm||'auto')===v?'selected':''}>${t}</option>`).join('')}</select></div><div><label for="ptu" class="small">Eenheid</label><select id="ptu">${[['auto','herken automatisch'],['cm','cm'],['in','inch']].map(([v,t])=>`<option value="${v}" ${(ui.ptu||'auto')===v?'selected':''}>${t}</option>`).join('')}</select></div></div>
-  <p style="margin-bottom:0"><button type="button" id="ptgo">Lees de tabel</button> <button type="button" class="link" id="ptclr">leegmaken</button></p><div id="pres" aria-live="polite"></div></div>`;}
+  <p style="margin-bottom:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="ptgo">Lees de tabel</button>${aiOn()?'<button type="button" class="ghost" id="ptai">📷 Foto laten lezen door Claude</button>':''}<button type="button" class="link" id="ptclr">leegmaken</button></p>${aiOn()?'':'<p class="small muted" style="margin-bottom:0">Liever een foto of screenshot? Met een eigen Claude-sleutel (⚙ Instellingen) leest de app die voor je.</p>'}<div id="pres" aria-live="polite"></div></div>`;}
 
 /* ---------- in de winkel ---------- */
 let _ab=null;const allBrands=()=>_ab||(_ab=[...new Set([...CH.map(c=>brandKey(c.brand)),...SHOES.map(x=>x.b)])].filter(b=>!/Aziatische/.test(b)).sort((a,b)=>a.localeCompare(b)));
@@ -1463,7 +1495,7 @@ async function openSheet(t,q,msgEl,mode='met',fill=false){if(isNative()){const P
   await shareSheetPdf(t,q,mode,fill,msgEl);return;}
   const w=window.open('','_blank');if(!w){if(msgEl)msgEl.innerHTML=`Je browser blokkeert nieuwe vensters. <a href="invulblad-${t}-${mode}.pdf" download>Download de pdf</a>.`;return;}
   w.document.open();w.document.write(printSheet(t,q,mode,fill));w.document.close();setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);}
-window.MK={sheetPdf,printSheet,parseLabel,parseTable,mergeS,parseImport,impNum,checkVals:(...a)=>checkVals(...a),notifPlan,soldenNext,fit:(...a)=>fit(...a),CH};
+window.MK={sheetPdf,printSheet,parseLabel,parseTable,mergeS,parseImport,impNum,checkVals:(...a)=>checkVals(...a),notifPlan,soldenNext,aiTable,fit:(...a)=>fit(...a),CH};
 
 /* ---------- stappenplan ---------- */
 let wz=null;
@@ -1507,6 +1539,10 @@ document.addEventListener('click',e=>{const ab=e.target.closest('[data-allb]');i
   if(d.nret){const n=S.notes.find(x=>x.id===d.nret);if(n){n.rs='terug';touch();render();}return;}
   if(b.id==='imread'){imp=parseImport($('#imtxt').value);ui.impMsg='';impDraw();return;}
   if(b.id==='imgo'){if(imp)impApply();return;}
+  if(b.id==='ptai'){let i=$('#aiin');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='aiin';i.hidden=true;document.body.appendChild(i);}i.value='';i.click();return;}
+  if(b.id==='aisave'){const c=aiCfg();const k=$('#aikey').value.trim();if(k&&!/^sk-ant-/.test(k)){$('#aimsg').textContent='Een Anthropic-sleutel begint met sk-ant-.';return;}aiSave({key:k||c.key,mod:$('#aimod').value});ui.aiOpen=true;saveUi();render();const m=$('#aimsg');if(m)m.textContent=aiOn()?'Bewaard.':'Vul eerst een sleutel in.';return;}
+  if(b.id==='aidel'){aiSave(null);ui.aiOpen=true;saveUi();render();const m=$('#aimsg');if(m)m.textContent='Sleutel gewist.';return;}
+  if(b.id==='aitest'){const m=$('#aimsg');m.textContent='Testen…';askClaude(null,'Antwoord met precies: OK',10).then(t=>{m.textContent=/OK/i.test(t)?'Werkt. Claude antwoordt.':'Antwoord ontvangen: '+t;},e=>{m.textContent=e.message;});return;}
   if(b.id==='ptgo'){ui.ptab=$('#ptab').value;runPaste();return;}
   if(b.id==='ptclr'){ui.ptab='';$('#ptab').value='';$('#pres').innerHTML='';return;}
   if(d.goto){if(d.pid2)ui.pid=d.pid2;go(d.goto);return;}
@@ -1591,6 +1627,7 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='rform'){const nv=id=>{const x=parseFloat($(id).value);return isNaN(x)?null:x;};S.refs.push({id:'r'+Date.now().toString(36),p:p.id,name:$('#rn').value.trim(),brand:$('#rb').value.trim(),size:$('#rs').value.trim(),cat:$('#rc').value,borst:nv('#rbo'),taille:nv('#rta'),lengte:nv('#rle'),mouw:nv('#rmo'),binnennaad:nv('#rbi')});touch();render();return;}
 });
 document.addEventListener('change',e=>{if(e.target.id==='twbox'){S.set.tw=e.target.checked;touch();schedNotif();return;}
+  if(e.target.id==='aiin'&&e.target.files[0]){aiTable(e.target.files[0]);return;}
   if(e.target.id==='scanin'&&e.target.files[0]){doScan(e.target.files[0]);return;}
   if(e.target.id==='nrs'){document.querySelectorAll('.retf').forEach(x=>x.hidden=!e.target.value);const r=$('#nrr');if(r&&e.target.value&&$('#nf').value!=='goed')r.value=$('#nf').value==='klein'?'te klein':'te groot';return;}
   if(e.target.id==='bkfile'&&e.target.files[0]){e.target.files[0].text().then(t=>{$('#bkin').value=t;$('#bkmsg').textContent='Bestand geladen. Tik op Samenvoegen (aanbevolen) of Vervangen.';});return;}
