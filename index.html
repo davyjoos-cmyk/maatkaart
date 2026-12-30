@@ -592,7 +592,7 @@ function keySizes(p){
 }
 
 /* ---------- opslaan ---------- */
-function touch(){delete S.first;S.savedAt=Date.now();let ok=true;try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){ok=false;}toast(ok?'Opgeslagen':'Opslaan mislukt: geheugen vol?');clearTimeout(bkT);bkT=setTimeout(autoBackup,3000);}
+function touch(){delete S.first;S.savedAt=Date.now();let ok=true;try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){ok=false;}toast(ok?'Opgeslagen':'Opslaan mislukt: geheugen vol?');clearTimeout(bkT);bkT=setTimeout(autoBackup,3000);syncSoon();}
 let bkT=null;
 let tT=null;function toast(t){const b=$('#savebar');$('#savemsg').textContent=t;b.hidden=false;$('#savebtn').hidden=true;clearTimeout(tT);tT=setTimeout(()=>{b.hidden=true;},1400);}
 function autoSave(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){saveTimer=setTimeout(autoSave,4000);return;}publish();}
@@ -691,6 +691,7 @@ function vInst(){const p=P();
   <div class="card"><h3>Profiel van ${esc(p.name)}</h3><p class="small muted" style="margin:4px 0 0">Kies bovenaan een andere persoon om die aan te passen.</p><div class="fields" style="margin-top:10px"><div><label for="pname">Naam</label><input id="pname" value="${esc(p.name)}"></div><div><label for="ptype">Maten volgen voor</label><select id="ptype">${Object.entries(TYPE).map(([k,v])=>`<option value="${k}" ${p.type===k?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="pborn">Geboortedatum</label><input id="pborn" type="date" value="${esc(p.born||'')}"></div><div><label for="ppref">Draagt kleren liefst</label><select id="ppref">${['strak','normaal','ruim'].map(v=>`<option value="${v}" ${p.pref===v?'selected':''}>${v}</option>`).join('')}</select></div><div><label for="pcolor">Kleur</label><input id="pcolor" type="color" value="${esc(p.color)}"></div></div>  ${S.people.length>1?`<p><button type="button" class="link" id="pdel">${esc(p.name)} verwijderen</button></p>`:''}
   </div><div>
   <details class="card" id="bkcard" ${ui.bkOpen?'open':''}><summary>Back-up, samenvoegen en delen met een tweede telefoon</summary>${bkStatus()}<p class="small muted"><b>Twee telefoons gelijk houden:</b> tik op "Deel back-up" en stuur het bestand naar de andere telefoon (bv. via WhatsApp). Daar kies je het bestand hieronder en tik je op <b>Samenvoegen</b>. Niets wordt overschreven: nieuwe metingen en aankopen van beide kanten komen samen, en wat je wist, blijft weg. Doe hetzelfde in de andere richting, dan hebben jullie allebei alles.</p><p style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="ghost" id="bkshare">Deel back-up</button><button type="button" class="ghost" id="bkdl">Download back-up</button><button type="button" class="ghost" id="bkcopy">Kopieer als tekst</button></p><p class="small muted">Foto's van maatlabels blijven op dit toestel en zitten niet in de back-up.</p><label for="bkfile">Back-up uit bestand terugzetten</label><input id="bkfile" type="file" accept=".json,application/json" style="margin-bottom:12px"><label for="bkin">Back-up terugzetten</label><textarea id="bkin" rows="4" placeholder="Plak hier een back-up"></textarea><p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" id="bkmerge">Samenvoegen</button><button type="button" class="ghost" id="bkload">Vervangen</button> <span id="bkmsg" class="small muted" aria-live="polite"></span></p></details>
+  ${vSyncCard()}
   ${vNotifCard()}
   ${vAiCard()}
   <div class="card" style="margin-top:14px" data-updwrap><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3>App bijwerken</h3><div class="small muted">Jouw versie: ${BUILD.startsWith('__')?(isNative()?'onbekend':'webversie'):esc(BUILD)}. Je kunt ook bovenaan op ⟳ tikken.</div></div><button type="button" data-upd="check">Zoek update</button></div><div class="updbox small" aria-live="polite"></div></div>
@@ -1328,7 +1329,7 @@ const motionDot=id=>(window.matchMedia&&matchMedia('(prefers-reduced-motion: red
 
 /* ---------- samenvoegen (2 telefoons) ---------- */
 function tomb(id){S.del=S.del||[];if(!S.del.includes(id))S.del.push(id);if(S.del.length>2000)S.del=S.del.slice(-2000);}
-function mergeS(A,B){const newer=(B.savedAt||0)>(A.savedAt||0);const del=[...new Set([...(A.del||[]),...(B.del||[])])];const D=new Set(del);const st={people:0,hist:0,items:0};
+function mergeS(A,B,opt){const newer=(B.savedAt||0)>(A.savedAt||0);const del=[...new Set([...(A.del||[]),...(B.del||[])])];const D=new Set(del);const st={people:0,hist:0,items:0};
   const out=JSON.parse(JSON.stringify(A));out.del=del;
   const byId=new Map(out.people.map(q=>[q.id,q]));
   for(const bp of B.people||[]){if(D.has('p:'+bp.id))continue;let ap=byId.get(bp.id)||out.people.find(q=>q.name.trim().toLowerCase()===String(bp.name||'').trim().toLowerCase());
@@ -1341,8 +1342,45 @@ function mergeS(A,B){const newer=(B.savedAt||0)>(A.savedAt||0);const del=[...new
   out.people=out.people.filter(q=>!D.has('p:'+q.id));for(const q of out.people)q.hist=q.hist.filter(h=>!D.has('h:'+q.id+'|'+h.d));
   for(const [L,pre] of [['notes','n'],['closet','k'],['refs','r'],['wish','w']]){const a=out[L]=out[L]||[];const ix=new Map(a.map((x,i)=>[x.id,i]));
     for(const x of B[L]||[]){if(!ix.has(x.id)){a.push(x);st.items++;}else if(newer)a[ix.get(x.id)]=x;}out[L]=a.filter(x=>!D.has(pre+':'+x.id));}
-  out.fav=[...new Set([...(A.fav||[]),...(B.fav||[])])];out.bnotes={...(newer?A.bnotes:B.bnotes),...(newer?B.bnotes:A.bnotes)};out.set=A.set||{};out.savedAt=Date.now();delete out.first;
+  out.fav=[...new Set([...(A.fav||[]),...(B.fav||[])])];out.bnotes={...(newer?A.bnotes:B.bnotes),...(newer?B.bnotes:A.bnotes)};out.set=A.set||{};out.savedAt=opt&&opt.keep?Math.max(A.savedAt||0,B.savedAt||0):Date.now();delete out.first;
   return{S:out,st};}
+/* ---------- gedeeld bestand (Google Drive via Android-bestandskiezer) ---------- */
+const SYK='maatkaart-sync';
+const DS=()=>isNative()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.DriveSync;
+const syInfo=()=>{try{return JSON.parse(localStorage.getItem(SYK)||'{}')||{};}catch(e){return{};}};
+const syMark=o=>{try{const n={...syInfo(),...o};for(const k in n)if(n[k]==null)delete n[k];localStorage.setItem(SYK,JSON.stringify(n));}catch(e){}};
+let syT=null,syBusy=false,syAgain=false;
+function syncSoon(ms=4000){if(!syInfo().uri)return;clearTimeout(syT);syT=setTimeout(()=>syncNow(),ms);}
+function sameData(a,b){const strip=x=>{const y={...x};delete y.savedAt;delete y.set;delete y.first;return JSON.stringify(y);};return strip(a)===strip(b);}
+async function syncNow(manual){const D=DS(),inf=syInfo();if(!D||!inf.uri)return{ok:false,msg:'Niet gekoppeld.'};
+  if(syBusy){syAgain=true;return{ok:false,msg:'Bezig…'};}syBusy=true;syMark({state:'bezig'});syPaint();
+  try{let txt='';try{txt=(await D.read({uri:inf.uri})).text||'';}catch(e){if(e&&e.code==='NOACCESS')throw new Error('De app heeft geen toegang meer tot het gedeelde bestand. Koppel het opnieuw.');throw new Error('Gedeeld bestand niet bereikbaar (geen internet?).');}
+    let R=null;if(txt.trim()){try{R=JSON.parse(txt);}catch(e){throw new Error('Het gedeelde bestand is geen Maatkaart-bestand.');}if(!R||!Array.isArray(R.people))throw new Error('Het gedeelde bestand is geen Maatkaart-bestand.');}
+    let changed=false,st=null;
+    if(R){const before=JSON.stringify(S);const r=mergeS(S,R,{keep:true});const set=S.set;S=r.S;S.set=set;normS();st=r.st;
+      changed=JSON.stringify(S)!==before;if(changed){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}if(!S.people.find(q=>q.id===ui.pid))ui.pid=S.people[0].id;}}
+    if(!R||!sameData(S,R)){const out={...S};delete out.set;await D.write({uri:inf.uri,text:JSON.stringify(out)});}
+    syMark({state:'ok',last:Date.now(),err:null});syBusy=false;
+    if(changed){render();schedNotif();if(!manual)toast('Bijgewerkt vanaf het gedeelde bestand');}else syPaint();
+    if(syAgain){syAgain=false;syncSoon(500);}return{ok:true,changed,st};}
+  catch(e){const was=syInfo().err;syBusy=false;syMark({state:'fout',err:e.message||String(e)});syPaint();if(!manual&&was!==(e.message||String(e)))toast('Synchroniseren mislukt. Zie ⚙ Instellingen.');return{ok:false,msg:e.message||String(e)};}}
+function syPaint(){const el=$('#syncst');if(el)el.innerHTML=syStatus();const d=$('#syncdot');if(d){const i=syInfo();d.hidden=!i.uri;d.dataset.st=i.state||'';d.title=i.state==='fout'?'Synchronisatie mislukt':'Gedeeld bestand';}}
+function syStatus(){const i=syInfo();if(!i.uri)return'<span class="muted">Niet gekoppeld.</span>';
+  const t=i.last?new Date(i.last).toLocaleString('nl-BE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'nog niet';
+  return `Gekoppeld aan <b>${esc(i.name||'bestand')}</b>. ${i.state==='bezig'?'Bezig met synchroniseren…':i.state==='fout'?`<span style="color:var(--bad)">${esc(i.err||'Mislukt.')}</span>`:`Laatst gelijkgezet: ${esc(t)}.`}`;}
+async function syLink(mode){const D=DS();const m=$('#syncmsg');if(!D){if(m)m.textContent='Dit kan alleen in de Android-app.';return;}
+  try{const r=await D.pick({mode,name:'maatkaart-gedeeld.json'});syMark({uri:r.uri,name:r.name,state:null,last:null,err:null});
+    if(mode==='create'){const out={...S};delete out.set;await D.write({uri:r.uri,text:JSON.stringify(out)});syMark({state:'ok',last:Date.now()});if(m)m.textContent='Gedeeld bestand gemaakt. Kies het op je tablet met "Bestaand bestand kiezen".';syPaint();render();}
+    else{const res=await syncNow(true);if(m)m.textContent=res.ok?(res.st?`Gekoppeld en samengevoegd: ${res.st.people} personen, ${res.st.hist} metingen, ${res.st.items} items erbij.`:'Gekoppeld.'):res.msg;render();}}
+  catch(e){if(m)m.textContent=/geannuleerd/.test(e&&e.message)?'':(e.message||String(e));}}
+function vSyncCard(){const i=syInfo();const nat=!!DS();
+  return `<div class="card" style="margin-top:14px" id="synccard"><h3>Gsm en tablet delen (Google Drive)</h3>
+  <p class="small muted" style="margin-top:4px">Beide toestellen lezen en schrijven hetzelfde bestand op je Google Drive. Wijzigingen worden samengevoegd, niet overschreven: bij het openen van de app, een paar seconden na elke wijziging en als je terugkeert naar de app.</p>
+  <p class="small" id="syncst" aria-live="polite">${syStatus()}</p>
+  ${!nat?'<p class="small muted">Alleen beschikbaar in de Android-app.</p>':i.uri?`<p style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0"><button type="button" id="syncnow">Nu synchroniseren</button><button type="button" class="ghost" id="syncoff">Ontkoppelen</button></p>`:
+  `<ol class="small" style="padding-left:18px;margin:8px 0"><li><b>Eerste toestel:</b> tik op "Nieuw gedeeld bestand", kies links in het menu <b>Drive</b> en bewaar.</li><li><b>Andere toestellen:</b> tik op "Bestaand bestand kiezen" en kies dat bestand op Drive. Wat er al op dat toestel staat, wordt samengevoegd.</li></ol>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:0"><button type="button" id="synccreate">Nieuw gedeeld bestand</button><button type="button" class="ghost" id="syncopen">Bestaand bestand kiezen</button></p>`}
+  <div id="syncmsg" class="small" aria-live="polite"></div></div>`;}
 /* ---------- automatische back-up ---------- */
 const FS=()=>isNative()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Filesystem;
 const bkInfo=()=>{try{return JSON.parse(localStorage.getItem('maatkaart-bk')||'{}');}catch(e){return{};}};
@@ -1539,6 +1577,10 @@ document.addEventListener('click',e=>{const ab=e.target.closest('[data-allb]');i
   if(d.nret){const n=S.notes.find(x=>x.id===d.nret);if(n){n.rs='terug';touch();render();}return;}
   if(b.id==='imread'){imp=parseImport($('#imtxt').value);ui.impMsg='';impDraw();return;}
   if(b.id==='imgo'){if(imp)impApply();return;}
+  if(b.id==='synccreate'){syLink('create');return;}
+  if(b.id==='syncopen'){syLink('open');return;}
+  if(b.id==='syncnow'){const m=$('#syncmsg');m.textContent='';syncNow(true).then(r=>{m.textContent=r.ok?(r.changed?'Bijgewerkt met wijzigingen van het andere toestel.':'Alles is gelijk.'):r.msg;});return;}
+  if(b.id==='syncoff'){syMark({uri:null,name:null,state:null,last:null,err:null});localStorage.removeItem(SYK);render();const m=$('#syncmsg');if(m)m.textContent='Ontkoppeld. Het bestand op Drive blijft bestaan.';return;}
   if(b.id==='ptai'){let i=$('#aiin');if(!i){i=document.createElement('input');i.type='file';i.accept='image/*';i.id='aiin';i.hidden=true;document.body.appendChild(i);}i.value='';i.click();return;}
   if(b.id==='aisave'){const c=aiCfg();const k=$('#aikey').value.trim();if(k&&!/^sk-ant-/.test(k)){$('#aimsg').textContent='Een Anthropic-sleutel begint met sk-ant-.';return;}aiSave({key:k||c.key,mod:$('#aimod').value});ui.aiOpen=true;saveUi();render();const m=$('#aimsg');if(m)m.textContent=aiOn()?'Bewaard.':'Vul eerst een sleutel in.';return;}
   if(b.id==='aidel'){aiSave(null);ui.aiOpen=true;saveUi();render();const m=$('#aimsg');if(m)m.textContent='Sleutel gewist.';return;}
@@ -1664,6 +1706,8 @@ render();
 /* stil zoeken naar updates bij opstarten (apk) */
 try{const last=+localStorage.getItem('maatkaart-updchk')||0;if(isNative()&&Date.now()-last>432e5){localStorage.setItem('maatkaart-updchk',String(Date.now()));checkUpdate().then(u=>{if(u.newer&&ui.view==='overzicht')render();}).catch(()=>{});}}catch(e){}
 /* meldingen en back-up bij opstarten (apk) */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncSoon(300);});
+setTimeout(()=>syncSoon(10),400);
 setTimeout(()=>{schedNotif();const i=bkInfo();if(isNative()&&(!i.auto||Date.now()-i.auto>864e5))autoBackup();},1500);
 /* PWA: service worker + installknop */
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
